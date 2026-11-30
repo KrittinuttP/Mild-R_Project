@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, CalendarDays, Camera, Clock, Gift, Info, Mail, MapPin, Search, Star, Ticket, X } from "lucide-react";
 
@@ -41,6 +41,29 @@ function shortDay(ymd: string) {
   return `${d} ${EN_MONTHS[m - 1]}`;
 }
 
+/** URL id of a talent for `?t=`: "Xonebu X'thulhuI" → "xonebu-x-thulhui", "Dëa Ex Δ" → "dea-ex". */
+export function talentSlug(name: string) {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Keep `?t=` in the address bar in step with the picked talent, without a navigation. */
+function syncTalentParam(name: string | null) {
+  const params = new URLSearchParams(window.location.search);
+  if (name) params.set("t", talentSlug(name));
+  else params.delete("t");
+  const qs = params.toString();
+  window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+}
+
+function scrollToRounds() {
+  document.getElementById("meet-rounds")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function minutes(round: EventMeetRound) {
   const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   return toMin(round.end) - toMin(round.start);
@@ -64,7 +87,7 @@ function Section({ id, title, aside, children }: { id: string; title: string; as
   return (
     <section aria-labelledby={id} className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={id} className={cn("text-2xl sm:text-3xl", R_H2_CLASS)}>
+        <h2 id={id} className={cn("scroll-mt-24 text-2xl sm:text-3xl", R_H2_CLASS)}>
           {title}
         </h2>
         {aside ? <span className="text-sm text-r-text-3">{aside}</span> : null}
@@ -117,19 +140,28 @@ export function EventMeetPage({
   event,
   meet,
   standalone = false,
+  initialPick,
 }: {
   event: CalendarEvent;
   meet: EventMeet;
+  /** `?t=` from the URL (a talentSlug): that talent starts picked and the page scrolls to the rounds. */
+  initialPick?: string;
   /**
    * Single-page domain (christmas.): no link back to the event page, and a neutral page
    * for every talent's fans — no Mild-R section, nobody highlighted until the visitor taps a talent.
    */
   standalone?: boolean;
 }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const initialName = initialPick ? (meet.talents.find((t) => talentSlug(t.name) === initialPick)?.name ?? null) : null;
+  const [filter, setFilter] = useState<Filter>(initialName ? "focus" : "all");
   const [query, setQuery] = useState("");
-  /** Talent the visitor tapped. Overrides the default highlight. */
-  const [picked, setPicked] = useState<string | null>(null);
+  /** Talent the visitor tapped. Overrides the default highlight. Mirrored in `?t=`. */
+  const [picked, setPicked] = useState<string | null>(initialName);
+
+  // Shared link with ?t=: go straight to that talent's rounds.
+  useEffect(() => {
+    if (initialName) scrollToRounds();
+  }, [initialName]);
 
   const avatarOf = useMemo(() => new Map(meet.talents.map((t) => [t.name, t.avatar])), [meet.talents]);
   // Main site: Mild-R section at the top and highlighted by default. Standalone: nobody until tapped.
@@ -139,7 +171,18 @@ export function EventMeetPage({
   const highlight = picked ?? focusName;
   const isOn = (name: string) => highlight !== null && name === highlight;
   const highlightRounds = highlight ? meet.rounds.filter((round) => round.talents.includes(highlight)) : [];
-  const pick = (name: string) => setPicked(highlight === name ? null : name);
+  /** Tap a talent: pick (tap again to drop). From a card, also jump to their rounds. */
+  const choose = (name: string | null, jump = false) => {
+    const next = name !== null && picked === name ? null : name;
+    setPicked(next);
+    syncTalentParam(next);
+    if (next && jump) {
+      setFilter("focus");
+      requestAnimationFrame(scrollToRounds);
+    } else if (!next && filter === "focus") {
+      setFilter("all");
+    }
+  };
   const activeFilter: Filter = filter === "focus" && !highlight ? "all" : filter;
   const cheapest = Math.min(...meet.ticketTypes.map((t) => t.price));
   const normalCount = meet.rounds.filter((r) => r.kind === "normal").length;
@@ -261,7 +304,7 @@ export function EventMeetPage({
           </div>
         </Section>
 
-        <Section id="meet-talents" title={`ศิลปินทั้ง ${meet.talents.length} คน`} aside="แตะการ์ดเพื่อไฮไลต์รอบของคนนั้น">
+        <Section id="meet-talents" title={`ศิลปินทั้ง ${meet.talents.length} คน`} aside="แตะการ์ดเพื่อดูรอบของคนนั้น">
           <label className="relative block max-w-sm">
             <span className="sr-only">หาชื่อวี</span>
             <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-r-text-3" aria-hidden />
@@ -286,7 +329,7 @@ export function EventMeetPage({
           {picked ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-r-pri/[0.08] px-4 py-3 ring-1 ring-r-pri/40 ring-inset">
               <MeetAvatar name={picked} src={avatarOf.get(picked)} size={32} focus />
-              <p className="min-w-0 flex-1 text-sm text-r-text">
+              <p className="min-w-0 flex-1 basis-48 text-sm text-r-text">
                 ไฮไลต์ <span className="font-semibold text-r-pri">{picked}</span>
                 <span className="text-r-text-3"> · {highlightRounds.length} รอบ</span>
               </p>
@@ -294,7 +337,7 @@ export function EventMeetPage({
                 type="button"
                 onClick={() => {
                   setFilter("focus");
-                  document.getElementById("meet-rounds")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  scrollToRounds();
                 }}
                 className={cn("inline-flex h-9 items-center gap-1.5 rounded-full bg-r-pri px-4 text-sm font-semibold text-r-on-pri", FOCUS)}
               >
@@ -303,7 +346,7 @@ export function EventMeetPage({
               </button>
               <button
                 type="button"
-                onClick={() => setPicked(null)}
+                onClick={() => choose(null)}
                 aria-label="เลิกไฮไลต์"
                 className={cn("flex size-9 items-center justify-center rounded-full text-r-text-3 ring-1 ring-r-line ring-inset hover:text-r-text", FOCUS)}
               >
@@ -328,7 +371,7 @@ export function EventMeetPage({
                           <button
                             type="button"
                             aria-pressed={on}
-                            onClick={() => pick(talent.name)}
+                            onClick={() => choose(talent.name, true)}
                             className={cn(
                               "flex h-full w-full gap-4 rounded-2xl p-4 text-left ring-1 ring-inset transition",
                               on ? "bg-r-pri/[0.1] ring-r-pri/60" : "r-card ring-transparent hover:ring-r-line",
@@ -422,7 +465,7 @@ export function EventMeetPage({
                             <button
                               type="button"
                               aria-pressed={me}
-                              onClick={() => pick(name)}
+                              onClick={() => choose(name)}
                               className={cn(
                                 "inline-flex h-8 items-center gap-1.5 rounded-full pr-3 pl-1 text-[13px] transition",
                                 me

@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 
 type EventTicketsPageProps = {
   params: Promise<{ id: string }>;
+  /** `?t=<talent slug>`: start with that talent picked (shareable link). */
+  searchParams: Promise<{ t?: string | string[] }>;
 };
 
 export const revalidate = 3600;
@@ -27,8 +29,9 @@ export async function generateMetadata({ params }: EventTicketsPageProps): Promi
   };
 }
 
-export default async function EventTicketsPage({ params }: EventTicketsPageProps) {
+export default async function EventTicketsPage({ params, searchParams }: EventTicketsPageProps) {
   const { id } = await params;
+  const { t } = await searchParams;
   const found = getEventById(id);
   const meet = getEventMeet(id);
   if (!found || !meet) notFound();
@@ -46,7 +49,12 @@ export default async function EventTicketsPage({ params }: EventTicketsPageProps
           )}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_at_80%_0%,rgba(242,67,125,0.14),transparent_55%),radial-gradient(ellipse_at_0%_10%,rgba(34,214,191,0.08),transparent_50%)]" />
-          <EventMeetPage event={found.event} meet={meet} standalone={standalone} />
+          <EventMeetPage
+            event={found.event}
+            meet={meet}
+            standalone={standalone}
+            initialPick={typeof t === "string" ? t.toLowerCase() : undefined}
+          />
         </section>
       </SiteFrame>
     </>
