@@ -6,7 +6,7 @@
  *   FANART_HOST  fanart.example.com  → /upload/fanart
  *   HBD_HOST     hbd.example.com     → /upload/hbd
  *   ADMIN_HOST   admin.example.com   → /admin (team tools)
- *   CHRISTMAS_HOST christmas.example.com → tickets + meet rounds of Christmas Light 2026
+ *   CHRISTMAS_HOST christmas.example.com → tickets + meet rounds of Christmas Light 2026 (no site menu)
  *
  * Each value may be comma-separated. Empty turns that domain off; localhost
  * and the main domain serve every route.
@@ -62,6 +62,17 @@ export function cafePromotionHosts() {
   return siteHosts().cafe;
 }
 
+/**
+ * Single-page domains that reuse a main-site page: shown without the site menu
+ * (`SiteFrame` in components/layout). Add a site here to give it the same frame.
+ */
+const STANDALONE_SITES: HostSite[] = ["christmas"];
+
+export function isStandaloneHost(host: string | null) {
+  const site = siteForHost(host);
+  return site !== null && STANDALONE_SITES.includes(site);
+}
+
 export function isCafePromotionHost(host: string | null) {
   return siteForHost(host) === "cafe";
 }
@@ -98,8 +109,8 @@ const SITE_PATHS: Record<HostSite, string[]> = {
     // Every API checks its own password or token.
     "/api",
   ],
-  // The tickets page and the event page it links back to (other pages go back to `/`).
-  christmas: ["/events/lumina-christmas-light-2026"],
+  // The tickets page only (it is also `/`); every other page goes back to `/`.
+  christmas: ["/events/lumina-christmas-light-2026/tickets"],
 };
 
 export function isPathAllowedOnSite(site: HostSite, pathname: string) {

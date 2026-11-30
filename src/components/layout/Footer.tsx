@@ -8,6 +8,8 @@ import type { VtuberProfile } from "@/types/vtuber";
 
 type FooterProps = {
   data: VtuberProfile;
+  /** Single-page domains (christmas.): no site links that would only bounce back. */
+  minimal?: boolean;
 };
 
 /** One list in header order (5 Nov): no duplicate "Media", About / Member scroll on the home page. */
@@ -47,7 +49,7 @@ export function DeveloperCredit() {
   );
 }
 
-export function Footer({ data }: FooterProps) {
+export function Footer({ data, minimal = false }: FooterProps) {
   const year = new Date().getFullYear();
   const footerSocials = data.socials.filter(
     (social) => social.id !== "lumina-project"
@@ -99,6 +101,7 @@ export function Footer({ data }: FooterProps) {
             ) : null}
           </div>
 
+          {minimal ? null : (
           <nav aria-label="Footer navigation" className="flex flex-col gap-1.5 text-sm md:items-end md:text-right">
             <span className="text-xs tracking-[0.2em] text-r-acc uppercase">Explore</span>
             {/* Phones: taller rows so links are easy to tap. */}
@@ -115,6 +118,7 @@ export function Footer({ data }: FooterProps) {
               ))}
             </ul>
           </nav>
+          )}
         </div>
 
         <div className="mt-10 space-y-5 border-t border-r-text-2/10 pt-8 text-xs leading-relaxed text-r-text-3 sm:text-sm">
@@ -127,6 +131,7 @@ export function Footer({ data }: FooterProps) {
           <div className="flex flex-col gap-3 text-xs leading-none tracking-wide sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-2">
             <p className="m-0 inline-flex items-center gap-1.5 leading-none">
               <span>© {year}</span>
+              {minimal ? null : (
               <Link
                 href="/admin"
                 prefetch={false}
@@ -136,6 +141,7 @@ export function Footer({ data }: FooterProps) {
               >
                 <KeyRound className="size-3" aria-hidden />
               </Link>
+              )}
             </p>
             <DeveloperCredit />
           </div>

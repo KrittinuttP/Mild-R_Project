@@ -106,7 +106,16 @@ function TicketCard({ ticket, cheapest }: { ticket: EventMeetTicketType; cheapes
 
 type Filter = "all" | EventMeetKind | "focus";
 
-export function EventMeetPage({ event, meet }: { event: CalendarEvent; meet: EventMeet }) {
+export function EventMeetPage({
+  event,
+  meet,
+  standalone = false,
+}: {
+  event: CalendarEvent;
+  meet: EventMeet;
+  /** Single-page domain: no link back to the event page (it is not served there). */
+  standalone?: boolean;
+}) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
@@ -138,9 +147,11 @@ export function EventMeetPage({ event, meet }: { event: CalendarEvent; meet: Eve
 
   return (
     <article className="relative mx-auto max-w-6xl">
-      <BackLink href={`/events/${event.id}`} className="mb-8">
-        กลับหน้าอีเวนต์
-      </BackLink>
+      {standalone ? null : (
+        <BackLink href={`/events/${event.id}`} className="mb-8">
+          กลับหน้าอีเวนต์
+        </BackLink>
+      )}
 
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
         {event.cover ? (
