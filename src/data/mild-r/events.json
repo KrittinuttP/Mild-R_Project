@@ -4,8 +4,8 @@
       "id": "lumina-christmas-light-2026",
       "kind": "meet",
       "mildR": {
-        "label": "ยังไม่ประกาศรายชื่อวีที่มาร่วม",
-        "note": "ประกาศบอกว่าของรางวัลมินิเกมมีครบวี 19 คน"
+        "label": "มีตได้ 3 รอบ · รอบ 5 · 18 · 25",
+        "note": "Normal 12:30–13:15 · 16:30–17:15 · Special 19:00–19:15 (ตามหน้าขายบัตร paikanpa)"
       },
       "title": "Christmas Light 2026",
       "titleLocal": "ฉันเก็บแสงไฟไว้ให้เธอ",
@@ -16,64 +16,75 @@
         "christmas",
         "fan-meet"
       ],
-      "url": "https://x.com/LuminaVProject/status/2127095747250180499",
+      "url": "https://x.com/LuminaVProject/status/2127401384207384622",
       "summary": "\"ฉันเก็บแสงไฟไว้ให้เธอ\" คริสต์มาสปีนี้ Lumina มี Offline Meeting มาใช้ช่วงเวลาสุดพิเศษด้วยกันในงาน Christmas Light 2026",
       "schedule": [
         {
           "date": "2026-12-01",
           "endDate": "2026-12-03",
           "label": "รอบ Early Bird",
-          "note": "ลดพิเศษ 5% เฉพาะ 3 วันแรก!"
+          "note": "Normal Fan Meet : เหลือ 465 บาท (จากปกติ 490.-)"
         },
         {
           "date": "2026-12-01",
           "endDate": "2026-12-19",
-          "label": "รอบบัตรธรรมดา"
+          "label": "Special Fan Meet",
+          "note": "1,690 บาท"
+        },
+        {
+          "date": "2026-12-04",
+          "endDate": "2026-12-19",
+          "label": "Normal Fan Meet",
+          "note": "490 บาท"
         },
         {
           "date": "2026-12-19",
           "label": "Christmas Light 2026",
-          "note": "ยูเนี่ยน มอลล์ (ชั้น 5)"
+          "note": "ยูเนี่ยน มอลล์ (ชั้น 5) · 11:00 – 19:15"
         }
       ],
       "notes": [
-        "รายละเอียดเว็บกดบัตรจะประกาศอีกทีในภายหลัง รอติดตามด้วยน้าาา",
+        "*มีจำนวนจำกัด",
         "หมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม"
       ],
-      "cover": "/assets/events/gallery/lumina-christmas-light-2026/2127095747250180499-01-HYJR9MabgAAxv07.webp",
+      "cover": "/assets/events/gallery/lumina-christmas-light-2026/2127401384207384622-01-HYYJ15-awAALR2m.webp",
       "coverAlt": "โปสเตอร์ Lumina Christmas Offline Meeting “ฉันเก็บแสงไฟไว้ให้เธอ” · 19 ธันวาคม (วันเสาร์) · ยูเนี่ยน มอลล์ ชั้น 5",
       "sources": [
         {
-          "label": "ประกาศงาน Christmas Light 2026 (ส่วน1/15)",
-          "url": "https://x.com/LuminaVProject/status/2127095747250180499"
+          "label": "ประกาศงาน Christmas Light 2026 (ส่วนที่1/15)",
+          "url": "https://x.com/LuminaVProject/status/2127401384207384622"
         },
         {
-          "label": "ราคาบัตร (ส่วน2/15)",
-          "url": "https://x.com/LuminaVProject/status/2127095748776828950"
+          "label": "ราคาบัตร (ส่วนที่2/15)",
+          "url": "https://x.com/LuminaVProject/status/2127401389215371506"
         },
         {
-          "label": "รอบ Early Bird (ส่วน3/15)",
-          "url": "https://x.com/LuminaVProject/status/2127095749758398964"
+          "label": "รอบ Early Bird (ส่วนที่3/15)",
+          "url": "https://x.com/LuminaVProject/status/2127401394693148981"
         },
         {
-          "label": "มินิเกมแต่งกระเป๋า (ส่วน4/15)",
-          "url": "https://x.com/LuminaVProject/status/2127095750806864059"
+          "label": "มินิเกมแต่งกระเป๋า (ส่วนที่4/15)",
+          "url": "https://x.com/LuminaVProject/status/2127401399311106457"
         },
         {
-          "label": "ตัวอย่างลายของตกแต่ง (ส่วน5–12/15)",
-          "url": "https://x.com/LuminaVProject/status/2127095751855448136"
+          "label": "ตัวอย่างลายของตกแต่ง (ส่วนที่5–12/15)",
+          "url": "https://x.com/LuminaVProject/status/2127401404033814635"
         },
         {
-          "label": "แลกของขวัญกับ VTuber (ส่วน13/15)",
-          "url": "https://x.com/LuminaVProject/status/2127095760269283680"
+          "label": "แลกของขวัญกับ VTuber (ส่วนที่13/15)",
+          "url": "https://x.com/LuminaVProject/status/2127401441518342495"
         },
         {
-          "label": "รูปถ่ายในห้อง Special Meet (ส่วน14/15)",
-          "url": "https://x.com/LuminaVProject/status/2127095761913454906"
+          "label": "รูปถ่ายในห้อง Special Meet (ส่วนที่14/15)",
+          "url": "https://x.com/LuminaVProject/status/2127401446815703341"
         },
         {
-          "label": "การ์ดและของขวัญห้อง Special Meet (ส่วน15/15)",
-          "url": "https://x.com/LuminaVProject/status/2127095762978742415"
+          "label": "การ์ดและของขวัญห้อง Special Meet (ส่วนที่15/15)",
+          "url": "https://x.com/LuminaVProject/status/2127401451874070528"
+        },
+        {
+          "label": "หน้าขายบัตร paikanpa",
+          "url": "https://paikanpa.com/events/christmas-light-2026-df6987fe"
         }
       ],
       "highlights": [
@@ -101,28 +112,19 @@
       "tickets": [
         {
           "name": "Normal Fan Meet",
-          "note": "1 นาที/รอบ",
+          "note": "คุย 60 วินาที",
           "price": 490,
           "earlyPrice": 465
         },
         {
           "name": "Special Fan Meet",
-          "note": "3 นาที/รอบ",
+          "note": "คุย 180 วินาที",
           "price": 1690
-        },
-        {
-          "name": "Normal + บัตรมินิเกม",
-          "note": "ได้รับบัตรมินิเกม 5 ใบการันตีของรางวัล (Early Bird: ได้รับบัตรมินิเกม 5 ใบ + 1 ใบฟรี)",
-          "price": 1290,
-          "earlyPrice": 1225
-        },
-        {
-          "name": "Special + บัตรมินิเกม",
-          "note": "ได้รับบัตรมินิเกม 5 ใบการันตีของรางวัล",
-          "price": 2490
         }
       ],
-      "ticketsNote": "สิ่งที่คุณจะได้รับจากห้อง Special: ถ่ายรูปกับน้อง · จดหมายเขียนมือส่งให้น้อง · จดหมายดิจิตอลจากน้อง · ถุงเท้าใส่ของขวัญชิ้นเล็กให้คุณ"
+      "ticketsNote": "สิ่งที่คุณจะได้รับจากห้อง Special: ถ่ายรูปกับน้อง · จดหมายเขียนมือส่งให้น้อง · จดหมายดิจิตอลจากน้อง · ถุงเท้าใส่ของขวัญชิ้นเล็กจากน้องให้คุณ · *มีจำนวนจำกัด",
+      "timeLabel": "11:00 – 19:15",
+      "ticketUrl": "https://paikanpa.com/events/christmas-light-2026-df6987fe"
     },
     {
       "id": "lumina-expo13-halloween-2026",

@@ -377,6 +377,51 @@ export interface CalendarEventScheduleItem {
 }
 
 /** `events.json` row — `status` is derived at request time. */
+/** One ticket type of a fan meet (from the ticket shop). */
+export interface EventMeetTicketType {
+  name: string;
+  /** "normal" rounds are the group rounds, "special" the one-talent rounds. */
+  kind: EventMeetKind;
+  price: number;
+  /** e.g. "คุย 60 วินาที" */
+  talk: string;
+  includes?: string[];
+  /** ISO date-time (Bangkok) the type goes on sale. */
+  saleStart: string;
+  /** Last sale day (YYYY-MM-DD) when the type has one, e.g. Early Bird. */
+  saleEnd?: string;
+}
+
+export type EventMeetKind = "normal" | "special";
+
+export interface EventMeetRound {
+  n: number;
+  /** "HH:MM" Bangkok */
+  start: string;
+  end: string;
+  kind: EventMeetKind;
+  talents: string[];
+}
+
+export interface EventMeetTalent {
+  name: string;
+  /** Picture under /public; the page shows initials until the file exists. */
+  avatar?: string;
+}
+
+/** Ticket types + meet rounds per talent: `/events/[id]/tickets`. Stored in event-meets.json. */
+export interface EventMeet {
+  sourceLabel: string;
+  sourceUrl: string;
+  /** When the data was last checked against the shop (ISO, Bangkok). */
+  checkedAt: string;
+  /** Talent shown first and highlighted (Mild-R). */
+  focus: string;
+  ticketTypes: EventMeetTicketType[];
+  rounds: EventMeetRound[];
+  talents: EventMeetTalent[];
+}
+
 export type CalendarEventInput = Omit<
   CalendarEvent,
   "status" | "statusDays" | "galleryCount"

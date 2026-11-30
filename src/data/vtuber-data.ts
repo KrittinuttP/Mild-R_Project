@@ -14,6 +14,7 @@ import type {
   CalendarEventInput,
   CharacterDesign,
   EventGalleryImage,
+  EventMeet,
   EventsBoard,
   FanArtItem,
   FanIdentity,
@@ -48,6 +49,7 @@ import hbd from "./mild-r/hbd.json";
 import cafe from "./mild-r/cafe.json";
 import cafeEvent from "./mild-r/cafe-event.json";
 import eventGallery from "./mild-r/event-gallery.json";
+import eventMeets from "./mild-r/event-meets.json";
 
 import { bangkokTodayYmd, resolveEvents, sortEvents } from "@/lib/events";
 
@@ -80,6 +82,17 @@ export function getEventById(
 
 export function getEventGallery(id: string): EventGalleryImage[] {
   return eventGalleryById[id] ?? [];
+}
+
+const eventMeetById = eventMeets as Record<string, EventMeet>;
+
+/** Ticket types + meet rounds for `/events/[id]/tickets` (only events that have them). */
+export function getEventMeet(id: string): EventMeet | undefined {
+  return eventMeetById[id];
+}
+
+export function getEventMeetIds(): string[] {
+  return Object.keys(eventMeetById);
 }
 
 /** Merge category JSON into a single profile document. */

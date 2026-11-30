@@ -10,6 +10,7 @@ import {
   getEventById,
   getEventGallery,
   getEventIds,
+  getEventMeet,
   mildRData,
 } from "@/data/vtuber-data";
 import { loadEventLives } from "@/lib/event-lives";
@@ -65,6 +66,7 @@ export default async function EventPage({ params }: EventPageProps) {
             lives={lives}
             older={found.older}
             newer={found.newer}
+            hasMeet={Boolean(getEventMeet(id))}
           />
         </section>
       </main>

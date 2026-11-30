@@ -51,6 +51,8 @@ type EventDetailProps = {
   lives?: EventLive[];
   older?: CalendarEvent;
   newer?: CalendarEvent;
+  /** Event has a `/events/[id]/tickets` page (ticket types + meet rounds). */
+  hasMeet?: boolean;
 };
 
 const HIGHLIGHT_ICON: Record<EventHighlightIcon, LucideIcon> = {
@@ -385,7 +387,7 @@ function NotesBox({ title, notes }: { title: string; notes: string[] }) {
 
 /* ---------- page ---------- */
 
-export function EventDetail({ event, gallery, lives = [], older, newer }: EventDetailProps) {
+export function EventDetail({ event, gallery, lives = [], older, newer, hasMeet = false }: EventDetailProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const { items, tiles, postCount } = buildPosts(event, gallery);
   const place = [event.venue, event.platform].filter(Boolean).join(" · ");
@@ -461,6 +463,12 @@ export function EventDetail({ event, gallery, lives = [], older, newer }: EventD
       <div id="event-tickets" className="scroll-mt-28">
         <Section id="event-tickets-title" title="ราคาบัตร">
           <TicketTable event={event} />
+          {hasMeet ? (
+            <Link href={`/events/${event.id}/tickets`} className={cn(R_CTA_OUTLINE_CLASS, "gap-2", FOCUS)}>
+              ดูรอบมีตของศิลปินทุกคน
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          ) : null}
         </Section>
       </div>
       {timelineSection}
@@ -632,6 +640,12 @@ export function EventDetail({ event, gallery, lives = [], older, newer }: EventD
             ) : event.tickets?.length ? (
               <Link href="#event-tickets" className={cn(R_CTA_OUTLINE_CLASS, "gap-2")}>
                 ดูราคาบัตร
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            ) : null}
+            {hasMeet ? (
+              <Link href={`/events/${event.id}/tickets`} className={cn(R_CTA_OUTLINE_CLASS, "gap-2", FOCUS)}>
+                ดูบัตรและรอบมีต
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             ) : null}

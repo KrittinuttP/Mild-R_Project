@@ -1,0 +1,367 @@
+{
+  "lumina-christmas-light-2026": {
+    "sourceLabel": "หน้าขายบัตร paikanpa",
+    "sourceUrl": "https://paikanpa.com/events/christmas-light-2026-df6987fe",
+    "checkedAt": "2026-11-30T21:20+07:00",
+    "focus": "Mild-R",
+    "ticketTypes": [
+      {
+        "name": "Normal Meeting (Early Bird)",
+        "kind": "normal",
+        "price": 465,
+        "talk": "คุย 60 วินาที",
+        "saleStart": "2026-12-01T00:00+07:00",
+        "saleEnd": "2026-12-03"
+      },
+      {
+        "name": "Normal Meeting",
+        "kind": "normal",
+        "price": 490,
+        "talk": "คุย 60 วินาที",
+        "saleStart": "2026-12-04T00:00+07:00"
+      },
+      {
+        "name": "Special Meeting",
+        "kind": "special",
+        "price": 1690,
+        "talk": "คุย 180 วินาที",
+        "includes": [
+          "รูปถ่าย",
+          "จดหมายเขียนมือส่งให้ Talent",
+          "จดหมายดิจิตอลจาก Talent",
+          "ถุงเท้าใส่ของขวัญชิ้นเล็ก"
+        ],
+        "saleStart": "2026-12-01T00:00+07:00"
+      }
+    ],
+    "rounds": [
+      {
+        "n": 1,
+        "start": "11:30",
+        "end": "11:45",
+        "kind": "special",
+        "talents": [
+          "Xonebu X'thulhuI"
+        ]
+      },
+      {
+        "n": 2,
+        "start": "11:30",
+        "end": "12:15",
+        "kind": "normal",
+        "talents": [
+          "Draki Kona",
+          "Kamiyu Reirin",
+          "Cerafine Mikael",
+          "Ardalita Lilibelle",
+          "Atlanteia Sireen"
+        ]
+      },
+      {
+        "n": 3,
+        "start": "11:55",
+        "end": "12:10",
+        "kind": "special",
+        "talents": [
+          "T-Reina Ashyra"
+        ]
+      },
+      {
+        "n": 4,
+        "start": "12:20",
+        "end": "12:35",
+        "kind": "special",
+        "talents": [
+          "Dëa Ex Δ"
+        ]
+      },
+      {
+        "n": 5,
+        "start": "12:30",
+        "end": "13:15",
+        "kind": "normal",
+        "talents": [
+          "Beta AMI",
+          "Xonebu X'thulhuI",
+          "Kumoku Tsururu",
+          "T-Reina Ashyra",
+          "Mild-R"
+        ]
+      },
+      {
+        "n": 6,
+        "start": "12:45",
+        "end": "13:00",
+        "kind": "special",
+        "talents": [
+          "Draki Kona"
+        ]
+      },
+      {
+        "n": 7,
+        "start": "13:10",
+        "end": "13:25",
+        "kind": "special",
+        "talents": [
+          "Ardalita Lilibelle"
+        ]
+      },
+      {
+        "n": 8,
+        "start": "13:35",
+        "end": "13:50",
+        "kind": "special",
+        "talents": [
+          "Arcanon Tarotar"
+        ]
+      },
+      {
+        "n": 9,
+        "start": "14:00",
+        "end": "14:15",
+        "kind": "special",
+        "talents": [
+          "Antolnette the Magnificent"
+        ]
+      },
+      {
+        "n": 10,
+        "start": "14:25",
+        "end": "14:40",
+        "kind": "special",
+        "talents": [
+          "Hinaree Kannari"
+        ]
+      },
+      {
+        "n": 11,
+        "start": "14:30",
+        "end": "15:15",
+        "kind": "normal",
+        "talents": [
+          "Xonebu X'thulhuI",
+          "Eveshaiah Miraclover",
+          "Mikotomi Maneneko",
+          "Pixiang Meiyin",
+          "Kryspeia Cosmelis"
+        ]
+      },
+      {
+        "n": 12,
+        "start": "14:50",
+        "end": "15:05",
+        "kind": "special",
+        "talents": [
+          "Atlanteia Sireen"
+        ]
+      },
+      {
+        "n": 13,
+        "start": "15:15",
+        "end": "15:30",
+        "kind": "special",
+        "talents": [
+          "Beta AMI"
+        ]
+      },
+      {
+        "n": 14,
+        "start": "15:30",
+        "end": "16:15",
+        "kind": "normal",
+        "talents": [
+          "Arcanon Tarotar",
+          "Dëa Ex Δ",
+          "Antolnette the Magnificent",
+          "Hinaree Kannari",
+          "Lunessa Florynne"
+        ]
+      },
+      {
+        "n": 15,
+        "start": "15:40",
+        "end": "15:55",
+        "kind": "special",
+        "talents": [
+          "Mikotomi Maneneko"
+        ]
+      },
+      {
+        "n": 16,
+        "start": "16:05",
+        "end": "16:20",
+        "kind": "special",
+        "talents": [
+          "Kamiyu Reirin"
+        ]
+      },
+      {
+        "n": 17,
+        "start": "16:30",
+        "end": "16:45",
+        "kind": "special",
+        "talents": [
+          "Pixiang Meiyin"
+        ]
+      },
+      {
+        "n": 18,
+        "start": "16:30",
+        "end": "17:15",
+        "kind": "normal",
+        "talents": [
+          "Ardalita Lilibelle",
+          "T-Reina Ashyra",
+          "Mild-R",
+          "Arcanon Tarotar",
+          "Lunessa Florynne"
+        ]
+      },
+      {
+        "n": 19,
+        "start": "16:55",
+        "end": "17:10",
+        "kind": "special",
+        "talents": [
+          "Kumoku Tsururu"
+        ]
+      },
+      {
+        "n": 20,
+        "start": "17:20",
+        "end": "17:35",
+        "kind": "special",
+        "talents": [
+          "Cerafine Mikael"
+        ]
+      },
+      {
+        "n": 21,
+        "start": "17:30",
+        "end": "18:15",
+        "kind": "normal",
+        "talents": [
+          "Ardalita Lilibelle",
+          "Kryspeia Cosmelis",
+          "Dëa Ex Δ",
+          "Antolnette the Magnificent",
+          "Hinaree Kannari"
+        ]
+      },
+      {
+        "n": 22,
+        "start": "17:45",
+        "end": "18:00",
+        "kind": "special",
+        "talents": [
+          "Eveshaiah Miraclover"
+        ]
+      },
+      {
+        "n": 23,
+        "start": "18:10",
+        "end": "18:25",
+        "kind": "special",
+        "talents": [
+          "Lunessa Florynne"
+        ]
+      },
+      {
+        "n": 24,
+        "start": "18:35",
+        "end": "18:50",
+        "kind": "special",
+        "talents": [
+          "Kryspeia Cosmelis"
+        ]
+      },
+      {
+        "n": 25,
+        "start": "19:00",
+        "end": "19:15",
+        "kind": "special",
+        "talents": [
+          "Mild-R"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "name": "Draki Kona",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/draki-kona.jpg"
+      },
+      {
+        "name": "Kamiyu Reirin",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/kamiyu-reirin.jpg"
+      },
+      {
+        "name": "Cerafine Mikael",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/cerafine-mikael.jpg"
+      },
+      {
+        "name": "Ardalita Lilibelle",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/ardalita-lilibelle.jpg"
+      },
+      {
+        "name": "Atlanteia Sireen",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/atlanteia-sireen.jpg"
+      },
+      {
+        "name": "Beta AMI",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/beta-ami.jpg"
+      },
+      {
+        "name": "Xonebu X'thulhuI",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/xonebu-x-thulhui.jpg"
+      },
+      {
+        "name": "Kumoku Tsururu",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/kumoku-tsururu.jpg"
+      },
+      {
+        "name": "T-Reina Ashyra",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/t-reina-ashyra.jpg"
+      },
+      {
+        "name": "Mild-R",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/mild-r.jpg"
+      },
+      {
+        "name": "Eveshaiah Miraclover",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/eveshaiah-miraclover.png"
+      },
+      {
+        "name": "Mikotomi Maneneko",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/mikotomi-maneneko.png"
+      },
+      {
+        "name": "Pixiang Meiyin",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/pixiang-meiyin.png"
+      },
+      {
+        "name": "Kryspeia Cosmelis",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/kryspeia-cosmelis.png"
+      },
+      {
+        "name": "Arcanon Tarotar",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/arcanon-tarotar.png"
+      },
+      {
+        "name": "Dëa Ex Δ",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/dea-ex.jpg"
+      },
+      {
+        "name": "Antolnette the Magnificent",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/antolnette-the-magnificent.jpg"
+      },
+      {
+        "name": "Hinaree Kannari",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/hinaree-kannari.jpg"
+      },
+      {
+        "name": "Lunessa Florynne",
+        "avatar": "/assets/events/meet/lumina-christmas-light-2026/lunessa-florynne.jpg"
+      }
+    ]
+  }
+}
