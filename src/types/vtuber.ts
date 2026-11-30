@@ -253,6 +253,7 @@ export type CalendarEventStatus = "upcoming" | "ongoing" | "ended";
 export type CalendarEventFormat = "offline" | "online" | "campaign";
 export type CalendarEventTheme =
   | "birthday"
+  | "christmas"
   | "contest"
   | "debut"
   | "expo"

@@ -1,6 +1,87 @@
 {
   "events": [
     {
+      "id": "lumina-christmas-light-2026",
+      "title": "Christmas Light 2026",
+      "titleLocal": "ฉันเก็บแสงไฟไว้ให้เธอ · Offline Meeting ของ Lumina",
+      "date": "2026-12-19",
+      "venue": "ยูเนี่ยน มอลล์ (ชั้น 5)",
+      "format": "offline",
+      "themes": [
+        "christmas",
+        "fan-meet"
+      ],
+      "url": "https://x.com/LuminaVProject/status/2127095747250180499",
+      "summary": "คริสต์มาสปีนี้ Lumina มี Offline Meeting ในงาน Christmas Light 2026 มีทั้ง Normal Fan Meeting, Special Fan Meeting พร้อมรูปถ่ายคู่กับวี, มินิเกมแต่งกระเป๋า และกิจกรรมแลกของขวัญกับวี",
+      "details": [
+        "🌟 Normal Fan Meeting — พบกับ VTuber ในธีมคริสต์มาส",
+        "💖 Special Fan Meeting “ดูแสงไฟคริสต์มาสกับหนูได้ไหมคะ?” — ถ่ายรูปคู่กับวีแบบเอ็กซ์คลูซีฟ เลือกพื้นหลังและ Asset ท่าทางตอนถ่ายรูปได้",
+        "🏆 มินิเกม — การันตีรางวัลของตกแต่งกระเป๋าคริสต์มาส มีให้สะสม 8 ประเภท ครบวี 19 คน จะซื้อแยกแค่กระเป๋าก็ได้",
+        "🎁 แลกของขวัญกับ VTuber — ซื้อของขวัญในงาน (มี 4 แบบ) นำเข้าไปแลกกับวีในห้องมีต แล้วรับของขวัญพิเศษที่วีเตรียมไว้กลับบ้าน",
+        "ราคาบัตรรอบธรรมดา (1–19 ธ.ค.): Normal Fan Meet 490 บาท (1 นาที/รอบ) · Special Fan Meet 1,690 บาท (3 นาที/รอบ) · Normal + บัตรมินิเกม 1,290 บาท (490 + 800) · Special + บัตรมินิเกม 2,490 บาท (1,690 + 800) — บัตรมินิเกม 5 ใบ การันตีของรางวัล",
+        "รอบ Early Bird (1–3 ธ.ค. เท่านั้น) ลด 5%: Normal Fan Meet เหลือ 465 บาท · Normal + บัตรมินิเกม เหลือ 1,225 บาท ได้บัตรมินิเกม 5 ใบ + ฟรี 1 ใบ",
+        "ห้อง Special Fan Meet ได้รับ: ถ่ายรูปกับน้อง · เขียนการ์ด/จดหมายที่งานเตรียมให้ส่งถึงน้องในห้องมีต · การ์ดออนไลน์ฝีมือน้องทางอีเมล · ถุงเท้าพร้อมของขวัญชิ้นเล็กจากน้อง ส่งถึงบ้าน"
+      ],
+      "schedule": [
+        {
+          "date": "2026-12-01",
+          "endDate": "2026-12-03",
+          "label": "บัตรรอบ Early Bird (ลด 5%)"
+        },
+        {
+          "date": "2026-12-01",
+          "endDate": "2026-12-19",
+          "label": "บัตรรอบธรรมดา"
+        },
+        {
+          "date": "2026-12-19",
+          "label": "วันงาน Christmas Light 2026",
+          "note": "ยูเนี่ยน มอลล์ (ชั้น 5)"
+        }
+      ],
+      "notes": [
+        "เว็บกดบัตรจะประกาศอีกครั้งภายหลัง",
+        "โพสต์ยังไม่ระบุเวลาเริ่มงาน และยังไม่ระบุชื่อวีที่มาร่วมแต่ละคน (บอกว่าของรางวัลมินิเกมครบวี 19 คน)",
+        "ลายของตกแต่งกระเป๋าที่โชว์ยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยน"
+      ],
+      "cover": "/assets/events/gallery/lumina-christmas-light-2026/2127095747250180499-01-HYJR9MabgAAxv07.webp",
+      "coverAlt": "โปสเตอร์ Lumina Christmas Offline Meeting “ฉันเก็บแสงไฟไว้ให้เธอ” · 19 ธันวาคม (วันเสาร์) · ยูเนี่ยน มอลล์ ชั้น 5",
+      "sources": [
+        {
+          "label": "ประกาศงาน Christmas Light 2026 (ส่วน1/15)",
+          "url": "https://x.com/LuminaVProject/status/2127095747250180499"
+        },
+        {
+          "label": "ราคาบัตร (ส่วน2/15)",
+          "url": "https://x.com/LuminaVProject/status/2127095748776828950"
+        },
+        {
+          "label": "รอบ Early Bird (ส่วน3/15)",
+          "url": "https://x.com/LuminaVProject/status/2127095749758398964"
+        },
+        {
+          "label": "มินิเกมแต่งกระเป๋า (ส่วน4/15)",
+          "url": "https://x.com/LuminaVProject/status/2127095750806864059"
+        },
+        {
+          "label": "ตัวอย่างลายของตกแต่ง (ส่วน5–12/15)",
+          "url": "https://x.com/LuminaVProject/status/2127095751855448136"
+        },
+        {
+          "label": "แลกของขวัญกับ VTuber (ส่วน13/15)",
+          "url": "https://x.com/LuminaVProject/status/2127095760269283680"
+        },
+        {
+          "label": "รูปถ่ายในห้อง Special Meet (ส่วน14/15)",
+          "url": "https://x.com/LuminaVProject/status/2127095761913454906"
+        },
+        {
+          "label": "การ์ดและของขวัญห้อง Special Meet (ส่วน15/15)",
+          "url": "https://x.com/LuminaVProject/status/2127095762978742415"
+        }
+      ]
+    },
+    {
       "id": "lumina-expo13-halloween-2026",
       "title": "Expo 13",
       "titleLocal": "เกม Anomaly Horror ของ Lumina",

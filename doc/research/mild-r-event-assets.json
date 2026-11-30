@@ -3,13 +3,277 @@
   "scope": "56 unique X posts supplied by the user, 8 linked posts in the Lumina campaign thread, 6 unique Facebook posts supplied by the user, 2 linked Ticketmelon event pages, and 7 official YouTube video pages; one further YouTube recap is linked from an X post",
   "notes": "Image research manifest for the local event archive. The event gallery JSON is generated from these local image paths; every source retains its original URL.",
   "totals": {
-    "eventCollections": 17,
+    "eventCollections": 18,
     "supportingCollections": 2,
-    "sources": 91,
-    "images": 115,
-    "imageBytes": 122880771
+    "sources": 106,
+    "images": 130,
+    "imageBytes": 131549241
   },
   "collections": [
+    {
+      "id": "lumina-christmas-light-2026",
+      "title": "Christmas Light 2026",
+      "collectionType": "event",
+      "imageCount": 15,
+      "suggestedCover": "/assets/events/archive/lumina-christmas-light-2026/2127095747250180499-01-HYJR9MabgAAxv07.jpg",
+      "sources": [
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095747250180499",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "\"ฉันเก็บแสงไฟไว้ให้เธอ\" คริสต์มาสปีนี้ Lumina มี Offline Meeting มาใช้ช่วงเวลาสุดพิเศษด้วยกันในงาน Christmas Light 2026✨🎄\n\nเตรียมพบกับ : \n🌟 Normal Fan Meeting พบกับ Vtuber ในธีมคริสต์มาส\n💖 Special Fan Meeting “ดูแสงไฟคริสต์มาสกับหนูได้ไหมคะ?” พร้อมรูปถ่ายสุดพิเศษกับวีของคุณ (สามารถเลือก Asset ท่าทางตอนถ่ายรูปได้)\n🏆 เล่นมินิเกมให้ชนะ เอารางวัลมาตกแต่งกระเป๋าของคุณ\n🎁 เพิ่ม! แลกของขวัญจากในงานก่อน แล้วเข้าไปพบปะกับวีของคุณ\n\n📅 วันเสาร์ที่ 19 ธันวาคม \n📍 ยูเนี่ยน มอลล์ (ชั้น 5)\nมาร่วมสร้างความทรงจำใต้แสงไฟคริสต์มาสไปด้วยกันนะ ✨\n\nอ่านส่วนอื่นต่อในคอมเมนต์ (ส่วน1/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095747250180499-01-HYJR9MabgAAxv07.jpg",
+              "width": 2000,
+              "height": 2000,
+              "bytes": 561497,
+              "sha256": "1a34706ef9de6f9f81022929eba7a92fb393f4a6ed36955d8e27bc5c1b673a87",
+              "kind": "post-image",
+              "mediaKey": "HYJR9MabgAAxv07",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJR9MabgAAxv07.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095748776828950",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "🎟️ เปิดรายละเอียดราคาบัตรงาน Christmas Light ✨\n🌟 รอบบัตรธรรมดา (วันที่ 1 – 19 ธันวาคม)\nNormal Fan Meet: 490 บาท\nSpecial Fan Meet: 1,690 บาท\nสิ่งที่คุณจะได้รับจากห้อง Special\n+ ถ่ายรูปกับน้อง\n+ จดหมายเขียนมือส่งให้น้อง\n+ จดหมายดิจิตอลจากน้อง\n+ ถุงเท้าใส่ของขวัญชิ้นเล็กให้คุณ\nNormal + บัตรมินิเกม: 1,290 บาท (490 + 800)\n+ ได้รับบัตรมินิเกม 5 ใบการันตีของรางวัล\nSpecial + บัตรมินิเกม: 2,490 บาท (1,690 + 800)\n+ ได้รับบัตรมินิเกม 5 ใบการันตีของรางวัล\nรายละเอียดเว็บกดบัตรจะประกาศอีกทีในภายหลัง รอติดตามด้วยน้าาา\n\n(ส่วนที่2/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095748776828950-01-HYJSmuXbkAARBUr.jpg",
+              "width": 2000,
+              "height": 2000,
+              "bytes": 548042,
+              "sha256": "369edd59b4cfc2a4a750dee680031ec5208a2223c41e2101be563dac20d57acb",
+              "kind": "post-image",
+              "mediaKey": "HYJSmuXbkAARBUr",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJSmuXbkAARBUr.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095749758398964",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "🔥 รอบ Early Bird (วันที่ 1 – 3 ธันวาคมนี้เท่านั้น!) ลดพิเศษ 5% เฉพาะ 3 วันแรก!\n\nNormal Fan Meet: เหลือ 465 บาท (จากปกติ 490.-)\nNormal + บัตรมินิเกม: เหลือ 1,225 บาท (จากปกติ 1,290.-)  ได้รับบัตรมินิเกม 5 ใบ + 1 ใบฟรี\n\n(ส่วนที่3/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095749758398964-01-HYJSzqIboAA6uFe.jpg",
+              "width": 2000,
+              "height": 2000,
+              "bytes": 505041,
+              "sha256": "4d9a09919beb891300fb3555a6b3d60278639290087c363b2ef78018188847f7",
+              "kind": "post-image",
+              "mediaKey": "HYJSzqIboAA6uFe",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJSzqIboAA6uFe.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095750806864059",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "ตกแต่งกระเป๋าคริสต์มาสในสไตล์ของคุณ🎄👜\n\nเล่นมินิเกม การันตีรางวัลของตกแต่ง\nมีรางวัลของตกแต่งให้เลือกสะสมมากถึง 8 ประเภท และวีครบ 19 คน!\nจะซื้อแยกแค่กระเป๋า หรือสะสมรางวัลของตกแต่งไปแต่งให้จุใจก็ได้หมด!❤️\n\n(ส่วนที่4/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095750806864059-01-HYJS6e7akAEJ3j3.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 341742,
+              "sha256": "ce9d82853023a02e9347b062a22c5596a275a4f5c9447645e74f56d5a9dffe28",
+              "kind": "post-image",
+              "mediaKey": "HYJS6e7akAEJ3j3",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJS6e7akAEJ3j3.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095751855448136",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "ก๊อกๆ มีกวางเรนเดียร์มาหาแล้ว!🦌\nหมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม\n\n(ส่วนที่5/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095751855448136-01-HYJTG0zbUAA7KWX.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 665918,
+              "sha256": "004688c0a8a77cde06ba77cd8c383b5eb5b8f8d1f80378c03d3050f422829693",
+              "kind": "post-image",
+              "mediaKey": "HYJTG0zbUAA7KWX",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJTG0zbUAA7KWX.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095752824430818",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "ทายซิใครเอ่ยย เดากันออกมั้ยใครเป็นใคร?👀\nหมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม\n\n(ส่วนที่6/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095752824430818-01-HYJTREEacAAjNOs.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 543996,
+              "sha256": "95e6ac1c7d5b448da65a042ed8cdaa5f31085a8e650e4d29dda27346f8683122",
+              "kind": "post-image",
+              "mediaKey": "HYJTREEacAAjNOs",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJTREEacAAjNOs.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095753742971189",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "จมูกแดงเด่นเห็นมาแต่ไกล 🔴\nหมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม\n\n(ส่วนที่7/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095753742971189-01-HYJTbwxakAAhXGE.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 305491,
+              "sha256": "86859ea11526a198bcc623b235a3214548278b907a92b81034938bfad7cbe3ce",
+              "kind": "post-image",
+              "mediaKey": "HYJTbwxakAAhXGE",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJTbwxakAAhXGE.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095754686705683",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "Ho Ho Ho! ใครอยากรับของขวัญจากซานต้าบ้างง? 🎁\nหมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม\n\n(ส่วนที่8/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095754686705683-01-HYJTmrcaEAAYVEF.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 519448,
+              "sha256": "17112f875cfe289a0a238faf1e29eb22aaf822a710f9e182ded50fa9e3c26dea",
+              "kind": "post-image",
+              "mediaKey": "HYJTmrcaEAAYVEF",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJTmrcaEAAYVEF.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095755777151419",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "แขวนถุงเท้ารอรับของขวัญกันได้เลยย🧦\nหมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม\n\n(ส่วนที่9/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095755777151419-01-HYJTxXhbYAArSB9.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 605251,
+              "sha256": "50abbbe1f91b3c46e4c89cd83668fe84a8abc0c0e96763d3c7177499455603bc",
+              "kind": "post-image",
+              "mediaKey": "HYJTxXhbYAArSB9",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJTxXhbYAArSB9.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095756796403929",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "จ๊ะเอ๋! โผล่มาจากปล่องไฟ มาส่งความน่ารักให้ทุกคนแล้วว!\nหมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม\n\n(ส่วนที่10/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095756796403929-01-HYJT3CabgAA5YbM.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 695493,
+              "sha256": "863de105aee7884154b9f1e7e26db6526c415a59ca11829e9a3c675e451b3a76",
+              "kind": "post-image",
+              "mediaKey": "HYJT3CabgAA5YbM",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJT3CabgAA5YbM.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095757824008442",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "มาปั้นตุ๊กตาหิมะด้วยกันไหม? ☃️❄️\nหมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม\n\n(ส่วนที่11/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095757824008442-01-HYJUAapaYAAeP0a.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 743145,
+              "sha256": "4788c7f8c4c9972d44045ed3c3fcb6e9ded1e0cd8ed8000e0640b63e00f20299",
+              "kind": "post-image",
+              "mediaKey": "HYJUAapaYAAeP0a",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJUAapaYAAeP0a.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095758780301659",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "เหล่าแซนตี้พร้อมออกปฏิบัติการส่งของขวัญ!\nหมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม\n\n(ส่วนที่12/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095758780301659-01-HYJUIyraUAEucdF.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 680160,
+              "sha256": "ec891405359f4312decf61336dc4458c289ae9863cc73dae98ec493e73954053",
+              "kind": "post-image",
+              "mediaKey": "HYJUIyraUAEucdF",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJUIyraUAEucdF.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095760269283680",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "🎁🎄 แลกของขวัญกับ Vtuber \nกิจกรรมสุดพิเศษที่คนมีบัตรมีตติ้งห้ามพลาด! ✨ \nคริสต์มาสนี้มาเลือกของขวัญน่ารัก ๆ ไปมอบให้น้อง และรับของขวัญสุดพิเศษกันเถอะ!\n\n📝 กติกาง่ายๆ ในการร่วมสนุก :\n1) ซื้อของขวัญในงานจาก 4 แบบ ที่คุณอยากแลกกับวี\n2) นำเข้าไปแลกกับวีในห้องมีต\n3) รับของขวัญพิเศษที่วีเตรียมให้คุณกลับบ้าน\nเตรียมตัวให้พร้อม แล้วมาแลกของขวัญเล็ก ๆ น้อย ๆ กันในห้องมีตนะ!\n\n(ส่วนที่13/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095760269283680-01-HYJUWK9bwAAj1eY.jpg",
+              "width": 1080,
+              "height": 1080,
+              "bytes": 267258,
+              "sha256": "f2526f38f0f8d3b7178ccb10c94637f5fd88e487719f754b4927610602e7254c",
+              "kind": "post-image",
+              "mediaKey": "HYJUWK9bwAAj1eY",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJUWK9bwAAj1eY.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095761913454906",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "เก็บภาพความทรงจำสุดพิเศษที่มีแค่เราสองคน...ในห้อง Special Meet! 📸 💖\n\nคริสต์มาสนี้ ไม่ใช่แค่ได้มาพูดคุยกันอย่างใกล้ชิด แต่คุณยังจะได้ ถ่ายรูปคู่กับน้อง แบบเอ็กซ์คลูซีฟ!\n\nความพิเศษที่คุณออกแบบเองได้ :\nเลือกพื้นหลังได้ตามใจชอบ อยากได้แบบไหนเลือกได้เลย!\nเลือก Asset ท่าทางตอนถ่ายรูปได้ จะให้น้องโพสท่าอะไรบอกได้เลย\nมาร่วมสร้างภาพถ่ายใบพิเศษที่จะเป็นความทรงจำดีๆ ส่งท้ายปีไปด้วยกันนะ ✨\n\n(ส่วนที่14/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095761913454906-01-HYJUhHhbcAAn7js.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 947724,
+              "sha256": "bb0799d743a5db42854de63270da08c1d7558a56fdb0e329b92bb7bf3cf7e9f7",
+              "kind": "post-image",
+              "mediaKey": "HYJUhHhbcAAn7js",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJUhHhbcAAn7js.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2127095762978742415",
+          "publishedAt": "2026-11-30T00:42+07:00",
+          "text": "พิเศษเฉพาะห้อง Special Meet! 💌🧦\n\nแลกการ์ดกับน้อง พร้อมรับของขวัญสุดพิเศษ 2 ต่อ :\n✍️ เขียนการ์ดที่งานเตรียมให้ ส่งถึงน้องในห้องมีต\n📧 รับการ์ดออนไลน์ฝีมือน้องทางอีเมล\n🎁 รับถุงเท้าพร้อมของขวัญชิ้นเล็กๆ จากน้อง ส่งตรงถึงหน้าบ้าน!\n\n(ส่วนที่15/15)",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2127095762978742415-01-HYJUmUaboAASfjX.jpg",
+              "width": 1200,
+              "height": 1200,
+              "bytes": 738264,
+              "sha256": "f629ae0c6d11ad9e33ae0ecf6eb723f1386c5e2ee6d63c915cb62be392b1c52c",
+              "kind": "post-image",
+              "mediaKey": "HYJUmUaboAASfjX",
+              "remoteUrl": "https://pbs.twimg.com/media/HYJUmUaboAASfjX.jpg?name=orig"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "lumina-expo13-halloween-2026",
       "title": "Expo 13",
