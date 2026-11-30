@@ -405,6 +405,8 @@ export interface EventMeetRound {
 
 export interface EventMeetTalent {
   name: string;
+  /** Generation, e.g. "Lumina-World-End". The page groups talents by it, in file order. */
+  gen?: string;
   /** Picture under /public; the page shows initials until the file exists. */
   avatar?: string;
 }
@@ -415,7 +417,7 @@ export interface EventMeet {
   sourceUrl: string;
   /** When the data was last checked against the shop (ISO, Bangkok). */
   checkedAt: string;
-  /** Talent shown first and highlighted (Mild-R). */
+  /** Talent highlighted by default on the main site (Mild-R). Not used on the standalone domain. */
   focus: string;
   ticketTypes: EventMeetTicketType[];
   rounds: EventMeetRound[];

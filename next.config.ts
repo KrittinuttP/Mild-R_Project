@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
       "127.0.0.1",
       "127.0.0.1:3000",
       "192.168.*.*",
+      // <site>.localhost test domains (src/lib/cafe-host.ts)
+      "*.localhost",
       ...envOrigins,
     ])
   ),

@@ -288,78 +288,97 @@
     "talents": [
       {
         "name": "Draki Kona",
+        "gen": "Lumina-First-Myth",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/draki-kona.jpg"
       },
       {
         "name": "Kamiyu Reirin",
+        "gen": "Lumina-First-Myth",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/kamiyu-reirin.jpg"
       },
       {
         "name": "Cerafine Mikael",
+        "gen": "Lumina-First-Myth",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/cerafine-mikael.jpg"
       },
       {
         "name": "Ardalita Lilibelle",
+        "gen": "Lumina-First-Myth",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/ardalita-lilibelle.jpg"
       },
       {
         "name": "Atlanteia Sireen",
+        "gen": "Lumina-First-Myth",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/atlanteia-sireen.jpg"
       },
       {
         "name": "Beta AMI",
+        "gen": "Lumina-World-End",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/beta-ami.jpg"
       },
       {
         "name": "Xonebu X'thulhuI",
+        "gen": "Lumina-World-End",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/xonebu-x-thulhui.jpg"
       },
       {
         "name": "Kumoku Tsururu",
+        "gen": "Lumina-World-End",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/kumoku-tsururu.jpg"
       },
       {
         "name": "T-Reina Ashyra",
+        "gen": "Lumina-World-End",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/t-reina-ashyra.jpg"
       },
       {
         "name": "Mild-R",
+        "gen": "Lumina-World-End",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/mild-r.jpg"
       },
       {
         "name": "Eveshaiah Miraclover",
+        "gen": "Lumina-Mutelu",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/eveshaiah-miraclover.png"
       },
       {
         "name": "Mikotomi Maneneko",
+        "gen": "Lumina-Mutelu",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/mikotomi-maneneko.png"
       },
       {
         "name": "Pixiang Meiyin",
+        "gen": "Lumina-Mutelu",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/pixiang-meiyin.png"
       },
       {
         "name": "Kryspeia Cosmelis",
+        "gen": "Lumina-Mutelu",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/kryspeia-cosmelis.png"
       },
       {
         "name": "Arcanon Tarotar",
+        "gen": "Lumina-Mutelu",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/arcanon-tarotar.png"
       },
       {
         "name": "Dëa Ex Δ",
+        "gen": "Lumina-Muse",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/dea-ex.jpg"
       },
       {
         "name": "Antolnette the Magnificent",
+        "gen": "Lumina-Muse",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/antolnette-the-magnificent.jpg"
       },
       {
         "name": "Hinaree Kannari",
+        "gen": "Lumina-Muse",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/hinaree-kannari.jpg"
       },
       {
         "name": "Lunessa Florynne",
+        "gen": "Lumina-Muse",
         "avatar": "/assets/events/meet/lumina-christmas-light-2026/lunessa-florynne.jpg"
       }
     ]

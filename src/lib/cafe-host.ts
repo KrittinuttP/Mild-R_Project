@@ -9,7 +9,7 @@
  *   CHRISTMAS_HOST christmas.example.com → tickets + meet rounds of Christmas Light 2026 (no site menu)
  *
  * Each value may be comma-separated. Empty turns that domain off; localhost
- * and the main domain serve every route.
+ * and the main domain serve every route. In `next dev`, `<site>.localhost` works too.
  */
 
 export type HostSite = "cafe" | "fanart" | "hbd" | "admin" | "christmas";
@@ -35,10 +35,22 @@ function siteHosts(): Record<HostSite, string[]> {
   };
 }
 
+/**
+ * `next dev` only: `<site>.localhost` (e.g. http://christmas.localhost:3001) acts as that
+ * domain, so each one can be tried locally. Browsers send *.localhost to this machine.
+ */
+function devSiteFor(name: string): HostSite | null {
+  if (process.env.NODE_ENV !== "development" || !name.endsWith(".localhost")) return null;
+  const site = name.slice(0, -".localhost".length);
+  return Object.keys(siteHosts()).includes(site) ? (site as HostSite) : null;
+}
+
 /** Which single-purpose domain a request came in on, if any. */
 export function siteForHost(host: string | null): HostSite | null {
   const name = hostnameOf(host ?? "");
   if (!name) return null;
+  const dev = devSiteFor(name);
+  if (dev) return dev;
   const hosts = siteHosts();
   for (const site of Object.keys(hosts) as HostSite[]) {
     if (hosts[site].includes(name)) return site;

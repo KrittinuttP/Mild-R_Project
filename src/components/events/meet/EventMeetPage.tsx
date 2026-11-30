@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Camera, Clock, Gift, Info, Mail, MapPin, Search, Star, Ticket, X } from "lucide-react";
+import { ArrowDown, CalendarDays, Camera, Clock, Gift, Info, Mail, MapPin, Search, Star, Ticket, X } from "lucide-react";
 
 import { MeetAvatar } from "@/components/events/meet/MeetAvatar";
 import { BackLink } from "@/components/layout/BackLink";
@@ -10,7 +10,14 @@ import { ProtectedImage } from "@/components/media/ProtectedImage";
 import { formatEventDateRangeEn } from "@/lib/events";
 import { R_CTA_PRIMARY_CLASS, R_H1_CLASS, R_H2_CLASS } from "@/lib/site-ui";
 import { cn } from "@/lib/utils";
-import type { CalendarEvent, EventMeet, EventMeetKind, EventMeetRound, EventMeetTicketType } from "@/types/vtuber";
+import type {
+  CalendarEvent,
+  EventMeet,
+  EventMeetKind,
+  EventMeetRound,
+  EventMeetTalent,
+  EventMeetTicketType,
+} from "@/types/vtuber";
 
 const FOCUS =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-r-acc";
@@ -113,27 +120,46 @@ export function EventMeetPage({
 }: {
   event: CalendarEvent;
   meet: EventMeet;
-  /** Single-page domain: no link back to the event page (it is not served there). */
+  /**
+   * Single-page domain (christmas.): no link back to the event page, and a neutral page
+   * for every talent's fans — no Mild-R section, nobody highlighted until the visitor taps a talent.
+   */
   standalone?: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  /** Talent the visitor tapped. Overrides the default highlight. */
+  const [picked, setPicked] = useState<string | null>(null);
 
   const avatarOf = useMemo(() => new Map(meet.talents.map((t) => [t.name, t.avatar])), [meet.talents]);
-  const focusRounds = meet.rounds.filter((round) => round.talents.includes(meet.focus));
+  // Main site: Mild-R section at the top and highlighted by default. Standalone: nobody until tapped.
+  const focusName = standalone ? null : meet.focus;
+  const isFocus = (name: string) => focusName !== null && name === focusName;
+  const focusRounds = focusName ? meet.rounds.filter((round) => round.talents.includes(focusName)) : [];
+  const highlight = picked ?? focusName;
+  const isOn = (name: string) => highlight !== null && name === highlight;
+  const highlightRounds = highlight ? meet.rounds.filter((round) => round.talents.includes(highlight)) : [];
+  const pick = (name: string) => setPicked(highlight === name ? null : name);
+  const activeFilter: Filter = filter === "focus" && !highlight ? "all" : filter;
   const cheapest = Math.min(...meet.ticketTypes.map((t) => t.price));
   const normalCount = meet.rounds.filter((r) => r.kind === "normal").length;
   const specialCount = meet.rounds.length - normalCount;
   const firstSale = [...meet.ticketTypes].map((t) => t.saleStart).sort()[0];
 
-  // Focus talent first, then the shop's order.
-  const talents = [...meet.talents].sort((a, b) => Number(b.name === meet.focus) - Number(a.name === meet.focus));
   const q = query.trim().toLowerCase();
-  const shownTalents = q ? talents.filter((t) => t.name.toLowerCase().includes(q)) : talents;
+  const shownTalents = q ? meet.talents.filter((t) => t.name.toLowerCase().includes(q)) : meet.talents;
+  // Grouped by generation, in the file's order.
+  const genGroups: { gen: string; talents: EventMeetTalent[] }[] = [];
+  for (const talent of shownTalents) {
+    const gen = talent.gen ?? "อื่น ๆ";
+    const group = genGroups.find((g) => g.gen === gen);
+    if (group) group.talents.push(talent);
+    else genGroups.push({ gen, talents: [talent] });
+  }
 
   const shownRounds = meet.rounds.filter((round) => {
-    if (filter === "focus" && !round.talents.includes(meet.focus)) return false;
-    if ((filter === "normal" || filter === "special") && round.kind !== filter) return false;
+    if (activeFilter === "focus" && !round.talents.some(isOn)) return false;
+    if ((activeFilter === "normal" || activeFilter === "special") && round.kind !== activeFilter) return false;
     if (q && !round.talents.some((name) => name.toLowerCase().includes(q))) return false;
     return true;
   });
@@ -142,7 +168,7 @@ export function EventMeetPage({
     { key: "all", label: "ทุกรอบ", count: meet.rounds.length },
     { key: "normal", label: "Normal", count: normalCount },
     { key: "special", label: "Special", count: specialCount },
-    { key: "focus", label: `เฉพาะ ${meet.focus}`, count: focusRounds.length },
+    ...(highlight ? [{ key: "focus" as const, label: `เฉพาะ ${highlight}`, count: highlightRounds.length }] : []),
   ];
 
   return (
@@ -203,10 +229,10 @@ export function EventMeetPage({
 
       <div className="mt-14 space-y-14 sm:mt-16 sm:space-y-16">
         {focusRounds.length ? (
-          <Section id="meet-focus" title={`รอบของ ${meet.focus}`} aside={`${focusRounds.length} รอบ`}>
+          <Section id="meet-focus" title={`รอบของ ${focusName}`} aside={`${focusRounds.length} รอบ`}>
             <div className="grid gap-4 md:grid-cols-3">
               {focusRounds.map((round) => {
-                const others = round.talents.filter((name) => name !== meet.focus);
+                const others = round.talents.filter((name) => !isFocus(name));
                 return (
                   <div key={round.n} className="flex flex-col gap-3 rounded-2xl bg-r-pri/[0.08] p-5 ring-1 ring-r-pri/40 ring-inset">
                     <div className="flex items-center justify-between gap-2">
@@ -218,7 +244,7 @@ export function EventMeetPage({
                     </p>
                     <p className="text-sm leading-relaxed text-r-text-2">
                       {minutes(round)} นาที ·{" "}
-                      {others.length ? `มีตพร้อม ${others.join(", ")}` : `${meet.focus} คนเดียว`}
+                      {others.length ? `มีตพร้อม ${others.join(", ")}` : `${focusName} คนเดียว`}
                     </p>
                   </div>
                 );
@@ -235,7 +261,7 @@ export function EventMeetPage({
           </div>
         </Section>
 
-        <Section id="meet-talents" title={`ศิลปินทั้ง ${meet.talents.length} คน`} aside="Normal · Special แยกตามแบบบัตร">
+        <Section id="meet-talents" title={`ศิลปินทั้ง ${meet.talents.length} คน`} aside="แตะการ์ดเพื่อไฮไลต์รอบของคนนั้น">
           <label className="relative block max-w-sm">
             <span className="sr-only">หาชื่อวี</span>
             <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-r-text-3" aria-hidden />
@@ -257,46 +283,89 @@ export function EventMeetPage({
               </button>
             ) : null}
           </label>
-          {shownTalents.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {shownTalents.map((talent) => {
-                const mine = meet.rounds.filter((round) => round.talents.includes(talent.name));
-                const focus = talent.name === meet.focus;
-                return (
-                  <li
-                    key={talent.name}
-                    className={cn(
-                      "flex gap-4 rounded-2xl p-4 ring-1 ring-inset",
-                      focus ? "bg-r-pri/[0.08] ring-r-pri/40" : "r-card ring-transparent"
-                    )}
-                  >
-                    <MeetAvatar name={talent.name} src={talent.avatar} size={56} focus={focus} />
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <p className={cn("flex items-center gap-1.5 font-medium", focus ? "text-r-pri" : "text-r-text")}>
-                        {focus ? <Star className="size-4 fill-r-pri" aria-hidden /> : null}
-                        {talent.name}
-                      </p>
-                      {(["normal", "special"] as const).map((kind) => {
-                        const rows = mine.filter((round) => round.kind === kind);
-                        if (!rows.length) return null;
-                        return (
-                          <div key={kind} className="flex items-start gap-2">
-                            <KindTag kind={kind} className="mt-0.5 w-16 justify-center" />
-                            <ul className="min-w-0 space-y-0.5 text-sm tabular-nums text-r-text-2">
-                              {rows.map((round) => (
-                                <li key={round.n}>
-                                  {round.start}–{round.end} <span className="text-xs text-r-text-3">· รอบ {round.n}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+          {picked ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-r-pri/[0.08] px-4 py-3 ring-1 ring-r-pri/40 ring-inset">
+              <MeetAvatar name={picked} src={avatarOf.get(picked)} size={32} focus />
+              <p className="min-w-0 flex-1 text-sm text-r-text">
+                ไฮไลต์ <span className="font-semibold text-r-pri">{picked}</span>
+                <span className="text-r-text-3"> · {highlightRounds.length} รอบ</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFilter("focus");
+                  document.getElementById("meet-rounds")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className={cn("inline-flex h-9 items-center gap-1.5 rounded-full bg-r-pri px-4 text-sm font-semibold text-r-on-pri", FOCUS)}
+              >
+                ดูรอบในตาราง
+                <ArrowDown className="size-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPicked(null)}
+                aria-label="เลิกไฮไลต์"
+                className={cn("flex size-9 items-center justify-center rounded-full text-r-text-3 ring-1 ring-r-line ring-inset hover:text-r-text", FOCUS)}
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+          ) : null}
+          {genGroups.length ? (
+            <div className="space-y-8">
+              {genGroups.map((group) => (
+                <div key={group.gen} className="space-y-3">
+                  <h3 className="flex items-baseline gap-2 text-sm font-semibold tracking-wide text-r-text-2">
+                    {group.gen.replace(/^Lumina-/, "")}
+                    <span className="font-normal text-r-text-3">{group.talents.length} คน</span>
+                  </h3>
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.talents.map((talent) => {
+                      const mine = meet.rounds.filter((round) => round.talents.includes(talent.name));
+                      const on = isOn(talent.name);
+                      return (
+                        <li key={talent.name}>
+                          <button
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => pick(talent.name)}
+                            className={cn(
+                              "flex h-full w-full gap-4 rounded-2xl p-4 text-left ring-1 ring-inset transition",
+                              on ? "bg-r-pri/[0.1] ring-r-pri/60" : "r-card ring-transparent hover:ring-r-line",
+                              FOCUS
+                            )}
+                          >
+                            <MeetAvatar name={talent.name} src={talent.avatar} size={56} focus={on} />
+                            <span className="block min-w-0 flex-1 space-y-2">
+                              <span className={cn("flex items-center gap-1.5 font-medium", on ? "text-r-pri" : "text-r-text")}>
+                                {on ? <Star className="size-4 flex-none fill-r-pri" aria-hidden /> : null}
+                                {talent.name}
+                              </span>
+                              {(["normal", "special"] as const).map((kind) => {
+                                const rows = mine.filter((round) => round.kind === kind);
+                                if (!rows.length) return null;
+                                return (
+                                  <span key={kind} className="flex items-start gap-2">
+                                    <KindTag kind={kind} className="mt-0.5 w-16 justify-center" />
+                                    <span className="block min-w-0 space-y-0.5 text-sm tabular-nums text-r-text-2">
+                                      {rows.map((round) => (
+                                        <span key={round.n} className="block">
+                                          {round.start}–{round.end} <span className="text-xs text-r-text-3">· รอบ {round.n}</span>
+                                        </span>
+                                      ))}
+                                    </span>
+                                  </span>
+                                );
+                              })}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
           ) : (
             <p className="text-sm text-r-text-3">ไม่เจอชื่อนี้ในงาน</p>
           )}
@@ -308,11 +377,11 @@ export function EventMeetPage({
               <button
                 key={item.key}
                 type="button"
-                aria-pressed={filter === item.key}
+                aria-pressed={activeFilter === item.key}
                 onClick={() => setFilter(item.key)}
                 className={cn(
                   "inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm ring-1 ring-inset transition",
-                  filter === item.key ? "bg-r-pri/15 text-r-text ring-r-pri/70" : "text-r-text-2 ring-r-line hover:text-r-text",
+                  activeFilter === item.key ? "bg-r-pri/15 text-r-text ring-r-pri/70" : "text-r-text-2 ring-r-line hover:text-r-text",
                   FOCUS
                 )}
               >
@@ -326,7 +395,7 @@ export function EventMeetPage({
           {shownRounds.length ? (
             <ol className="overflow-hidden rounded-2xl r-card">
               {shownRounds.map((round) => {
-                const focus = round.talents.includes(meet.focus);
+                const focus = round.talents.some(isOn);
                 return (
                   <li
                     key={round.n}
@@ -347,17 +416,24 @@ export function EventMeetPage({
                     </div>
                     <ul className="flex flex-wrap gap-1.5">
                       {round.talents.map((name) => {
-                        const me = name === meet.focus;
+                        const me = isOn(name);
                         return (
-                          <li
-                            key={name}
-                            className={cn(
-                              "inline-flex h-8 items-center gap-1.5 rounded-full pr-3 pl-1 text-[13px]",
-                              me ? "bg-r-pri font-semibold text-r-on-pri" : "text-r-text-2 ring-1 ring-r-line ring-inset"
-                            )}
-                          >
-                            <MeetAvatar name={name} src={avatarOf.get(name)} size={24} />
-                            {name}
+                          <li key={name}>
+                            <button
+                              type="button"
+                              aria-pressed={me}
+                              onClick={() => pick(name)}
+                              className={cn(
+                                "inline-flex h-8 items-center gap-1.5 rounded-full pr-3 pl-1 text-[13px] transition",
+                                me
+                                  ? "bg-r-pri font-semibold text-r-on-pri"
+                                  : "text-r-text-2 ring-1 ring-r-line ring-inset hover:text-r-text hover:ring-r-pri/50",
+                                FOCUS
+                              )}
+                            >
+                              <MeetAvatar name={name} src={avatarOf.get(name)} size={24} />
+                              {name}
+                            </button>
                           </li>
                         );
                       })}
