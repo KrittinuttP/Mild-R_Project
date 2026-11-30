@@ -465,7 +465,7 @@ export function EventDetail({ event, gallery, lives = [], older, newer, hasMeet 
           <TicketTable event={event} />
           {hasMeet ? (
             <Link href={`/events/${event.id}/tickets`} className={cn(R_CTA_OUTLINE_CLASS, "gap-2", FOCUS)}>
-              ดูรอบมีตของศิลปินทุกคน
+              ดูรอบมีตของทาเล้นทุกคน
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           ) : null}

@@ -304,7 +304,7 @@ export function EventMeetPage({
           </div>
         </Section>
 
-        <Section id="meet-talents" title={`ศิลปินทั้ง ${meet.talents.length} คน`} aside="แตะการ์ดเพื่อดูรอบของคนนั้น">
+        <Section id="meet-talents" title={`ทาเล้นทั้ง ${meet.talents.length} คน`} aside="แตะการ์ดเพื่อดูรอบของคนนั้น">
           <label className="relative block max-w-sm">
             <span className="sr-only">หาชื่อวี</span>
             <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-r-text-3" aria-hidden />
@@ -494,7 +494,7 @@ export function EventMeetPage({
           <Info className="mt-0.5 size-4 flex-none text-r-pri" aria-hidden />
           <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-r-text-2">
             <li>
-              รอบ Normal ใช้บัตร Normal Meeting (รอบละ 5 คน) · รอบ Special ใช้บัตร Special Meeting (ศิลปินคนเดียว)
+              รอบ Normal ใช้บัตร Normal Meeting (รอบละ 5 คน) · รอบ Special ใช้บัตร Special Meeting (ทาเล้นคนเดียว)
             </li>
             <li>
               ข้อมูลจาก{" "}
