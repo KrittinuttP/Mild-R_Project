@@ -264,8 +264,45 @@ export type CalendarEventTheme =
   | "songkran"
   | "valentine";
 
+/** What kind of event this is: sets the /events filter, the detail page's section order and its main button. */
+export type EventKind = "live" | "stage" | "meet" | "campaign";
+
+/** One line on Mild-R's part in the event (shown on cards and the detail page). */
+export interface EventMildRRole {
+  label: string;
+  note?: string;
+}
+
+/** A ticket type; `earlyPrice` = the Early Bird price when that round sells it. */
+export interface EventTicket {
+  name: string;
+  note?: string;
+  price: number;
+  earlyPrice?: number;
+}
+
+export type EventHighlightIcon = "users" | "camera" | "game" | "gift" | "ticket" | "star" | "mic" | "play";
+
+/** "มีอะไรในงาน" item, or one step of "วิธีร่วม" for campaigns. */
+export interface EventHighlight {
+  title: string;
+  text: string;
+  icon?: EventHighlightIcon;
+}
+
 export interface CalendarEvent {
   id: string;
+  kind: EventKind;
+  mildR?: EventMildRRole;
+  /** Ticket table (meet events). */
+  tickets?: EventTicket[];
+  /** Line under the ticket table, e.g. what the Special room includes. */
+  ticketsNote?: string;
+  /** Ticket shop; when set the main button becomes "ซื้อบัตร". */
+  ticketUrl?: string;
+  highlights?: EventHighlight[];
+  /** Campaigns: how to take part, in order. */
+  steps?: EventHighlight[];
   title: string;
   titleLocal?: string;
   /** ISO date YYYY-MM-DD */
@@ -354,6 +391,14 @@ export interface EventGalleryImage {
   alt: string;
   sourceUrl: string;
   publishedAt?: string;
+  /** Short heading from the post (manifest `title`, else its first line). */
+  title?: string;
+  /** Full text of the post the image comes from. */
+  caption?: string;
+  /** "ส่วน 2/15" when the post is part of a numbered thread. */
+  part?: string;
+  /** Posts with the same group show as one stacked tile (e.g. 8 design previews). */
+  group?: string;
 }
 
 export type LivePlatform = "youtube" | "x" | "other";

@@ -2,8 +2,13 @@
   "events": [
     {
       "id": "lumina-christmas-light-2026",
+      "kind": "meet",
+      "mildR": {
+        "label": "ยังไม่ประกาศรายชื่อวีที่มาร่วม",
+        "note": "ประกาศบอกว่าของรางวัลมินิเกมมีครบวี 19 คน"
+      },
       "title": "Christmas Light 2026",
-      "titleLocal": "ฉันเก็บแสงไฟไว้ให้เธอ · Offline Meeting ของ Lumina",
+      "titleLocal": "ฉันเก็บแสงไฟไว้ให้เธอ",
       "date": "2026-12-19",
       "venue": "ยูเนี่ยน มอลล์ (ชั้น 5)",
       "format": "offline",
@@ -12,37 +17,28 @@
         "fan-meet"
       ],
       "url": "https://x.com/LuminaVProject/status/2127095747250180499",
-      "summary": "คริสต์มาสปีนี้ Lumina มี Offline Meeting ในงาน Christmas Light 2026 มีทั้ง Normal Fan Meeting, Special Fan Meeting พร้อมรูปถ่ายคู่กับวี, มินิเกมแต่งกระเป๋า และกิจกรรมแลกของขวัญกับวี",
-      "details": [
-        "🌟 Normal Fan Meeting — พบกับ VTuber ในธีมคริสต์มาส",
-        "💖 Special Fan Meeting “ดูแสงไฟคริสต์มาสกับหนูได้ไหมคะ?” — ถ่ายรูปคู่กับวีแบบเอ็กซ์คลูซีฟ เลือกพื้นหลังและ Asset ท่าทางตอนถ่ายรูปได้",
-        "🏆 มินิเกม — การันตีรางวัลของตกแต่งกระเป๋าคริสต์มาส มีให้สะสม 8 ประเภท ครบวี 19 คน จะซื้อแยกแค่กระเป๋าก็ได้",
-        "🎁 แลกของขวัญกับ VTuber — ซื้อของขวัญในงาน (มี 4 แบบ) นำเข้าไปแลกกับวีในห้องมีต แล้วรับของขวัญพิเศษที่วีเตรียมไว้กลับบ้าน",
-        "ราคาบัตรรอบธรรมดา (1–19 ธ.ค.): Normal Fan Meet 490 บาท (1 นาที/รอบ) · Special Fan Meet 1,690 บาท (3 นาที/รอบ) · Normal + บัตรมินิเกม 1,290 บาท (490 + 800) · Special + บัตรมินิเกม 2,490 บาท (1,690 + 800) — บัตรมินิเกม 5 ใบ การันตีของรางวัล",
-        "รอบ Early Bird (1–3 ธ.ค. เท่านั้น) ลด 5%: Normal Fan Meet เหลือ 465 บาท · Normal + บัตรมินิเกม เหลือ 1,225 บาท ได้บัตรมินิเกม 5 ใบ + ฟรี 1 ใบ",
-        "ห้อง Special Fan Meet ได้รับ: ถ่ายรูปกับน้อง · เขียนการ์ด/จดหมายที่งานเตรียมให้ส่งถึงน้องในห้องมีต · การ์ดออนไลน์ฝีมือน้องทางอีเมล · ถุงเท้าพร้อมของขวัญชิ้นเล็กจากน้อง ส่งถึงบ้าน"
-      ],
+      "summary": "\"ฉันเก็บแสงไฟไว้ให้เธอ\" คริสต์มาสปีนี้ Lumina มี Offline Meeting มาใช้ช่วงเวลาสุดพิเศษด้วยกันในงาน Christmas Light 2026",
       "schedule": [
         {
           "date": "2026-12-01",
           "endDate": "2026-12-03",
-          "label": "บัตรรอบ Early Bird (ลด 5%)"
+          "label": "รอบ Early Bird",
+          "note": "ลดพิเศษ 5% เฉพาะ 3 วันแรก!"
         },
         {
           "date": "2026-12-01",
           "endDate": "2026-12-19",
-          "label": "บัตรรอบธรรมดา"
+          "label": "รอบบัตรธรรมดา"
         },
         {
           "date": "2026-12-19",
-          "label": "วันงาน Christmas Light 2026",
+          "label": "Christmas Light 2026",
           "note": "ยูเนี่ยน มอลล์ (ชั้น 5)"
         }
       ],
       "notes": [
-        "เว็บกดบัตรจะประกาศอีกครั้งภายหลัง",
-        "โพสต์ยังไม่ระบุเวลาเริ่มงาน และยังไม่ระบุชื่อวีที่มาร่วมแต่ละคน (บอกว่าของรางวัลมินิเกมครบวี 19 คน)",
-        "ลายของตกแต่งกระเป๋าที่โชว์ยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยน"
+        "รายละเอียดเว็บกดบัตรจะประกาศอีกทีในภายหลัง รอติดตามด้วยน้าาา",
+        "หมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม"
       ],
       "cover": "/assets/events/gallery/lumina-christmas-light-2026/2127095747250180499-01-HYJR9MabgAAxv07.webp",
       "coverAlt": "โปสเตอร์ Lumina Christmas Offline Meeting “ฉันเก็บแสงไฟไว้ให้เธอ” · 19 ธันวาคม (วันเสาร์) · ยูเนี่ยน มอลล์ ชั้น 5",
@@ -79,12 +75,63 @@
           "label": "การ์ดและของขวัญห้อง Special Meet (ส่วน15/15)",
           "url": "https://x.com/LuminaVProject/status/2127095762978742415"
         }
-      ]
+      ],
+      "highlights": [
+        {
+          "icon": "users",
+          "title": "Normal Fan Meeting",
+          "text": "พบกับ Vtuber ในธีมคริสต์มาส"
+        },
+        {
+          "icon": "camera",
+          "title": "Special Fan Meeting",
+          "text": "“ดูแสงไฟคริสต์มาสกับหนูได้ไหมคะ?” พร้อมรูปถ่ายสุดพิเศษกับวีของคุณ (สามารถเลือก Asset ท่าทางตอนถ่ายรูปได้)"
+        },
+        {
+          "icon": "game",
+          "title": "ตกแต่งกระเป๋าคริสต์มาสในสไตล์ของคุณ",
+          "text": "เล่นมินิเกม การันตีรางวัลของตกแต่ง มีรางวัลของตกแต่งให้เลือกสะสมมากถึง 8 ประเภท และวีครบ 19 คน!"
+        },
+        {
+          "icon": "gift",
+          "title": "แลกของขวัญกับ Vtuber",
+          "text": "ซื้อของขวัญในงานจาก 4 แบบ ที่คุณอยากแลกกับวี · นำเข้าไปแลกกับวีในห้องมีต · รับของขวัญพิเศษที่วีเตรียมให้คุณกลับบ้าน"
+        }
+      ],
+      "tickets": [
+        {
+          "name": "Normal Fan Meet",
+          "note": "1 นาที/รอบ",
+          "price": 490,
+          "earlyPrice": 465
+        },
+        {
+          "name": "Special Fan Meet",
+          "note": "3 นาที/รอบ",
+          "price": 1690
+        },
+        {
+          "name": "Normal + บัตรมินิเกม",
+          "note": "ได้รับบัตรมินิเกม 5 ใบการันตีของรางวัล (Early Bird: ได้รับบัตรมินิเกม 5 ใบ + 1 ใบฟรี)",
+          "price": 1290,
+          "earlyPrice": 1225
+        },
+        {
+          "name": "Special + บัตรมินิเกม",
+          "note": "ได้รับบัตรมินิเกม 5 ใบการันตีของรางวัล",
+          "price": 2490
+        }
+      ],
+      "ticketsNote": "สิ่งที่คุณจะได้รับจากห้อง Special: ถ่ายรูปกับน้อง · จดหมายเขียนมือส่งให้น้อง · จดหมายดิจิตอลจากน้อง · ถุงเท้าใส่ของขวัญชิ้นเล็กให้คุณ"
     },
     {
       "id": "lumina-expo13-halloween-2026",
+      "kind": "campaign",
+      "mildR": {
+        "label": "มีลาย chibi Mild-R ให้เลือก",
+        "note": "เข็มกลัดและพวงกุญแจ มีให้เลือก 19 ลาย (ลาย Mild-R อยู่ในส่วน 3/11)"
+      },
       "title": "Expo 13",
-      "titleLocal": "เกม Anomaly Horror ของ Lumina",
       "date": "2026-10-23",
       "endDate": "2026-11-06",
       "platform": "EasyDonate",
@@ -94,7 +141,7 @@
         "gaming"
       ],
       "url": "https://x.com/LuminaVProject/status/2113596044080460113",
-      "summary": "ครั้งแรกของค่าย! กับโปรเจกต์สร้างเกม! ฮาโลวีนนี้ขอชวนทุกคนมาร่วมเป็นส่วนหนึ่งในการเนรมิตโปรเจกต์เกมให้เป็นจริง! วิธีสนับสนุนง่ายๆ เพียงร่วมโดเนท หรือเลือกสนับสนุนแพ็กเกจใน Tier ต่างๆ นอกจากจะได้ช่วยระดมทุนสร้างเกมแล้ว ยังได้รับ Benefit สุดพิเศษตามเทียร์ที่คุณเลือกอีกด้วย!",
+      "summary": "ครั้งแรกของค่าย! กับโปรเจกต์สร้างเกม! ฮาโลวีนนี้ขอชวนทุกคนมาร่วมเป็นส่วนหนึ่งในการเนรมิตโปรเจกต์เกมให้เป็นจริง!",
       "details": [
         "ร่วมโดเนทให้ VTuber ที่คุณรัก และอ่านรายละเอียดแพ็กเกจได้ที่ lumina-halloween.easydonate.app",
         "Tier 1 : Game & Badge · ไม่จำกัดจำนวน · 300 บาท — Steam Key ของเกม, เข็มกลัด ขนาด 3.2 cm มีให้เลือก 19 ลาย",
@@ -158,12 +205,25 @@
           "label": "หน้าระดมทุน EasyDonate",
           "url": "https://lumina-halloween.easydonate.app/"
         }
+      ],
+      "schedule": [
+        {
+          "date": "2026-10-23",
+          "endDate": "2026-11-06",
+          "label": "ระยะเวลากิจกรรม",
+          "note": "ร่วมโดเนทให้ VTuber ที่คุณรัก และอ่านรายละเอียดแพ็กเกจได้ที่ : lumina-halloween.easydonate.app"
+        }
       ]
     },
     {
       "id": "lumina-clip-meme-2026",
+      "kind": "campaign",
+      "mildR": {
+        "label": "มีการ์ด PVC ลาย Mild-R ให้เลือก",
+        "note": "และ Mild-R เลือกคลิปที่ชอบ 1 คลิปเพื่อมอบเสื้อยืดลายพิเศษ"
+      },
       "title": "Lumina Clip Meme Contest 2026",
-      "titleLocal": "ประกวดตัดคลิปมีม Lumina",
+      "titleLocal": "กิจกรรมประกวดคลิปมีม",
       "date": "2026-09-22",
       "endDate": "2026-10-10",
       "platform": "YouTube · X · Facebook",
@@ -172,13 +232,7 @@
         "contest"
       ],
       "url": "https://x.com/LuminaVProject/status/2102379005731275013",
-      "summary": "แคมเปญประกวดตัดคลิปมีม VTuber ของ Lumina ที่ Mild-R ร่วมด้วย ส่งคลิปที่เข้าเกณฑ์รับการ์ด PVC ใส เลือกลาย Mild-R ได้",
-      "details": [
-        "ตัดคลิป VTuber ในค่ายความยาว 10 วินาทีถึง 5 นาที ใส่เพลงของแคมเปญ แล้วโพสต์สาธารณะบน YouTube, X หรือ Facebook แท็กทาเลนต์ในคลิปและติด #CLIPMEMELUMINA จากนั้นส่งหลักฐานผ่านแบบฟอร์มกิจกรรม",
-        "คลิปต้องมีภาพหรือวิดีโอมากกว่า 3 ชิ้น มีข้อความและทรานซิชัน และห้ามใช้ภาพ AI ประกอบ",
-        "1 คลิปที่เข้าเกณฑ์ได้การ์ด PVC ใส 1 ใบ เลือกลายทาเลนต์ได้ (มีลาย Mild-R) และแต่ละทาเลนต์จะเลือกคลิปที่ชอบ 1 คลิปเพื่อมอบเสื้อยืดลายพิเศษ",
-        "คลิปเดียวกันที่โพสต์หลายแพลตฟอร์มนับเป็น 1 สิทธิ์ ส่วนการตัดจากแนวนอนเป็นแนวตั้งนับเป็นคลิปใหม่ได้ และลายการ์ดที่เลือกไม่จำเป็นต้องตรงกับคนในคลิป"
-      ],
+      "summary": "ตัดคลิป VTuber ให้ตลกๆ รับเลยรางวัลง่ายๆ!",
       "cover": "/assets/events/gallery/lumina-clip-meme-2026/2104164154995003638-01-2104146960475402240.webp",
       "coverAlt": "ภาพโปรโมตกิจกรรม Clip Meme Lumina ที่ Mild-R โพสต์",
       "sources": [
@@ -202,10 +256,35 @@
           "label": "แบบฟอร์มกิจกรรม",
           "url": "https://forms.gle/6WUrxR7KHgrg7DWFA"
         }
+      ],
+      "steps": [
+        {
+          "title": "ตัดคลิป VTuber ในค่าย",
+          "text": "จะตัดคนไหนหรือกี่คนก็ได้ ความยาวไม่ต่ำกว่า 10 วินาที และไม่เกิน 5 นาที (ทั้งแนวตั้งหรือแนวนอน) พร้อมใช้เพลงของแคมเปญประกอบคลิป"
+        },
+        {
+          "title": "โพสต์คลิปลง YouTube, X หรือ Facebook",
+          "text": "แท็กแอคเคาท์ของ VTuber ในคลิป + ติดแฮชแท็ก #CLIPMEMELUMINA แคปหลักฐาน/นำลิงก์โพสต์มากรอกที่ฟอร์ม"
+        },
+        {
+          "title": "ของรางวัล",
+          "text": "รางวัลเข้าร่วม : รับฟรี! การ์ด PVC ใส เลือกลายได้ตามใจชอบ (1 คลิป = 1 รางวัล) · รางวัลถูกใจ : ทาเลนต์แต่ละคน จะเป็นคนเลือก \"คลิปที่ถูกใจที่สุด\" ด้วยตัวเอง (แจก 1 รางวัล / 1 Talent) รับ \"เสื้อยืดลายน้อง\""
+        }
+      ],
+      "notes": [
+        "ห้ามใช้ภาพ AI ประกอบคลิปเด็ดขาด",
+        "คลิปที่จะได้รับของรางวัลต้องมีคุณภาพตามมาตรฐานที่ทางทีมงานตั้งไว้เท่านั้น คือ มีการใช้ Transition, ใช้ Text ประกอบคลิป, ใช้ภาพหรือวิดีโอมากกว่า 3 อันขึ้นไป และมีการใช้เพลงของแคมเปญประกอบในคลิป",
+        "Q&A: คลิปเดียวกัน โพสต์ทั้ง X, FB และ YT ได้ 1 อัน เพราะ 1 คลิป = 1 รางวัล",
+        "Q&A: สามารถนำคลิปแนวนอนมาตัดเป็นคลิปแนวตั้งได้สูงสุด 4 คลิปเท่านั้น",
+        "Q&A: สามารถเลือกลายของรางวัลคนที่ต้องการได้เลย แม้จะตัดคลิปอีกคนหนึ่ง"
       ]
     },
     {
       "id": "puyo-puyo-global-ranking-series-2026",
+      "kind": "live",
+      "mildR": {
+        "label": "ชวนแฟน ๆ สมัครเข้าทีม"
+      },
       "title": "Puyo Puyo Global Ranking Series 2026",
       "date": "2026-07-04",
       "endDate": "2026-07-05",
@@ -216,7 +295,7 @@
         "gaming"
       ],
       "url": "https://x.com/PixelaProject/status/2063130913043784171",
-      "summary": "การแข่งขัน Puyo Puyo ออนไลน์ที่ Mild-R ชวนแฟน ๆ สมัครเข้าทีม แข่งวันที่ 4–5 กรกฎาคม 2569 พร้อมของรางวัลสำหรับผู้ร่วมกิจกรรม",
+      "summary": "เปิดรับสมัครแล้ววันนี้! สำหรับการแข่งขัน Puyo Puyo Global Ranking Series 2026 ชิงของรางวัลมูลค่ารวม 12,000 บาท",
       "lives": [
         {
           "videoId": "qP7ZH3-zr04"
@@ -243,10 +322,41 @@
           "label": "ประกาศผลการแข่งขัน",
           "url": "https://x.com/PixelaProject/status/2074002598160691595"
         }
+      ],
+      "schedule": [
+        {
+          "date": "2026-06-06",
+          "endDate": "2026-06-28",
+          "label": "เปิดรับสมัคร",
+          "note": "จำนวน 3 คนต่อ 1 ทีม"
+        },
+        {
+          "date": "2026-07-04",
+          "time": "17:00 น.",
+          "label": "รอบ 8 ทีม (แข่ง Online)"
+        },
+        {
+          "date": "2026-07-05",
+          "time": "17:00 น.",
+          "label": "รอบ 4 ทีม (แข่ง Online)"
+        },
+        {
+          "date": "2026-07-06",
+          "label": "ยินดีกับผู้ชนะในการแข่งขันครั้งนี้",
+          "note": "ทีม Hanabi Lafy · ทีม Debirun · ทีม T-Reina Ashyra"
+        }
+      ],
+      "notes": [
+        "รางวัลชนะเลิศ : สแตนดี้สุด Limited ของ Vtuber ที่ชนะการเเข่งขันครั้งนี้",
+        "พิเศษสำหรับผู้เข้าร่วมกิจกรรม จะได้รับพวงกุญแจ Limited จากการแข่งขัน"
       ]
     },
     {
       "id": "pastry-fantasy-2026",
+      "kind": "stage",
+      "mildR": {
+        "label": "ร่วมคอนเสิร์ต · ร้อง Aikotoba III กับ Debirun"
+      },
       "title": "Pastry Fantasy 2026",
       "date": "2026-06-28",
       "timeLabel": "14:00 น.",
@@ -256,7 +366,7 @@
         "music"
       ],
       "url": "https://x.com/PixelaProject/status/2067203058124407055",
-      "summary": "Mild-R อยู่ในโปสเตอร์คอนเสิร์ต VTuber ของ Pixela ภายในงานสหกรุ๊ปแฟร์ แอนด์ เฟส ครั้งที่ 30",
+      "summary": "เตรียมตัวรับความสนุกจากพวกเรา Pixela Project พร้อมแวะมา ช็อป ชิม และสนุกกันได้แบบจัดเต็ม กับ VTuber Concert \"Pastry Fantasy 2026\" ที่งานสหกรุ๊ป แฟร์ แอนด์ เฟส ครั้งที่ 30",
       "cover": "/assets/events/pastry-fantasy-2026.webp",
       "coverAlt": "โปสเตอร์ Pastry Fantasy 2026 ที่มีภาพ Mild-R",
       "sources": [
@@ -282,6 +392,10 @@
     },
     {
       "id": "pixela-songkran-mild-r-2026",
+      "kind": "live",
+      "mildR": {
+        "label": "ไลฟ์ธีมสงกรานต์ของ Mild-R"
+      },
       "title": "Pixela Songkran 2026 — Mild-R",
       "date": "2026-04-08",
       "platform": "YouTube",
@@ -290,7 +404,7 @@
         "songkran"
       ],
       "url": "https://x.com/MildRWorldEnd/status/2041440860919709861",
-      "summary": "ไลฟ์ธีมสงกรานต์ของ Mild-R วันที่ 8 เมษายน 2026 ในกิจกรรม Pixela Songkran 2026 โดเนทขั้นต่ำ 150 หรือ 350 บาทในไลฟ์เพื่อรับ Clear Card",
+      "summary": "Pixela Songkran 2026 มาให้ประแป้งซะดีๆ ร่วมสนุกด้วยการโดเนทขั้นต่ำ 150 และ 350 บ. ในไลฟ์ของ Mild-R วันที่ 8 เม.ย. 69",
       "schedule": [
         {
           "date": "2026-03-16",
@@ -307,8 +421,8 @@
         {
           "date": "2026-04-12",
           "endDate": "2026-04-18",
-          "label": "ยืนยันสิทธิ์รับ Clear Card",
-          "note": "ฟอร์มโพสต์ในช่อง Pixela Project หลังจบกิจกรรมทั้งหมด"
+          "label": "ยืนยันสิทธิ์",
+          "note": "ฟอร์มจะโพสลงในช่อง Pixela Project หลังจบกิจกรรมทั้งหมด"
         }
       ],
       "lives": [
@@ -331,6 +445,11 @@
     },
     {
       "id": "together-garden-2026",
+      "kind": "meet",
+      "mildR": {
+        "label": "มีรอบ Fan Meet ทั้ง 14 และ 15 Feb",
+        "note": "Normal ทั้งสองวัน · Special วันที่ 15"
+      },
       "title": "Together Garden",
       "date": "2026-02-14",
       "endDate": "2026-02-15",
@@ -341,25 +460,25 @@
         "valentine"
       ],
       "url": "https://x.com/PixelaProject/status/2014654356470300729",
-      "summary": "งานพบแฟนของ Pixela, Lumina และ RiseON ที่ยูเนี่ยนมอลล์ โดย Mild-R มีรอบ Fan Meet ทั้งวันที่ 14 และ 15 กุมภาพันธ์ (Normal ทั้งสองวัน และ Special วันที่ 15)",
+      "summary": "วาเลนไทน์ปีนี้มีใครอยากได้ดอกไม้ไหมนะ เพราะที่สวนแห่งนี้หน่ะ เต็มไปด้วยเหล่า Vtuber ทั้ง 3 ค่ายรอให้ดอกไม้คุณอยู่",
       "schedule": [
         {
           "date": "2026-02-14",
           "time": "13:30–14:15 น.",
           "label": "Normal Fan Meet",
-          "note": "ห้อง 6"
+          "note": "ROOM 6"
         },
         {
           "date": "2026-02-14",
           "time": "16:30–17:15 น.",
           "label": "Normal Fan Meet",
-          "note": "ห้อง 2"
+          "note": "ROOM 2"
         },
         {
           "date": "2026-02-15",
           "time": "12:15–13:00 น.",
           "label": "Normal Fan Meet",
-          "note": "ห้อง 4"
+          "note": "ROOM 4"
         },
         {
           "date": "2026-02-15",
@@ -368,8 +487,9 @@
         }
       ],
       "notes": [
-        "Normal คุยได้ 1 นาที/บัตร (490 บาท) · Special 2 นาที/บัตร (1,590 บาท)",
-        "เข้างานฟรี ส่วน Fan Meet และ Activity Zone มีค่าใช้จ่าย"
+        "ราคาข้างต้นยังไม่รวมค่าธรรมเนียม",
+        "Early Bird ลดทันที 5% วันที่ 4 - 6 Feb เวลา 10:00 น. (Normal Fan meet ลดราคาเหลือ 465 บาท)",
+        "สามารถเข้าชมงานได้ฟรี (นอกจากโซน Meeting และ Activity)"
       ],
       "cover": "/assets/events/gallery/together-garden-2026/2018303183370736042-01-2018303145437499392.webp",
       "coverAlt": "โปสเตอร์ Together Garden ที่มี Mild-R ร่วมงาน",
@@ -417,12 +537,28 @@
           "date": "2026-02-18",
           "channel": "Pixela Official"
         }
-      ]
+      ],
+      "tickets": [
+        {
+          "name": "Normal Fan Meet",
+          "note": "1 นาที / รอบ · จะได้รับบัตร Art KV",
+          "price": 490
+        },
+        {
+          "name": "Special Fan Meet",
+          "note": "2 นาที / รอบ",
+          "price": 1590
+        }
+      ],
+      "ticketsNote": "Special Fan meet จะได้รับบัตรแข็ง Art KV , โพลารอยด์ถ่ายคู่กับ Talent 1 ใบ (ในเวลา 30 วินาที) จะได้เลยหลังออกจากห้อง , Flash drive เก็บความทรงจำในห้อง Meeting (ส่งภายหลัง)"
     },
     {
       "id": "mild-r-birthday-2025",
-      "title": "Mild-R Birthday 2025",
-      "titleLocal": "ไลฟ์วันเกิด Mild-R 2025",
+      "kind": "live",
+      "mildR": {
+        "label": "ไลฟ์วันเกิดของ Mild-R เอง"
+      },
+      "title": "Mild-R's Birthday 2025",
       "date": "2025-12-12",
       "timeLabel": "20:00 น.",
       "platform": "YouTube",
@@ -431,7 +567,7 @@
         "birthday"
       ],
       "url": "https://www.youtube.com/watch?v=GKeJI4bcEXk",
-      "summary": "ไลฟ์วันเกิดของ Mild-R บนช่อง YouTube พร้อมคอลเลกชันสินค้าวันเกิดที่เปิดพรีออเดอร์ต่อหลังไลฟ์",
+      "summary": "ชวนมองปรากฎการณ์ดาวตก! ที่มาพร้อมกับแสงสว่างแห่งคำอธิฐาน",
       "schedule": [
         {
           "date": "2025-12-09",
@@ -486,6 +622,10 @@
     },
     {
       "id": "pixela-halloween-mild-r-2025",
+      "kind": "live",
+      "mildR": {
+        "label": "ไลฟ์ธีมฮาโลวีนของ Mild-R"
+      },
       "title": "Pixela Halloween 2025 — Mild-R",
       "date": "2025-10-29",
       "timeLabel": "20:30 น.",
@@ -495,7 +635,7 @@
         "halloween"
       ],
       "url": "https://x.com/MildRWorldEnd/status/1983095569230025065",
-      "summary": "ไลฟ์ธีมฮาโลวีนของ Mild-R วันที่ 29 ตุลาคม 2025 เป็นส่วนหนึ่งของกิจกรรม Pixela Halloween 2025 ที่โดเนทในไลฟ์ธีมฮาโลวีนเพื่อรับการ์ด",
+      "summary": "Pixela Halloween 2025 พร้อมเป็นผีสาวกันหรือยัง? ร่วมสนุกได้ ด้วยการโดเนทขั้นต่ำ 150 บาท และ 350 บาท ในไลฟ์ Halloween ของ Mild-R วันที่ 29 ต.ค. 2568 เวลา 20.30 น.",
       "schedule": [
         {
           "date": "2025-10-08",
@@ -505,7 +645,7 @@
           "date": "2025-10-19",
           "endDate": "2025-10-31",
           "label": "ช่วงกิจกรรมโดเนทรับการ์ดของทั้งค่าย",
-          "note": "โดเนทในวันที่แต่ละช่องไลฟ์ธีมฮาโลวีน"
+          "note": "ต้องเป็นการโดเนทภายในวันที่มีไลฟ์ธีมฮาโลวีนของ Talent ช่องนั้นเท่านั้น"
         },
         {
           "date": "2025-10-28",
@@ -515,7 +655,7 @@
           "date": "2025-10-29",
           "time": "20:30 น.",
           "label": "ไลฟ์ Halloween ของ Mild-R",
-          "note": "โดเนท 150 บาท รับการ์ด Chibi PVC · 350 บาท รับซองสุ่มการ์ด"
+          "note": "Donate 150 บาท : รับการ์ด Chibi PVC ระดับ R 1 ใบ · Donate 350 บาท : รับซองสุ่มการ์ด 1 ซอง ใน 1 ซองมีการ์ด 2 ใบ"
         },
         {
           "date": "2025-10-31",
@@ -527,7 +667,7 @@
           "date": "2025-10-31",
           "endDate": "2025-12-01",
           "label": "พรีออเดอร์สินค้า Pixela Halloween 2025",
-          "note": "ร้าน VFORGE · เริ่มจัดส่งช่วงมกราคม 2026"
+          "note": "สินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วงเดือนมกราคมปี 2026 เป็นต้นไป"
         }
       ],
       "lives": [
@@ -561,6 +701,11 @@
     },
     {
       "id": "maruya-44-2025",
+      "kind": "stage",
+      "mildR": {
+        "label": "มีรอบ Mini Meeting 17:45–18:15",
+        "note": "ตามภาพ MINI MEETING WITH PIXELA"
+      },
       "title": "MARUYA #44: The Movie",
       "date": "2025-10-26",
       "venue": "Jewel Hall ชั้น 5 สยามพารากอน",
@@ -570,7 +715,7 @@
         "fan-meet"
       ],
       "url": "https://x.com/PixelaProject/status/1982009243260834260",
-      "summary": "Pixela ร่วมงาน MARUYA #44 พร้อมเวที Pixela The Musical และกิจกรรมที่บูธ โดย Mild-R ปรากฏในภาพประกาศรวมของงาน",
+      "summary": "Action! พรุ่งนี้อย่าลืมมาเจอกันได้ที่งาน MARUYA44 : The Movie กับบ้าน Pixela และกิจกรรมต่างๆ ภายในบูธ",
       "cover": "/assets/events/maruya-44-2025.webp",
       "coverAlt": "โปสเตอร์กิจกรรม Pixela ในงาน MARUYA #44 ที่มี Mild-R",
       "sources": [
@@ -595,10 +740,32 @@
           "date": "2026-01-01",
           "channel": "Pixela Official"
         }
+      ],
+      "schedule": [
+        {
+          "date": "2025-10-26",
+          "time": "16:30 น.",
+          "label": "สเตจ Pixela The Musical",
+          "note": "พบกับสเตจ Pixela The Musical ตั้งแต่เวลา 16.30 น. เป็นต้นไป"
+        },
+        {
+          "date": "2025-10-26",
+          "time": "17:45–18:15 น.",
+          "label": "Mini Meeting with Pixela — Mild-R"
+        }
+      ],
+      "notes": [
+        "กิจกรรม Game Booth กาชาเสี่ยงดวงร่วมสนุกจาก Pixela Official เพียงแค่ครั้งละ 100 บาท",
+        "แจกฟรีสติกเกอร์สุดคิ้วท์สำหรับ 50 ท่านแรก!"
       ]
     },
     {
       "id": "pastry-fantasy-2025",
+      "kind": "stage",
+      "mildR": {
+        "label": "อยู่ในไลน์อัป Stage Show",
+        "note": "TAKOPERO · Mycara Melony · Mild-R · Grimus Grimm · Aruna Shuun · Biscuit Blythe"
+      },
       "title": "Pastry Fantasy 2025",
       "date": "2025-06-29",
       "timeLabel": "14:00 น.",
@@ -608,7 +775,7 @@
         "music"
       ],
       "url": "https://x.com/PixelaProject/status/1934582185509413360",
-      "summary": "Mild-R ร่วมโชว์กับ Pixela ภายในงานสหกรุ๊ปแฟร์ แอนด์ เฟส ครั้งที่ 29",
+      "summary": "เตรียมตัวไปสนุกกับ Stage Show จาก Pixela ภายในงานสหกรุ๊ป แฟร์ แอนด์ เฟส ครั้งที่ 29 อย่าลืมมาให้กำลังใจและชมโชว์สุดพิเศษ ครั้งนี้จัดใหญ่ จัดเต็มแน่นอน",
       "cover": "/assets/events/pastry-fantasy-2025.webp",
       "coverAlt": "โปสเตอร์ Pastry Fantasy 2025 ที่มีภาพ Mild-R",
       "sources": [
@@ -624,6 +791,11 @@
     },
     {
       "id": "maruya-42-2025",
+      "kind": "stage",
+      "mildR": {
+        "label": "ขึ้น Stage Show 12:00 · ร้อง GETCHA! กับ Jolly Estaa",
+        "note": "และ Special Talk ที่บูธ AA-12"
+      },
       "title": "MARUYA #42: Game Start",
       "date": "2025-03-09",
       "timeLabel": "Stage Show 12:00 น.",
@@ -634,7 +806,7 @@
         "fan-meet"
       ],
       "url": "https://x.com/PixelaProject/status/1897195415805813176",
-      "summary": "Mild-R ร่วม Stage Show ของ Pixela เวลา 12:00 น. พร้อมกิจกรรม Special Talk ที่บูธ AA-12",
+      "summary": "เตรียมตัวไปสนุกกับ Stage Show จาก Pixela Official ไม่ว่าจะเป็น Aruna Shuun, Biscuit Blythe, Roselia de Magentia, Mycara Melony, Jolly Estaa และ Mild-R ภายในงาน MARUYA42 เวลา 12.00 ตรงแบบเป๊ะ ๆ",
       "cover": "/assets/events/maruya-42-2025.webp",
       "coverAlt": "โปสเตอร์ Stage Show งาน MARUYA #42 ที่ระบุชื่อ Mild-R",
       "images": [
@@ -678,6 +850,10 @@
     },
     {
       "id": "pixela-valentine-2025",
+      "kind": "live",
+      "mildR": {
+        "label": "ไลฟ์ Valentine ของ Mild-R"
+      },
       "title": "Pixela Valentine 2025",
       "date": "2025-02-10",
       "endDate": "2025-02-18",
@@ -687,13 +863,19 @@
         "valentine"
       ],
       "url": "https://x.com/PixelaProject/status/1887788422598963278",
-      "summary": "Mild-R ไลฟ์ Valentine วันที่ 14 กุมภาพันธ์ 2568 เวลา 19.00 น. ผู้ที่โดเนทอย่างน้อย 100 บาทในไลฟ์สามารถรับโปสการ์ดพร้อมข้อความจาก Mild-R ตามกติกากิจกรรม",
+      "summary": "คุณสามารถร่วมสนุกได้ ด้วยการโดเนทขั้นต่ำ 100 บาท ในไลฟ์ Valentine ของ Mild-R วันที่ 14 ก.พ. 2568 เวลา 19.00 น. เพียงเท่านี้ก็ได้รับไปเลยโปสการ์ดสุดพิเศษ พร้อมข้อความหวาน ๆ จาก Mild-R",
       "schedule": [
+        {
+          "date": "2025-02-10",
+          "endDate": "2025-02-18",
+          "label": "Pixela Valentine 2025",
+          "note": "โดเนทขั้นต่ำ 100 บาท ในไลฟ์ Valentine ของสาว ๆ Pixela"
+        },
         {
           "date": "2025-02-14",
           "time": "19:00 น.",
           "label": "ไลฟ์ Valentine ของ Mild-R",
-          "note": "โดเนทขั้นต่ำ 100 บาทเพื่อรับโปสการ์ด · ประกาศฟอร์มรับสิทธิ์ภายใน 1 วันหลังไลฟ์"
+          "note": "ลิงก์ฟอร์มจะโพสลงใน Social Media ของ Mild-R ภายใน 1 วันหลังไลฟ์"
         }
       ],
       "lives": [
@@ -720,8 +902,11 @@
     },
     {
       "id": "mild-r-birthday-2024",
-      "title": "Mild-R Birthday 2024",
-      "titleLocal": "ไลฟ์วันเกิด Mild-R 2024",
+      "kind": "live",
+      "mildR": {
+        "label": "ไลฟ์วันเกิดของ Mild-R เอง"
+      },
+      "title": "Mild-R's Birthday 2024",
       "date": "2024-12-12",
       "timeLabel": "20:00 น.",
       "platform": "YouTube",
@@ -730,7 +915,7 @@
         "birthday"
       ],
       "url": "https://www.youtube.com/watch?v=rF8EL2nMXgU",
-      "summary": "ไลฟ์วันเกิดของ Mild-R บนช่อง YouTube พร้อมคอลเลกชันสินค้าวันเกิดที่เปิดพรีออเดอร์ต่อหลังไลฟ์",
+      "summary": "ยังไม่ลืมใช่ไหมคะ? ว่าคืนพรุ่งนี้มีนัดมาดื่มด้วยกัน เริ่มชงเครื่องดื่มสุดพิเศษ 2 ทุ่มเป็นต้นไป...อย่าลืมนัดนะ",
       "schedule": [
         {
           "date": "2024-12-10",
@@ -788,8 +973,11 @@
     },
     {
       "id": "pixela-lockdown-protocol-2024",
+      "kind": "live",
+      "mildR": {
+        "label": "ร่วมเล่นในไลฟ์เกมรวม"
+      },
       "title": "Pixela Lockdown Protocol 2024",
-      "titleLocal": "ศึกชิงเจ้า Lockdown Protocol",
       "date": "2024-10-07",
       "timeLabel": "20:30 น.",
       "platform": "YouTube",
@@ -798,7 +986,7 @@
         "gaming"
       ],
       "url": "https://x.com/PixelaProject/status/1842505006546595861",
-      "summary": "ไลฟ์เกม Lockdown Protocol ของ World End และ Mystic ที่ Mild-R ร่วมเล่น ถ่ายทอดทางช่อง YouTube ของแต่ละคน",
+      "summary": "ศัตรูจากนอกโลกหรือจะมาสู้ทีมเรา! งานนี้ World End กับ Mystic พร้อมลุย ขอจัดหนักเอเลี่ยนกันหน่อยเถอะ!",
       "cover": "/assets/events/gallery/pixela-lockdown-protocol-2024/1842505006546595861-01-1842098368744718339.webp",
       "coverAlt": "โปสเตอร์ไลฟ์ Lockdown Protocol ที่มี Mild-R",
       "sources": [
@@ -819,6 +1007,11 @@
     },
     {
       "id": "wonder-festival-bangkok-2024",
+      "kind": "meet",
+      "mildR": {
+        "label": "มีรอบ Fan Meeting ทั้งสองวัน",
+        "note": "และมีชื่อในตารางเวทีวันที่ 4 Aug"
+      },
       "title": "Wonder Festival Bangkok 2024",
       "date": "2024-08-03",
       "endDate": "2024-08-04",
@@ -829,7 +1022,7 @@
         "fan-meet"
       ],
       "url": "https://www.ticketmelon.com/pixelaofficial/pixela-wf-2024?hl=th-TH",
-      "summary": "Pixela ออกบูธในงาน Wonder Festival Bangkok 2024 พร้อมสินค้า Harajuku Collection ที่มี Mild-R โดย Mild-R มีรอบ Fan Meeting ทั้งสองวันและมีชื่อในตารางเวทีวันที่ 4 สิงหาคม",
+      "summary": "เตรียมตัวพบกับพวกเรา Pixela ได้ในงาน Wonder Festival Bangkok 2024",
       "schedule": [
         {
           "date": "2024-08-03",
@@ -844,7 +1037,7 @@
         {
           "date": "2024-08-04",
           "time": "17:00–18:00 น.",
-          "label": "เวที Pixela"
+          "label": "SCHEDULE STAGE (DAY2)"
         },
         {
           "date": "2024-08-04",
@@ -853,7 +1046,8 @@
         }
       ],
       "notes": [
-        "Fan Meeting คุยได้ 1 นาที/บัตร"
+        "สามารถถือบัตรเข้าร่วมกิจกรรมได้มากสุด 3 ใบต่อการเข้าร่วม Meeting 1 รอบ",
+        "ร้านค้า Merchandise จะอยู่บริเวณหน้าทางเข้างาน (สามารถซื้อสินค้าได้โดยไม่ต้องซื้อบัตรเข้างาน)"
       ],
       "cover": "/assets/events/wonder-festival-2024-mild-r.webp",
       "coverAlt": "Mild-R ในภาพโปรโมต Pixela งาน Wonder Festival Bangkok 2024",
@@ -876,10 +1070,22 @@
           "label": "ประกาศตำแหน่งบูธ K1–K5",
           "url": "https://x.com/PixelaProject/status/1816775724898091260"
         }
-      ]
+      ],
+      "tickets": [
+        {
+          "name": "Fan Meeting",
+          "note": "1 นาที ต่อบัตร 1 ใบ",
+          "price": 490
+        }
+      ],
+      "ticketsNote": "(ราคาไม่รวมค่าธรรมเนียม)"
     },
     {
       "id": "pastry-fantasy-2024",
+      "kind": "stage",
+      "mildR": {
+        "label": "ร่วมคอนเสิร์ตกับ Pixela World End"
+      },
       "title": "Pastry Fantasy 2024",
       "date": "2024-06-30",
       "venue": "งานสหกรุ๊ปแฟร์ แอนด์ เฟส 2024",
@@ -888,7 +1094,7 @@
         "music"
       ],
       "url": "https://www.facebook.com/pixelaproject/posts/pfbid0HjddFFtKN2YAUYPgoWR1azFSnZyasJWa1XrjuzrtV3adAR1na2rQtv8RQofFDG7Gl",
-      "summary": "Mild-R กับสมาชิก Pixela World End ในคอนเสิร์ต Pastry Fantasy วันที่ 30 มิถุนายน 2567 ภายในงานสหกรุ๊ปแฟร์ แอนด์ เฟส",
+      "summary": "\" Pixela World End \" Pastry Fantasy Vtuber Concert Persented by Farmhouse",
       "cover": "/assets/events/gallery/pastry-fantasy-2024/facebook-pastry-fantasy-2024.webp",
       "coverAlt": "ภาพโปรโมตคลิปย้อนหลัง Pastry Fantasy 2024 ของ Pixela World End ที่มี Mild-R",
       "sources": [
@@ -913,8 +1119,11 @@
     },
     {
       "id": "pixela-goose-goose-duck-2024",
+      "kind": "live",
+      "mildR": {
+        "label": "ร่วมเล่นในไลฟ์เกมรวมค่าย"
+      },
       "title": "Pixela Goose Goose Duck 2024",
-      "titleLocal": "ศึกชิงเจ้า Goose Goose Duck",
       "date": "2024-06-06",
       "timeLabel": "20:00 น.",
       "platform": "YouTube",
@@ -923,7 +1132,7 @@
         "gaming"
       ],
       "url": "https://www.youtube.com/watch?v=goMSp5-27L8",
-      "summary": "ไลฟ์เกม Goose Goose Duck รวมค่าย Pixela ที่ Mild-R ร่วมเล่น ดูย้อนหลังได้จากไลฟ์ช่อง Mild-R",
+      "summary": "【Goose Goose Duck】ค่ายกระต่าย กลายเป็นเป็ด ft.Pixela",
       "lives": [
         {
           "videoId": "goMSp5-27L8",
@@ -952,8 +1161,11 @@
     },
     {
       "id": "mild-r-debut-2024",
-      "title": "เตรียมตัวรับมือกับภัยพิบัติระดับโลกแตก",
-      "titleLocal": "เตรียมตัวรับมือกับภัยพิบัติระดับโลกแตก",
+      "kind": "live",
+      "mildR": {
+        "label": "ไลฟ์เดบิวต์ของ Mild-R"
+      },
+      "title": "World End Debut 2024",
       "date": "2024-05-22",
       "timeLabel": "20:00 น.",
       "platform": "YouTube",
@@ -962,17 +1174,24 @@
         "debut"
       ],
       "url": "https://www.facebook.com/pixelaproject/posts/pfbid0mj9e27mvWPXKhyEyk2ytWMWuaD4Rraei6P43MjjqEMaZ1UPeVAUyrE38bs9HR1ibl",
-      "summary": "เตรียมตัวรับมือกับภัยพิบัติระดับโลกแตก การปรากฏตัวของพวกเธอที่มาพร้อมกับความน่ารัก เท่ห์ นุ่มฟู เซ็กซี่ เบียว และตลก จะมาทำให้ 1 วันของคุณไม่เหมือนเดิมอีกต่อไป 🌎",
+      "summary": "เตรียมตัวรับมือกับภัยพิบัติระดับโลกแตก การปรากฏตัวของพวกเธอที่มาพร้อมกับความน่ารัก เท่ห์ นุ่มฟู เซ็กซี่ เบียว และตลก จะมาทำให้ 1 วันของคุณไม่เหมือนเดิมอีกต่อไป",
       "schedule": [
         {
-          "date": "2024-05-16",
-          "label": "Pixela เผยแพร่ประกาศเดบิวต์ World End ทาง Facebook"
+          "date": "2024-05-15",
+          "label": "Pixela ประกาศช่องทางและวันเวลาเดบิวต์",
+          "note": "ภัยพิบัติระดับ Virtual Youtuber ได้ถือกำเนิดขึ้นแล้ว!"
         },
         {
           "date": "2024-05-22",
           "time": "20:00 น.",
           "label": "Mild-R ไลฟ์เดบิวต์",
-          "note": "ดูย้อนหลัง: 【Debut】แหม จะให้เค้าจุ๊บตรงไหนดีคะ"
+          "note": "【Debut】แหม จะให้เค้าจุ๊บตรงไหนดีคะ"
+        },
+        {
+          "date": "2024-05-23",
+          "endDate": "2024-06-24",
+          "label": "World End Debut Goods",
+          "note": "PRE-ORDER @WWW.VFORGESHOP.COM"
         }
       ],
       "lives": [

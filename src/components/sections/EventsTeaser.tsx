@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
 
@@ -8,7 +7,6 @@ import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { RBadge } from "@/components/common/RBadge";
 import { Section } from "@/components/common/Section";
 import { SectionHeader } from "@/components/common/SectionHeader";
-import { EventDetailModal } from "@/components/events/EventDetailModal";
 import { ProtectedImage } from "@/components/media/ProtectedImage";
 import { featuredEvents, formatEventDateRangeEn } from "@/lib/events";
 import { R_CTA_OUTLINE_CLASS } from "@/lib/site-ui";
@@ -73,10 +71,10 @@ function Cover({ event }: { event: CalendarEvent }) {
   );
 }
 
-function BigTile({ event, onOpen }: { event: CalendarEvent; onOpen: () => void }) {
+function BigTile({ event }: { event: CalendarEvent }) {
   const meta = [event.venue, event.platform].filter(Boolean).join(" · ");
   return (
-    <button type="button" onClick={onOpen} className={cn(TILE, "h-[400px] md:h-full")}>
+    <Link href={`/events/${event.id}`} className={cn(TILE, "h-[400px] md:h-full")}>
       <Cover event={event} />
       <span className="absolute top-4 left-4 flex gap-1.5">
         <StatusChip event={event} />
@@ -98,15 +96,14 @@ function BigTile({ event, onOpen }: { event: CalendarEvent; onOpen: () => void }
           <span className="mt-2.5 line-clamp-2 max-w-[560px] text-sm leading-[1.65] text-r-text/85">{event.summary}</span>
         ) : null}
       </span>
-    </button>
+    </Link>
   );
 }
 
-function SmallTile({ event, onOpen }: { event: CalendarEvent; onOpen: () => void }) {
+function SmallTile({ event }: { event: CalendarEvent }) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
+    <Link
+      href={`/events/${event.id}`}
       aria-label={`${event.titleLocal ?? event.title} · ${FORMAT[event.format].label}`}
       className={cn(TILE, "h-[176px] md:h-full")}
     >
@@ -117,7 +114,7 @@ function SmallTile({ event, onOpen }: { event: CalendarEvent; onOpen: () => void
           {event.titleLocal ?? event.title}
         </span>
       </span>
-    </button>
+    </Link>
   );
 }
 
@@ -134,8 +131,6 @@ function AllEventsLink({ className }: { className?: string }) {
 /** Home · อีเวนต์ (project R): online / offline counts, Bento 1 + 4. */
 export function EventsTeaser({ board }: EventsTeaserProps) {
   const events = featuredEvents(board, BENTO_COUNT);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const active = events.find((event) => event.id === activeId) ?? null;
 
   if (events.length === 0) return null;
 
@@ -164,11 +159,11 @@ export function EventsTeaser({ board }: EventsTeaserProps) {
         <ScrollReveal className="mt-6 md:mt-8">
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,0.9fr)] md:grid-rows-[200px_200px] md:gap-5 lg:grid-rows-[240px_240px]">
             <li className="col-span-2 md:col-span-1 md:row-span-2">
-              <BigTile event={lead} onOpen={() => setActiveId(lead.id)} />
+              <BigTile event={lead} />
             </li>
             {rest.map((event) => (
               <li key={event.id} className="min-w-0">
-                <SmallTile event={event} onOpen={() => setActiveId(event.id)} />
+                <SmallTile event={event} />
               </li>
             ))}
           </ul>
@@ -176,14 +171,6 @@ export function EventsTeaser({ board }: EventsTeaserProps) {
 
         <AllEventsLink className="mt-6 md:hidden" />
       </Section>
-
-      <EventDetailModal
-        event={active}
-        open={activeId !== null}
-        onOpenChange={(open) => {
-          if (!open) setActiveId(null);
-        }}
-      />
     </>
   );
 }

@@ -2,6 +2,7 @@ import type {
   CalendarEvent,
   CalendarEventInput,
   CalendarEventStatus,
+  EventKind,
   EventsBoard,
   EventVideoKind,
   LiveSlot,
@@ -569,4 +570,57 @@ export function eventStatusLabel(
   }
   if (days === undefined) return "เร็วๆ นี้";
   return days <= 1 ? "พรุ่งนี้" : `อีก ${days} วัน`;
+}
+
+/** The 4 event kinds, in /events filter order (label = the filter + card chip text). */
+export const EVENT_KINDS: readonly { id: EventKind; label: string; short: string }[] = [
+  { id: "live", label: "ไลฟ์", short: "ไลฟ์" },
+  { id: "stage", label: "เวที/คอนเสิร์ต", short: "เวที" },
+  { id: "meet", label: "มีตติ้ง/งานอีเวนต์", short: "มีตติ้ง" },
+  { id: "campaign", label: "แคมเปญ", short: "แคมเปญ" },
+];
+
+export function eventKindLabel(kind: EventKind): string {
+  return EVENT_KINDS.find((item) => item.id === kind)?.label ?? kind;
+}
+
+/** Ongoing first, then upcoming soonest-first; past events grouped by start year (newest first). */
+export function splitEventsForList(events: CalendarEvent[]): {
+  current: CalendarEvent[];
+  pastByYear: { year: string; events: CalendarEvent[] }[];
+} {
+  const current = [
+    ...events.filter((event) => event.status === "ongoing"),
+    ...events
+      .filter((event) => event.status === "upcoming")
+      .sort((a, b) => a.date.localeCompare(b.date)),
+  ];
+  const past = events
+    .filter((event) => event.status === "ended")
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const pastByYear: { year: string; events: CalendarEvent[] }[] = [];
+  for (const event of past) {
+    const year = eventYear(event);
+    const last = pastByYear[pastByYear.length - 1];
+    if (last?.year === year) last.events.push(event);
+    else pastByYear.push({ year, events: [event] });
+  }
+  return { current, pastByYear };
+}
+
+/** Card footnote: where it happened + how much media the page has ("2 ไลฟ์ · 15 รูป"). */
+export function eventMediaLabel(
+  event: Pick<CalendarEvent, "lives" | "galleryCount" | "images">
+): string {
+  const videos = event.lives ?? [];
+  const clips = videos.filter((item) => item.kind === "video").length;
+  const lives = videos.length - clips;
+  const images = (event.galleryCount ?? 0) || (event.images?.length ?? 0);
+  return [
+    lives ? `${lives} ไลฟ์` : null,
+    clips ? `${clips} คลิป` : null,
+    images ? `${images} รูป` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }

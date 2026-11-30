@@ -63,6 +63,7 @@
     "backfill:member-videos": "npx tsx --env-file=.env.local scripts/backfill-member-videos.ts",
     "hide:guest-lives": "NODE_USE_ENV_PROXY=1 node --env-file=.env --import tsx scripts/hide-untagged-guest-lives.ts",
     "events:gallery": "npx tsx scripts/build-event-gallery.ts",
+    "events:captions": "npx tsx scripts/build-event-gallery.ts --captions-only",
     "events:fetch": "NODE_USE_ENV_PROXY=1 npx tsx scripts/fetch-event-archive.ts",
     "gallery:sync": "npx tsx scripts/sync-gallery.ts",
     "purge:preview-mocks": "npx tsx --env-file=.env.local scripts/purge-stale-preview-mocks.ts"

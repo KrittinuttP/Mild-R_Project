@@ -2,30 +2,14 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 
-import { EventCard } from "@/components/events/EventCard";
-import { EventDetailModal } from "@/components/events/EventDetailModal";
-import {
-  EVENT_CATEGORIES,
-  eventYear,
-  eventYears,
-  featuredEvents,
-  matchesEventCategory,
-  type EventCategoryId,
-} from "@/lib/events";
-import { cn } from "@/lib/utils";
-import type { CalendarEvent, EventsBoard } from "@/types/vtuber";
+import { EventCard, FeaturedEventCard } from "@/components/events/EventCard";
+import { eventKindIcon } from "@/components/events/EventKindChip";
+import { EVENT_KINDS, splitEventsForList } from "@/lib/events";
 import { R_PILL_ACTIVE_CLASS } from "@/lib/site-ui";
+import { cn } from "@/lib/utils";
+import type { EventKind, EventsBoard } from "@/types/vtuber";
 
-const eventFilters = [
-  { id: "all", label: "ทั้งหมด" },
-  ...EVENT_CATEGORIES,
-] as const;
-
-type EventFilter = "all" | EventCategoryId;
-
-function matchesFilter(event: CalendarEvent, filter: EventFilter): boolean {
-  return filter === "all" || matchesEventCategory(event, filter);
-}
+type EventFilter = "all" | EventKind;
 
 type EventsPageClientProps = {
   /** Board with date-derived status, resolved on the server. */
@@ -34,12 +18,10 @@ type EventsPageClientProps = {
 
 function FilterChip({
   active,
-  size = "md",
   onClick,
   children,
 }: {
   active: boolean;
-  size?: "md" | "sm";
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -49,8 +31,7 @@ function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center rounded-full transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-r-acc",
-        size === "md" ? "h-9 px-4 text-sm" : "h-8 px-3.5 text-xs tabular-nums sm:text-sm",
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-r-acc sm:px-4",
         active
           ? R_PILL_ACTIVE_CLASS
           : "bg-white/[0.04] text-r-text-2 ring-1 ring-r-line ring-inset hover:text-r-text hover:ring-r-pri/50"
@@ -61,77 +42,92 @@ function FilterChip({
   );
 }
 
+const GRID_CLASS = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6";
+
+/** /events: kind filter, ongoing + upcoming on top, past events grouped by year. Cards open the event page. */
 export function EventsPageClient({ board }: EventsPageClientProps) {
   const [filter, setFilter] = useState<EventFilter>("all");
-  const [year, setYear] = useState<string>("all");
-  const ordered = useMemo(() => featuredEvents(board), [board]);
-  const years = useMemo(() => eventYears(board.events), [board]);
-  const events = useMemo(
+
+  const counts = useMemo(() => {
+    const out: Record<EventFilter, number> = { all: board.events.length, live: 0, stage: 0, meet: 0, campaign: 0 };
+    for (const event of board.events) out[event.kind] += 1;
+    return out;
+  }, [board]);
+
+  const { current, pastByYear } = useMemo(
     () =>
-      ordered.filter(
-        (event) =>
-          matchesFilter(event, filter) && (year === "all" || eventYear(event) === year)
+      splitEventsForList(
+        filter === "all" ? board.events : board.events.filter((event) => event.kind === filter)
       ),
-    [ordered, filter, year]
+    [board, filter]
   );
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const active = board.events.find((event) => event.id === activeId) ?? null;
 
   if (board.events.length === 0) {
     return <p className="text-sm text-r-text-3">ยังไม่มีอีเวนต์</p>;
   }
 
   return (
-    <div className="space-y-8 sm:space-y-10">
-      <div className="space-y-3">
-        <div className="flex flex-wrap gap-2" aria-label="กรองประเภทอีเวนต์">
-          {eventFilters.map((item) => (
-            <FilterChip
-              key={item.id}
-              active={filter === item.id}
-              onClick={() => setFilter(item.id)}
-            >
-              {item.label}
+    <div className="space-y-10 sm:space-y-12">
+      <div
+        className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+        role="group"
+        aria-label="กรองตามแบบอีเวนต์"
+      >
+        <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>
+          ทั้งหมด
+          <span className="tabular-nums opacity-60">{counts.all}</span>
+        </FilterChip>
+        {EVENT_KINDS.map((kind) => {
+          const Icon = eventKindIcon(kind.id);
+          return (
+            <FilterChip key={kind.id} active={filter === kind.id} onClick={() => setFilter(kind.id)}>
+              <Icon className="size-4" aria-hidden />
+              {kind.label}
+              <span className="tabular-nums opacity-60">{counts[kind.id]}</span>
             </FilterChip>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2" aria-label="กรองตามปี">
-          {["all", ...years].map((item) => (
-            <FilterChip
-              key={item}
-              size="sm"
-              active={year === item}
-              onClick={() => setYear(item)}
-            >
-              {item === "all" ? "ทุกปี" : item}
-            </FilterChip>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
-      {events.length === 0 ? (
-        <p className="text-sm text-r-text-3">ยังไม่มีรายการในหมวดนี้</p>
-      ) : (
-        <ul className="grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-          {events.map((event) => (
-            <li key={event.id} className="h-full">
-              <EventCard
-                event={event}
-                headingAs="h2"
-                onOpen={() => setActiveId(event.id)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      {current.length > 0 ? (
+        <section aria-labelledby="events-current" className="space-y-4">
+          <h2 id="events-current" className="text-xs tracking-[0.18em] text-r-acc">
+            {current.some((event) => event.status === "ongoing") ? "กำลังจัด · กำลังจะมา" : "กำลังจะมา"}
+          </h2>
+          <ul className="space-y-4">
+            {current.map((event) => (
+              <li key={event.id}>
+                <FeaturedEventCard event={event} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
-      <EventDetailModal
-        event={active}
-        open={activeId !== null}
-        onOpenChange={(open) => {
-          if (!open) setActiveId(null);
-        }}
-      />
+      {pastByYear.map((group) => (
+        <section key={group.year} aria-labelledby={`events-${group.year}`} className="space-y-5">
+          <div className="flex items-baseline gap-3 border-b border-r-line pb-3">
+            <h2
+              id={`events-${group.year}`}
+              className="font-[family-name:var(--font-display)] text-2xl tabular-nums text-r-text"
+            >
+              {group.year}
+            </h2>
+            <span className="text-sm text-r-text-3">{group.events.length} อีเวนต์</span>
+          </div>
+          <ul className={GRID_CLASS}>
+            {group.events.map((event) => (
+              <li key={event.id}>
+                <EventCard event={event} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {current.length === 0 && pastByYear.length === 0 ? (
+        <p className="text-sm text-r-text-3">ยังไม่มีรายการในหมวดนี้</p>
+      ) : null}
     </div>
   );
 }
