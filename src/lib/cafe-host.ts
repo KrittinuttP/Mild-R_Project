@@ -6,12 +6,13 @@
  *   FANART_HOST  fanart.example.com  → /upload/fanart
  *   HBD_HOST     hbd.example.com     → /upload/hbd
  *   ADMIN_HOST   admin.example.com   → /admin (team tools)
+ *   CHRISTMAS_HOST christmas.example.com → tickets + meet rounds of Christmas Light 2026
  *
  * Each value may be comma-separated. Empty turns that domain off; localhost
  * and the main domain serve every route.
  */
 
-export type HostSite = "cafe" | "fanart" | "hbd" | "admin";
+export type HostSite = "cafe" | "fanart" | "hbd" | "admin" | "christmas";
 
 /** Hostname only. Uses the first value when a proxy sends a comma-separated list. */
 function hostnameOf(host: string) {
@@ -30,6 +31,7 @@ function siteHosts(): Record<HostSite, string[]> {
     fanart: hostsFrom(process.env.FANART_HOST),
     hbd: hostsFrom(process.env.HBD_HOST),
     admin: hostsFrom(process.env.ADMIN_HOST),
+    christmas: hostsFrom(process.env.CHRISTMAS_HOST),
   };
 }
 
@@ -70,6 +72,7 @@ export const SITE_HOME: Record<HostSite, string> = {
   fanart: "/upload/fanart",
   hbd: "/upload/hbd",
   admin: "/admin",
+  christmas: "/events/lumina-christmas-light-2026/tickets",
 };
 
 /** `path` is `base` or below it. */
@@ -95,6 +98,8 @@ const SITE_PATHS: Record<HostSite, string[]> = {
     // Every API checks its own password or token.
     "/api",
   ],
+  // The tickets page and the event page it links back to (other pages go back to `/`).
+  christmas: ["/events/lumina-christmas-light-2026"],
 };
 
 export function isPathAllowedOnSite(site: HostSite, pathname: string) {

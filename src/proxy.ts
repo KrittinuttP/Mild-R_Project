@@ -130,7 +130,7 @@ export async function proxy(request: NextRequest) {
   if (site && pathname === "/") {
     // cafe.example.com/ shows the cafe (whichever page the lock picks) at `/`.
     if (onCafeHost) return cafePageLock(request, SITE_HOME.cafe, true);
-    // fanart. / hbd. / admin. show their page at `/`.
+    // fanart. / hbd. / admin. / christmas. show their page at `/`.
     const url = request.nextUrl.clone();
     url.pathname = SITE_HOME[site];
     return NextResponse.rewrite(url);
