@@ -161,6 +161,25 @@ export async function loadHbdSentNames(): Promise<HbdSentName[]> {
   }
 }
 
+/** When the newest card still waiting for review was sent (null when none / on error). */
+export async function latestPendingHbdAt(): Promise<string | null> {
+  if (!isSupabaseConfigured()) return null;
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) return null;
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase
+      .from("mild_r_hbd_submissions")
+      .select("created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error || !data?.length) return null;
+    return String(data[0].created_at);
+  } catch {
+    return null;
+  }
+}
+
 export async function countPendingHbdSubmissions(): Promise<number> {
   if (!isSupabaseConfigured()) return 0;
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) return 0;

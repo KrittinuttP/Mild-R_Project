@@ -14,6 +14,8 @@ const TAB_STATUSES: Record<string, FanartSubmissionStatus[]> = {
   pending: ["pending"],
   approved: ["approved"],
   hidden: ["hidden"],
+  /** Every picture ever sent, for the "ทั้งหมด" overview (view only). */
+  all: ["pending", "approved", "hidden", "rejected"],
 };
 
 export async function GET(request: Request) {

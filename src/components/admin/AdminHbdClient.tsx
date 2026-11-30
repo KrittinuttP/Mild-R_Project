@@ -9,13 +9,24 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
+  Keyboard,
+  ListChecks,
   Lock,
   Trash2,
   XCircle,
 } from "lucide-react";
 
 import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
-import { BackLink } from "@/components/layout/BackLink";
+import { ReviewFocusMode } from "@/components/admin/review/ReviewFocusMode";
+import {
+  REVIEW_FOCUS,
+  ReviewButton,
+  ReviewCheck,
+  ReviewIconButton,
+  ReviewSelectBar,
+} from "@/components/admin/review/ReviewSelectBar";
+import { ToastDock, useUndoToast } from "@/components/admin/review/useUndoToast";
+import { notifyPendingChanged } from "@/components/admin/shell/AdminShell";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -65,12 +76,17 @@ export function AdminHbdClient() {
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmProgress, setConfirmProgress] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
-  /** "Approve แล้ว 3 ใบ" after a confirmed action. */
-  const [notice, setNotice] = useState<string | null>(null);
   /** `?focus=<id>` from the Discord alert: scroll to that card in "รออนุมัติ" and highlight it. */
   const [focusId, setFocusId] = useState<string | null>(null);
   const [focusGone, setFocusGone] = useState(false);
   const focusHandled = useRef(false);
+  /** Ticked cards (ids) for the bottom action bar; cleared when the list reloads. */
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [focusMode, setFocusMode] = useState(false);
+  const undoToast = useUndoToast();
+  const selectedRows = items.filter((item) => selected.has(item.id));
+  /** Snapshot taken when focus mode opens, so approving doesn't reshuffle the queue. */
+  const [focusQueue, setFocusQueue] = useState<HbdSubmissionRow[]>([]);
 
   const load = useCallback(async (status: Tab) => {
     setLoading(true);
@@ -94,6 +110,7 @@ export function AdminHbdClient() {
       }
       setItems(data.submissions ?? []);
       setPendingCount(data.pendingCount ?? 0);
+      setSelected(new Set());
     } catch {
       setError("เครือข่ายมีปัญหา");
     } finally {
@@ -170,7 +187,6 @@ export function AdminHbdClient() {
   function openConfirm(action: ConfirmState["action"], rows: HbdSubmissionRow[], scope: ConfirmState["scope"]) {
     setConfirmError(null);
     setConfirmProgress(null);
-    setNotice(null);
     setConfirm({ action, rows, scope });
   }
 
@@ -218,29 +234,68 @@ export function AdminHbdClient() {
       return;
     }
     setConfirm(null);
-    setNotice(`${verb} แล้ว ${done} ใบ`);
+    notifyPendingChanged();
+    if (action === "approve") showApprovedToast(rows);
+    else undoToast.show(`ปฏิเสธแล้ว ${done} ใบ · ดูได้ในแท็บ ซ่อน / ปฏิเสธ`);
   }
 
-  async function act(id: string, action: ItemAction) {
-    setActingId(id);
-    setError(null);
+  /** One status change through the per-card API, without reloading. */
+  async function post(id: string, action: ItemAction): Promise<boolean> {
     try {
       const res = await fetch(`/api/hbd/admin/submissions/${id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
       });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) {
-        setError(data.error ?? "อัปเดตไม่สำเร็จ");
-        return;
-      }
-      await load(tab);
+      if (res.status === 401) setUnlocked(false);
+      return res.ok;
     } catch {
-      setError("เครือข่ายมีปัญหา");
-    } finally {
-      setActingId(null);
+      return false;
     }
+  }
+
+  /** Hide / unhide several cards, then offer the reverse step in the toast. */
+  async function runVisibility(rows: HbdSubmissionRow[], action: "hide" | "unhide") {
+    if (rows.length === 0) return;
+    setActingId(rows.length === 1 ? rows[0].id : "bulk");
+    setError(null);
+    const results = await Promise.all(rows.map((row) => post(row.id, action)));
+    setActingId(null);
+    const okRows = rows.filter((_, index) => results[index]);
+    if (okRows.length < rows.length) setError(`ทำไม่สำเร็จ ${rows.length - okRows.length} ใบ ลองใหม่อีกครั้ง`);
+    await load(tab);
+    notifyPendingChanged();
+    if (okRows.length === 0) return;
+    const reverse = action === "hide" ? "unhide" : "hide";
+    undoToast.show(action === "hide" ? `ซ่อนแล้ว ${okRows.length} ใบ` : `แสดงบนเว็บอีกครั้ง ${okRows.length} ใบ`, {
+      label: "ย้อนกลับ",
+      run: async () => {
+        await Promise.all(okRows.map((row) => post(row.id, reverse)));
+        await load(tab);
+        notifyPendingChanged();
+      },
+    });
+  }
+
+  /** Approve can't go back to "รออนุมัติ": the reverse step is hiding it from the site. */
+  function showApprovedToast(rows: HbdSubmissionRow[]) {
+    undoToast.show(`อนุมัติแล้ว ${rows.length} ใบ`, {
+      label: "ซ่อนจากหน้าเว็บ",
+      run: async () => {
+        await Promise.all(rows.map((row) => post(row.id, "hide")));
+        await load(tab);
+        notifyPendingChanged();
+      },
+    });
+  }
+
+  function toggleSelected(id: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   if (checking) {
@@ -265,7 +320,7 @@ export function AdminHbdClient() {
             HBD Approvals
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-r-text-2/80">
-            หน้านี้ต้องการการยืนยันตัวตน กรุณาปลดล็อกที่ Control desk ก่อน
+            หน้านี้ต้องใส่รหัสทีมก่อน
           </p>
           <Link
             href="/admin"
@@ -274,7 +329,7 @@ export function AdminHbdClient() {
               "mt-6 inline-flex w-full items-center justify-center font-semibold"
             )}
           >
-            ไปที่ Control Desk
+            ไปใส่รหัสทีม
           </Link>
         </div>
       </div>
@@ -285,9 +340,6 @@ export function AdminHbdClient() {
     <div className="mx-auto max-w-3xl">
       {/* 🌟 Header */}
       <div className="border-b border-r-text-2/12 pb-6">
-        <BackLink href="/admin" className="mb-4">
-          Control desk
-        </BackLink>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -347,43 +399,38 @@ export function AdminHbdClient() {
         </div>
       ) : null}
 
-      {notice ? (
-        <p role="status" className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-100">
-          <CheckCircle2 className="size-3.5" />
-          {notice}
-        </p>
-      ) : null}
 
-      {tab === "pending" && !loading && items.length > 0 ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.03] ring-1 ring-r-line ring-inset p-3.5">
-          <p className="text-xs text-r-text-2/80">รออนุมัติ {items.length} ใบ</p>
+      {!loading && items.length > 0 ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.03] p-2.5 pl-4 ring-1 ring-r-line ring-inset">
+          <p className="text-xs text-r-text-2">
+            {tab === "pending" ? `รออนุมัติ ${items.length} ใบ` : `${items.length} ใบ`}
+            <span className="hidden sm:inline"> · ติ๊กการ์ดเพื่อจัดการหลายใบพร้อมกัน</span>
+          </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={confirmBusy || actingId !== null}
-              onClick={() => openConfirm("approve", items, "all")}
-              className={cn(
-                buttonVariants({ size: "sm" }),
-                ACTION_BUTTON_CLASS,
-                "border border-emerald-500/50 bg-emerald-500/20 font-semibold text-emerald-200 shadow-sm hover:bg-emerald-500/30 hover:text-white"
-              )}
+              onClick={() => setSelected(new Set(items.map((item) => item.id)))}
+              className={cn("inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs text-r-text-2 ring-1 ring-r-line ring-inset transition hover:text-r-text disabled:opacity-50", REVIEW_FOCUS)}
             >
-              <CheckCircle2 className="size-3.5" />
-              Approve ทั้งหมด ({items.length})
+              <ListChecks className="size-3.5" aria-hidden />
+              เลือกทั้งหมด
             </button>
-            <button
-              type="button"
-              disabled={confirmBusy || actingId !== null}
-              onClick={() => openConfirm("reject", items, "all")}
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                ACTION_BUTTON_CLASS,
-                "border-red-500/40 bg-red-500/10 text-red-200 hover:bg-red-500/20 hover:text-white"
-              )}
-            >
-              <XCircle className="size-3.5" />
-              Reject ทั้งหมด ({items.length})
-            </button>
+            {tab === "pending" ? (
+              <button
+                type="button"
+                disabled={confirmBusy || actingId !== null}
+                onClick={() => {
+                  setSelected(new Set());
+                  setFocusQueue(items);
+                  setFocusMode(true);
+                }}
+                className={cn("inline-flex h-9 items-center gap-1.5 rounded-xl bg-r-acc/15 px-3 text-xs font-semibold text-r-acc ring-1 ring-r-acc/40 ring-inset transition hover:bg-r-acc/25 disabled:opacity-50", REVIEW_FOCUS)}
+              >
+                <Keyboard className="size-3.5" aria-hidden />
+                ตรวจทีละใบ
+              </button>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -419,7 +466,8 @@ export function AdminHbdClient() {
               key={item.id}
               id={`hbd-item-${item.id}`}
               data-focus={item.id === focusId && tab === "pending" ? "" : undefined}
-              className="group scroll-mt-24 data-[focus]:border-[#22d6bf]/70 data-[focus]:shadow-[0_0_0_2px_rgba(34,214,191,0.35)] overflow-hidden rounded-3xl r-card p-5 shadow-lg transition hover:border-r-pri/40"
+              data-selected={selected.has(item.id) ? "" : undefined}
+              className="group scroll-mt-24 overflow-hidden rounded-3xl r-card p-5 shadow-lg ring-1 ring-transparent transition ring-inset hover:ring-r-pri/30 data-[focus]:ring-2 data-[focus]:ring-r-acc/70 data-[selected]:bg-r-acc/[0.05] data-[selected]:ring-2 data-[selected]:ring-r-acc/60"
             >
               <div className="flex flex-col gap-5 sm:flex-row">
                 {/* 🖼️ Card Preview */}
@@ -430,6 +478,13 @@ export function AdminHbdClient() {
                     alt=""
                     className="h-auto w-full object-contain transition duration-500 group-hover:scale-105"
                   />
+                  <div className="absolute top-1 left-1">
+                    <ReviewCheck
+                      checked={selected.has(item.id)}
+                      onChange={() => toggleSelected(item.id)}
+                      label={`เลือกการ์ดของ ${item.display_name}`}
+                    />
+                  </div>
                 </div>
 
                 {/* 📝 Content & User Info */}
@@ -486,78 +541,54 @@ export function AdminHbdClient() {
                   </div>
 
                   {/* 🔘 Action Buttons */}
-                  <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-r-text-2/10 pt-3.5">
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-r-text-2/10 pt-3.5">
                     {tab === "pending" ? (
                       <>
-                        <button
-                          type="button"
-                          disabled={actingId === item.id}
+                        <ReviewIconButton
+                          tone="approve"
+                          showLabel
+                          disabled={actingId !== null || confirmBusy}
                           onClick={() => openConfirm("approve", [item], "one")}
-                          className={cn(
-                            buttonVariants({ size: "sm" }),
-                            ACTION_BUTTON_CLASS,
-                            "border border-emerald-500/50 bg-emerald-500/20 font-semibold text-emerald-200 shadow-sm hover:bg-emerald-500/30 hover:text-white"
-                          )}
-                        >
-                          <CheckCircle2 className="size-3.5" />
-                          อนุมัติ (Approve)
-                        </button>
-                        <button
-                          type="button"
-                          disabled={actingId === item.id}
+                          icon={<CheckCircle2 className="size-4" aria-hidden />}
+                          label="อนุมัติ"
+                        />
+                        <ReviewIconButton
+                          tone="reject"
+                          showLabel
+                          disabled={actingId !== null || confirmBusy}
                           onClick={() => openConfirm("reject", [item], "one")}
-                          className={cn(
-                            buttonVariants({ variant: "outline", size: "sm" }),
-                            ACTION_BUTTON_CLASS,
-                            "border-red-500/40 bg-red-500/10 text-red-200 hover:bg-red-500/20 hover:text-white"
-                          )}
-                        >
-                          <XCircle className="size-3.5" />
-                          ปฏิเสธ (Reject)
-                        </button>
+                          icon={<XCircle className="size-4" aria-hidden />}
+                          label="ปฏิเสธ"
+                        />
                       </>
                     ) : tab === "approved" ? (
-                      <button
-                        type="button"
-                        disabled={actingId === item.id}
-                        onClick={() => act(item.id, "hide")}
-                        className={cn(
-                          buttonVariants({ variant: "outline", size: "sm" }),
-                          ACTION_BUTTON_CLASS,
-                          "border-r-text-2/30 bg-r-text-2/5 text-r-text-2 hover:bg-r-text-2/15 hover:text-white"
-                        )}
-                      >
-                        <EyeOff className="size-3.5" />
-                        ซ่อน (Hide)
-                      </button>
+                      <ReviewIconButton
+                        tone="neutral"
+                        showLabel
+                        disabled={actingId !== null}
+                        onClick={() => void runVisibility([item], "hide")}
+                        icon={<EyeOff className="size-4" aria-hidden />}
+                        label="ซ่อน"
+                      />
                     ) : (
-                      <button
-                        type="button"
-                        disabled={actingId === item.id}
-                        onClick={() => act(item.id, "unhide")}
-                        className={cn(
-                          buttonVariants({ size: "sm" }),
-                          ACTION_BUTTON_CLASS,
-                          "border border-emerald-500/50 bg-emerald-500/20 font-semibold text-emerald-200 shadow-sm hover:bg-emerald-500/30 hover:text-white"
-                        )}
-                      >
-                        <Eye className="size-3.5" />
-                        แสดงอีกครั้ง
-                      </button>
+                      <ReviewIconButton
+                        tone="approve"
+                        showLabel
+                        disabled={actingId !== null}
+                        onClick={() => void runVisibility([item], "unhide")}
+                        icon={<Eye className="size-4" aria-hidden />}
+                        label="แสดงอีกครั้ง"
+                      />
                     )}
-                    <button
-                      type="button"
-                      disabled={actingId === item.id}
-                      onClick={() => setDeleteTarget(item)}
-                      className={cn(
-                        buttonVariants({ variant: "ghost", size: "sm" }),
-                        ACTION_BUTTON_CLASS,
-                        "ml-auto text-red-300/80 hover:bg-red-500/15 hover:text-red-200"
-                      )}
-                    >
-                      <Trash2 className="size-3.5" />
-                      ลบ
-                    </button>
+                    <span className="ml-auto">
+                      <ReviewIconButton
+                        tone="danger"
+                        disabled={actingId !== null}
+                        onClick={() => setDeleteTarget(item)}
+                        icon={<Trash2 className="size-4" aria-hidden />}
+                        label="ลบถาวร"
+                      />
+                    </span>
                   </div>
                 </div>
               </div>
@@ -565,6 +596,111 @@ export function AdminHbdClient() {
           ))}
         </ul>
       )}
+
+      <ReviewSelectBar
+        count={selectedRows.length}
+        total={items.length}
+        onSelectAll={() => setSelected(new Set(items.map((item) => item.id)))}
+        onClear={() => setSelected(new Set())}
+      >
+        {tab === "pending" ? (
+          <>
+            <ReviewButton
+              tone="reject"
+              disabled={confirmBusy || actingId !== null}
+              onClick={() => openConfirm("reject", selectedRows, "one")}
+              icon={<XCircle className="size-4" aria-hidden />}
+              label={`ปฏิเสธ ${selectedRows.length}`}
+            />
+            <ReviewButton
+              tone="approve"
+              disabled={confirmBusy || actingId !== null}
+              onClick={() => openConfirm("approve", selectedRows, "one")}
+              icon={<CheckCircle2 className="size-4" aria-hidden />}
+              label={`อนุมัติ ${selectedRows.length}`}
+            />
+          </>
+        ) : tab === "approved" ? (
+          <ReviewButton
+            tone="neutral"
+            disabled={actingId !== null}
+            onClick={() => void runVisibility(selectedRows, "hide")}
+            icon={<EyeOff className="size-4" aria-hidden />}
+            label={`ซ่อน ${selectedRows.length}`}
+          />
+        ) : (
+          <ReviewButton
+            tone="approve"
+            disabled={actingId !== null}
+            onClick={() => void runVisibility(selectedRows, "unhide")}
+            icon={<Eye className="size-4" aria-hidden />}
+            label={`แสดงอีกครั้ง ${selectedRows.length}`}
+          />
+        )}
+      </ReviewSelectBar>
+
+      {focusMode ? null : <ToastDock raised={selectedRows.length > 0}>{undoToast.node}</ToastDock>}
+
+      {focusMode ? (
+        <ReviewFocusMode
+          open
+          title="ตรวจทีละใบ · คำอวยพร HBD"
+          items={focusQueue}
+          getId={(row) => row.id}
+          approveNote="อนุมัติแล้วการ์ดขึ้นหน้ารวมคำอวยพร /hbd/2026 ทันที (ซ่อนทีหลังได้)"
+          rejectNote="การ์ดจะไม่แสดงบนเว็บ ไปอยู่แท็บ ซ่อน / ปฏิเสธ"
+          onApprove={async (row) => {
+            const ok = await post(row.id, "approve");
+            if (ok) {
+              notifyPendingChanged();
+              showApprovedToast([row]);
+            }
+            return ok;
+          }}
+          onReject={async (row) => {
+            const ok = await post(row.id, "reject");
+            if (ok) {
+              notifyPendingChanged();
+              undoToast.show(`ปฏิเสธการ์ดของ ${row.display_name} แล้ว`);
+            }
+            return ok;
+          }}
+          onClose={() => {
+            setFocusMode(false);
+            void load(tab);
+          }}
+          toast={undoToast.node}
+          renderItem={(row) => (
+            <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={row.card_url}
+                alt={`การ์ดของ ${row.display_name}`}
+                className="mx-auto max-h-[52dvh] w-auto rounded-2xl bg-black/20 object-contain ring-1 ring-r-line md:max-h-[70dvh]"
+              />
+              <div>
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={row.avatar_url || "/assets/hbd/default-avatar.png"}
+                    alt=""
+                    className="size-11 rounded-full object-cover ring-1 ring-r-pri/40"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-semibold text-r-text">{row.display_name}</p>
+                    <p className="text-xs text-r-text-3">
+                      {row.contact_channel === "x" ? "X" : "Discord"} · <span className="font-mono">{row.contact_handle}</span>
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-4 rounded-2xl bg-white/[0.03] p-4 text-sm leading-relaxed whitespace-pre-line text-r-text-2 ring-1 ring-r-line ring-inset">
+                  {row.message || "(ไม่มีข้อความเพิ่มเติม)"}
+                </p>
+              </div>
+            </div>
+          )}
+        />
+      ) : null}
 
       <AdminConfirmDialog
         open={confirm !== null}

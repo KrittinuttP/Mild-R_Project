@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { AdminXGalleryClient } from "@/components/admin/AdminXGalleryClient";
 import { ADMIN_X_GALLERY_LOGIN } from "@/lib/admin-next";
+import { AdminShell } from "@/components/admin/shell/AdminShell";
 import { isSiteAdminUnlocked } from "@/lib/site-admin-auth";
 import { loadXGalleryAdmin } from "@/lib/x-gallery";
 
@@ -18,9 +19,8 @@ export default async function AdminXGalleryPage() {
   const { posts, hideSupported } = await loadXGalleryAdmin();
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-clip bg-r-bg px-4 py-10 text-r-text sm:px-8 sm:py-14">
-      <div className="pointer-events-none absolute -top-24 left-1/2 size-96 -translate-x-1/2 bg-[radial-gradient(circle,rgba(242,67,125,0.12),transparent_70%)]" />
+    <AdminShell>
       <AdminXGalleryClient posts={posts} hideSupported={hideSupported} />
-    </div>
+    </AdminShell>
   );
 }

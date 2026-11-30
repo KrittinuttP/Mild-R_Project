@@ -1,18 +1,31 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { AdminHbdClient } from "@/components/admin/AdminHbdClient";
+import { AdminShell } from "@/components/admin/shell/AdminShell";
+import { adminLoginUrl } from "@/lib/admin-next";
+import { isSiteAdminUnlocked } from "@/lib/site-admin-auth";
 
 export const metadata: Metadata = {
   title: "Admin · HBD submissions",
   robots: { index: false, follow: false, nocache: true },
 };
 
-export default function AdminHbdPage() {
+type AdminHbdPageProps = {
+  searchParams: Promise<{ focus?: string | string[] }>;
+};
+
+export default async function AdminHbdPage({ searchParams }: AdminHbdPageProps) {
+  if (!(await isSiteAdminUnlocked())) {
+    // Keep the Discord `?focus=<id>` through the password form.
+    const { focus } = await searchParams;
+    const id = typeof focus === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(focus) ? focus : null;
+    redirect(adminLoginUrl(id ? `/admin/hbd?focus=${id}` : "/admin/hbd"));
+  }
+
   return (
-    <div className="relative min-h-[100dvh] overflow-x-clip bg-r-bg px-4 py-10 text-r-text sm:px-8 sm:py-14">
-      {/* 🌟 Background Ambient Glow */}
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 size-96 bg-[radial-gradient(circle,rgba(242,67,125,0.12),transparent_70%)]" />
+    <AdminShell>
       <AdminHbdClient />
-    </div>
+    </AdminShell>
   );
 }

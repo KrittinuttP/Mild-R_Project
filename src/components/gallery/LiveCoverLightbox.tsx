@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Layers } from "lucide-react";
 
+import { DownloadImageButton } from "@/components/media/DownloadImageButton";
 import { ImageLightbox, type ImageLightboxItem } from "@/components/media/ImageLightbox";
 import { ProtectedImage } from "@/components/media/ProtectedImage";
 import type { LiveCoverItem, LiveCoverVersion } from "@/lib/live-streams";
@@ -158,6 +159,14 @@ export function LiveCoverLightbox({ covers, activeIndex, onActiveIndexChange }: 
       prevLabel="ปกก่อนหน้า"
       nextLabel="ปกถัดไป"
       aspect="video"
+      headerAside={
+        active && activeIndex !== null && items[activeIndex] ? (
+          <DownloadImageButton
+            src={items[activeIndex].src}
+            name={`mild-r-live-cover-${active.videoId}${versionIndex > 0 ? `-v${versionIndex + 1}` : ""}`}
+          />
+        ) : null
+      }
       subtitle={
         active ? (
           <>

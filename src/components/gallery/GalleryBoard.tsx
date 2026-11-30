@@ -32,6 +32,7 @@ import {
   ImageLightbox,
   type ImageLightboxItem,
 } from "@/components/media/ImageLightbox";
+import { DownloadImageButton } from "@/components/media/DownloadImageButton";
 import { ProtectedImage } from "@/components/media/ProtectedImage";
 import { feedDate, feedDayMonth } from "@/lib/cafe-feeds";
 import { gsap, registerGsapPlugins, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -362,6 +363,12 @@ export function GalleryBoard({
         onActiveIndexChange={setActiveIndex}
         useProtectedImage
         counterLabel={variant === "fan-art" ? "Fan art" : "Moments"}
+        headerAside={
+          // Official images only: fan art belongs to its artist (the post link is in the footer).
+          activeItem && variant !== "fan-art" && !isFanArtItem(activeItem) ? (
+            <DownloadImageButton src={activeItem.src} name={`mild-r-moment-${activeItem.id}`} />
+          ) : undefined
+        }
         footerStart={
           activeItem?.source === "x" && activeItem.postUrl ? (
             <a

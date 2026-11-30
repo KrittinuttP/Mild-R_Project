@@ -317,10 +317,15 @@ export function CafeSettingsClient() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/cafe" className={WALL_LINK}>
-        <ArrowLeft className="size-4" />
-        กลับหน้าคาเฟ่
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <Link href="/admin" className={WALL_LINK}>
+          <ArrowLeft className="size-4" />
+          กลับหน้าแอดมิน
+        </Link>
+        <Link href="/cafe" className={WALL_LINK}>
+          ดูหน้าคาเฟ่
+        </Link>
+      </div>
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b border-cafe-gold/25 pb-6">
         <div>
@@ -478,7 +483,7 @@ export function CafeSettingsClient() {
           href="/admin"
           className="inline-flex min-h-11 items-center border-2 border-cafe-gold/60 px-4 text-sm font-semibold text-cafe-gold-soft transition hover:border-cafe-gold hover:bg-cafe-gold/10 hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
         >
-          Control desk
+          กลับหน้าแอดมิน
         </Link>
         <Link href="/cafe/secret" className={cn(GOLD_BUTTON, "inline-flex min-h-11 w-auto px-5 text-sm")}>
           <FileLock2 className="size-4" />

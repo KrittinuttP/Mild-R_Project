@@ -134,6 +134,23 @@ export async function countPendingFanartSubmissions(): Promise<number> {
   }
 }
 
+/** When the newest picture still waiting for review was sent (null when none / on error). */
+export async function latestPendingFanartAt(): Promise<string | null> {
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase
+      .from(VIEW)
+      .select("created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error || !data?.length) return null;
+    return String(data[0].created_at);
+  } catch {
+    return null;
+  }
+}
+
 export async function listFanartSubmissions(
   statuses: FanartSubmissionStatus[]
 ): Promise<FanartSubmissionRow[]> {

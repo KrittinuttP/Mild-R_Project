@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, ImagePlus, Trash2, Upload, X } from "lucide-react";
 
-import { BackLink } from "@/components/layout/BackLink";
 import { ADMIN_MOMENTS_LOGIN } from "@/lib/admin-next";
 import { feedDate } from "@/lib/cafe-feeds";
 import { FanartUploadError, uploadToSignedUrl } from "@/lib/fanart-client-prepare";
@@ -235,9 +234,6 @@ export function AdminMomentsClient({ photos: initialPhotos, ready }: Props) {
   return (
     <div className="relative mx-auto max-w-6xl">
       <header>
-        <BackLink href="/admin" className="mb-6">
-          Control desk
-        </BackLink>
         <p className={R_EYEBROW_CLASS}>Moments upload</p>
         <h1 className="mt-1.5 font-[family-name:var(--font-display)] text-3xl text-r-text sm:text-4xl">
           อัปโหลดรูปเข้า Moments

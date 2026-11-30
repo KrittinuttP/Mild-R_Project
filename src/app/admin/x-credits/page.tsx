@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { AlertTriangle, ArrowUpRight, Coins, Wallet } from "lucide-react";
 
 import { XCreditSimulator } from "@/components/admin/XCreditSimulator";
-import { BackLink } from "@/components/layout/BackLink";
+import { AdminShell } from "@/components/admin/shell/AdminShell";
+import { adminLoginUrl } from "@/lib/admin-next";
 import {
   R_CARD_CLASS,
   R_CTA_OUTLINE_CLASS,
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { loadXCreditBalance, loadXCreditUsage } from "@/lib/x-credits";
 import {
   CREDITS_PER_USD,
+  LOW_BALANCE_CREDITS,
   TWITTERAPI_PRICING_URL,
   TWITTERAPI_RECHARGE_URL,
 } from "@/lib/x-credits-pricing";
@@ -26,8 +28,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-const LOW_BALANCE_CREDITS = 20_000;
 
 const fmt = new Intl.NumberFormat("th-TH", { maximumFractionDigits: 0 });
 const usd = new Intl.NumberFormat("en-US", {
@@ -45,7 +45,7 @@ function bangkokTime(iso: string) {
 }
 
 export default async function AdminXCreditsPage() {
-  if (!(await isSiteAdminUnlocked())) redirect("/admin");
+  if (!(await isSiteAdminUnlocked())) redirect(adminLoginUrl("/admin/x-credits"));
 
   const [balance, usage] = await Promise.all([
     loadXCreditBalance(),
@@ -62,12 +62,9 @@ export default async function AdminXCreditsPage() {
   ];
 
   return (
-    <main className="relative min-h-dvh overflow-x-clip bg-r-bg px-4 py-10 text-r-text sm:px-8 sm:py-14">
-      <div className="pointer-events-none absolute -top-24 left-1/2 size-96 -translate-x-1/2 bg-[radial-gradient(circle,rgba(242,67,125,0.12),transparent_70%)]" />
-
+    <AdminShell>
       <div className="relative mx-auto max-w-4xl space-y-8">
         <header className="border-b border-r-text-2/12 pb-6">
-          <BackLink href="/admin">กลับ Control Desk</BackLink>
           <div className="mt-5 flex items-center gap-2">
             <Coins className="size-4 text-r-pri" />
             <p className={R_EYEBROW_CLASS}>twitterapi.io · X feed sync</p>
@@ -228,6 +225,6 @@ export default async function AdminXCreditsPage() {
           </section>
         ) : null}
       </div>
-    </main>
+    </AdminShell>
   );
 }

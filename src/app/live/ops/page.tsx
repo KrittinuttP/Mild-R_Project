@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { Activity, Radio } from "lucide-react";
 
 import { LiveOpsSyncPanel } from "@/components/events/LiveOpsSyncPanel";
-import { BackLink } from "@/components/layout/BackLink";
+import { AdminShell } from "@/components/admin/shell/AdminShell";
+import { adminLoginUrl } from "@/lib/admin-next";
 import {
   R_CTA_OUTLINE_CLASS,
   R_EYEBROW_CLASS,
@@ -40,7 +41,7 @@ function addDaysYmd(ymd: string, deltaDays: number): string {
 
 /** Internal ops page — site-admin only (unlock at `/admin`). */
 export default async function LiveOpsPage() {
-  if (!(await isSiteAdminUnlocked())) redirect("/admin");
+  if (!(await isSiteAdminUnlocked())) redirect(adminLoginUrl("/live/ops"));
 
   const toYmd = bangkokYmdToday();
   const fromYmd = addDaysYmd(toYmd, -6); // default 7 days inclusive
@@ -58,15 +59,9 @@ export default async function LiveOpsPage() {
   const streams = partitionLiveStreams(streamRows);
 
   return (
-    <main className="relative min-h-dvh overflow-x-clip bg-r-bg px-4 py-10 text-r-text sm:px-8 sm:py-14">
-      {/* 🌟 Background Ambient Glow */}
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 size-96 bg-[radial-gradient(circle,rgba(242,67,125,0.12),transparent_70%)]" />
-
+    <AdminShell>
       <div className="relative mx-auto max-w-6xl space-y-12">
         <header className="border-b border-r-text-2/12 pb-6">
-          <BackLink href="/live" className="mb-4">
-            กลับหน้าตารางไลฟ์
-          </BackLink>
           <div className="mt-4 flex items-center gap-2">
             <Radio className="size-4 text-r-pri" />
             <p className={R_EYEBROW_CLASS}>
@@ -101,6 +96,6 @@ export default async function LiveOpsPage() {
           initialToYmd={toYmd}
         />
       </div>
-    </main>
+    </AdminShell>
   );
 }

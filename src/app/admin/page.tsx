@@ -1,18 +1,41 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { AdminHubClient } from "@/components/admin/AdminHubClient";
+import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import { AdminHome } from "@/components/admin/home/AdminHome";
+import { AdminShell } from "@/components/admin/shell/AdminShell";
+import { safeAdminNext } from "@/lib/admin-next";
+import { loadPendingCounts } from "@/lib/admin-pending";
+import { isSiteAdminUnlocked } from "@/lib/site-admin-auth";
 
 export const metadata: Metadata = {
-  title: "Admin · Control desk",
+  title: "Admin · ภาพรวม",
   robots: { index: false, follow: false, nocache: true },
 };
 
-export default function AdminPage() {
+export const dynamic = "force-dynamic";
+
+type AdminPageProps = {
+  searchParams: Promise<{ next?: string | string[] }>;
+};
+
+export default async function AdminPage({ searchParams }: AdminPageProps) {
+  const { next: rawNext } = await searchParams;
+  const next = safeAdminNext(typeof rawNext === "string" ? rawNext : null);
+
+  if (!(await isSiteAdminUnlocked())) {
+    return (
+      <div className="relative min-h-dvh overflow-x-clip bg-r-bg px-4 py-10 text-r-text sm:px-8 sm:py-14">
+        <AdminLoginForm next={next} />
+      </div>
+    );
+  }
+  if (next) redirect(next);
+
+  const pending = await loadPendingCounts();
   return (
-    <div className="relative min-h-[100dvh] overflow-x-clip bg-r-bg px-4 py-10 text-r-text sm:px-8 sm:py-14">
-      {/* 🌟 Background Ambient Glow */}
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 size-96 bg-[radial-gradient(circle,rgba(242,67,125,0.12),transparent_70%)]" />
-      <AdminHubClient />
-    </div>
+    <AdminShell initialCounts={{ hbd: pending.hbd.count, fanart: pending.fanart.count }}>
+      <AdminHome pending={pending} />
+    </AdminShell>
   );
 }

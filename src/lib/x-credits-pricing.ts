@@ -5,6 +5,8 @@ export const TWITTERAPI_PRICING_URL = "https://twitterapi.io/pricing";
 export const CREDITS_PER_USD = 100_000;
 export const CREDITS_PER_TWEET = 15;
 export const MIN_CREDITS_PER_CALL = 15;
+/** Below this the dashboard and the admin home show a top-up warning. */
+export const LOW_BALANCE_CREDITS = 20_000;
 export const TIMELINE_CREDITS_PER_PAGE = 300;
 
 /**

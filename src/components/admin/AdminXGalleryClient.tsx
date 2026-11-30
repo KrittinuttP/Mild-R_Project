@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Eye, EyeOff, RefreshCw } from "lucide-react";
 
-import { BackLink } from "@/components/layout/BackLink";
 import { ADMIN_X_GALLERY_LOGIN } from "@/lib/admin-next";
 import { feedDate } from "@/lib/cafe-feeds";
 import { R_EYEBROW_CLASS, R_PILL_ACTIVE_CLASS } from "@/lib/site-ui";
@@ -135,9 +134,6 @@ export function AdminXGalleryClient({ posts: initialPosts, hideSupported }: Prop
   return (
     <div className="relative mx-auto max-w-6xl">
       <header>
-        <BackLink href="/admin" className="mb-6">
-          Control desk
-        </BackLink>
         <p className={R_EYEBROW_CLASS}>Moments from X</p>
         <h1 className="mt-1.5 font-[family-name:var(--font-display)] text-3xl text-r-text sm:text-4xl">
           รูปจาก X ใน Moments

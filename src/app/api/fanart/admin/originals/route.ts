@@ -58,7 +58,7 @@ export async function POST(request: Request) {
       if (ids.size === 0 || ids.size > 200) {
         return NextResponse.json({ error: "จำนวนรูปไม่ถูกต้อง" }, { status: 400 });
       }
-      rows = (await listFanartSubmissions(["pending", "approved"])).filter((row) => ids.has(row.id));
+      rows = (await listFanartSubmissions(["pending", "approved", "hidden"])).filter((row) => ids.has(row.id));
     } else if (body.status === "approved") {
       rows = await listFanartSubmissions(["approved"]);
     } else {
