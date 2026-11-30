@@ -12,10 +12,10 @@ import { cn } from "@/lib/utils";
 
 const VISITED_KEY = "mild-r-has-visited";
 
-/** Heart outline + the ECG line that runs through it (viewBox 0 0 100 92). */
+/** Heart outline + the ECG line inside it (viewBox 0 0 100 92). The line stays inside the outline with a gap. */
 const HEART_PATH =
   "M50 86 C20 64 6 46 6 30 C6 16 17 6 30 6 C39 6 46 11 50 18 C54 11 61 6 70 6 C83 6 94 16 94 30 C94 46 80 64 50 86 Z";
-const HEART_ECG_PATH = "M-14 46 H24 L32 46 L38 32 L46 62 L54 22 L62 52 L68 46 H114";
+const HEART_ECG_PATH = "M17 46 H30 L35 46 L40 34 L46 60 L53 24 L59 52 L64 46 H83";
 
 /**
  * One run = the ECG line inside the heart drawn once (the loading line runs on the same beat).
