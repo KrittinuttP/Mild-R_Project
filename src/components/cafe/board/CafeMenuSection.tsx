@@ -334,7 +334,7 @@ export function CafeMenuSection({ cafe, show, showDispatch, showGifts, onOpen }:
           {hidden ? (
             <SealedZone id="sets" />
           ) : (
-          <div className="mx-auto mt-10 flex max-w-[880px] flex-col gap-9 sm:gap-10 md:gap-8">
+          <div className="mx-auto mt-10 flex max-w-[880px] flex-col gap-9 sm:gap-10 md:gap-8 min-[1600px]:max-w-[1040px]">
             {menu.items.map((item, index) => {
               const letter = String.fromCharCode(65 + index);
               const price = visiblePrice(item.priceLabel);
@@ -351,7 +351,7 @@ export function CafeMenuSection({ cafe, show, showDispatch, showGifts, onOpen }:
                   )}
                 >
                   {/* The whole photo shows: no crop, no tilt, nothing laid over it. */}
-                  <div className="w-[42%] max-w-[360px] flex-none md:w-[34%]">
+                  <div className="w-[42%] max-w-[360px] flex-none md:w-[34%] min-[1600px]:max-w-[420px]">
                     <div className="bg-cafe-cream-light p-1.5 shadow-[0_18px_30px_rgba(0,0,0,0.5)] sm:p-3">
                       {standIn ? (
                         <EmptyFrame pending className="aspect-square w-full" />

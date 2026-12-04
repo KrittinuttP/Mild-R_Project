@@ -339,7 +339,11 @@ function RewardShelf({ item }: { item: CafeOperationsItem }) {
         <ul
           className={cn(
             "flex flex-wrap items-start justify-center gap-x-3 gap-y-6 sm:gap-x-5",
-            grouped && "gap-x-1"
+            grouped && "gap-x-1",
+            // Phones: three or more single pieces sit two to a row (2 + 2, not 2 + 1 + 1); an odd last one is centred.
+            !grouped &&
+              rewards.length >= 3 &&
+              "max-sm:grid max-sm:grid-cols-2 max-sm:items-end max-sm:justify-items-center max-sm:[&>li:last-child:nth-child(odd)]:col-span-2"
           )}
           style={{ ["--hmax" as string]: `${tallest}px` }}
         >
