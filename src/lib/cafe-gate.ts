@@ -176,6 +176,8 @@ const ALWAYS_OPEN = [
   "/cafe/settings",
   "/cafe/secret",
   "/cafe/lab",
+  // Staff mission QR pages: they check the team password themselves.
+  "/cafe/hunt/mission",
   "/api/cafe/settings",
   "/api/cafe/gate",
 ];

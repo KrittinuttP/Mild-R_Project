@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { cafeHunt, isCafeHuntOpen } from "@/lib/cafe-hunt";
-import { cafeHuntTokens, verifyCafeHuntProof } from "@/lib/cafe-hunt-tokens";
+import {
+  cafeHuntTokens,
+  cafeMissionTokens,
+  verifyCafeHuntProof,
+  verifyCafeMissionProof,
+} from "@/lib/cafe-hunt-tokens";
 import { validateLuckyDrawContact } from "@/lib/lucky-draw";
 import { createLuckyDrawEntry } from "@/lib/lucky-draw-store";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -13,18 +18,22 @@ type EnterBody = {
   contactChannel?: unknown;
   contactHandle?: unknown;
   consent?: unknown;
-  proof?: { tokens?: unknown } | null;
+  /** `tokens`: one code per evidence piece. `missions`: one code per staff mission. */
+  proof?: { tokens?: unknown; missions?: unknown } | null;
 };
 
 /**
- * Evidence hunt → lucky wheel entry.
+ * Case file (every mission done) → prize draw entry.
  * Lives under /api/cafe so it also works on the cafe-only domain.
  */
 export async function POST(request: Request) {
   if (
     !isSupabaseConfigured() ||
     !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    !cafeHuntTokens()
+    !cafeHuntTokens() ||
+    // Without the staff-mission codes "all missions done" cannot be proven,
+    // so nobody is entered until they are set.
+    !cafeMissionTokens()
   ) {
     return NextResponse.json(
       { error: "กิจกรรมยังไม่พร้อมรับรายชื่อ" },
@@ -65,6 +74,12 @@ export async function POST(request: Request) {
   if (!verifyCafeHuntProof(body.proof?.tokens)) {
     return NextResponse.json(
       { error: "หลักฐานยังไม่ครบ กรุณาสแกนให้ครบทุกจุด" },
+      { status: 403 }
+    );
+  }
+  if (!verifyCafeMissionProof(body.proof?.missions)) {
+    return NextResponse.json(
+      { error: "ภารกิจยังไม่ครบ กรุณาทำให้ครบทุกภารกิจ แล้วสแกน QR จากพนักงาน" },
       { status: 403 }
     );
   }

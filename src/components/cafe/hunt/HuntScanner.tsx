@@ -5,11 +5,21 @@ import { useEffect, useRef, useState } from "react";
 import { Pin, SERIF } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON } from "@/components/cafe/hunt/HuntFrame";
 import { checkHuntToken } from "@/components/cafe/hunt/hunt-check";
+import { HuntMissionModal } from "@/components/cafe/hunt/HuntMissionModal";
 import { HuntNote, type HuntNoteVariant } from "@/components/cafe/hunt/HuntNote";
 import { HuntStampModal } from "@/components/cafe/hunt/HuntStampModal";
+import type { HuntScannerNext } from "@/components/cafe/hunt/useHuntScanner";
 import { useHuntState } from "@/components/cafe/hunt/useHuntState";
-import type { CafeHuntItem } from "@/lib/cafe-hunt";
-import { addHuntStamp } from "@/lib/cafe-hunt-storage";
+import {
+  isCafeMissionDone,
+  type CafeHuntItem,
+  type CafeHuntMission,
+} from "@/lib/cafe-hunt";
+import {
+  addHuntMissionStamp,
+  addHuntStamp,
+  EMPTY_HUNT_STATE,
+} from "@/lib/cafe-hunt-storage";
 import { gsap, registerGsapPlugins, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +40,7 @@ const TOKEN_PATH = /^\/cafe\/hunt\/([^/?#]+)\/?$/;
 const PLAIN_TOKEN = /^[A-Za-z0-9_-]{16,}$/;
 
 /**
- * Evidence QR codes hold a link to /cafe/hunt/<code>. Only the path is read,
+ * Evidence and staff-mission QR codes hold a link to /cafe/hunt/<code>. Only the path is read,
  * so a printed code keeps working when the site moves to another domain.
  * The code itself is checked by the page it opens, not here.
  */
@@ -119,18 +129,19 @@ const OUTLINE_BUTTON =
 
 type HuntScannerProps = {
   items: CafeHuntItem[];
-  /** `form`: every piece is in, the book should show the entry form. */
-  onClose: (next?: "form") => void;
+  missions: CafeHuntMission[];
+  /** `form`: every mission is done. `case`: go (back) to the case file. */
+  onClose: (next?: HuntScannerNext) => void;
 };
 
 type Note = { variant: HuntNoteVariant; number?: number; key: number };
 
 /**
- * Full-screen camera that reads evidence QR codes inside the page, so every
+ * Full-screen camera that reads evidence and staff-mission QR codes inside the page, so every
  * stamp lands in this same browser (scanning with another app can open a
  * different browser with its own storage). Frames never leave the phone.
  */
-export function HuntScanner({ items, onClose }: HuntScannerProps) {
+export function HuntScanner({ items, missions, onClose }: HuntScannerProps) {
   const { state: hunt } = useHuntState();
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -146,6 +157,8 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
   const [note, setNote] = useState<Note | null>(null);
   /** Index of the piece just stamped; the result window is open while set. */
   const [stampedIndex, setStampedIndex] = useState<number | null>(null);
+  /** Index of the staff mission just marked done; its window is open while set. */
+  const [missionIndex, setMissionIndex] = useState<number | null>(null);
   /** No new scans while a code is being checked or the result window is open. */
   const busyRef = useRef(false);
   /** The code just handled, ignored until `until` so one QR is read once. */
@@ -186,6 +199,26 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
       void checkHuntToken(token).then((result) => {
         if (cancelled) return;
         setChecking(false);
+
+        if (result.kind === "mission") {
+          const index = missions.findIndex(
+            (mission) => mission.id === result.missionId
+          );
+          if (index < 0) {
+            showNote("invalid");
+          } else if (addHuntMissionStamp(result.missionId, token) === "new") {
+            navigator.vibrate?.(80);
+            setNote(null);
+            setMissionIndex(index);
+            // Stays busy until the result window is closed.
+            lastRef.current = { text, until: Number.POSITIVE_INFINITY };
+            return;
+          } else {
+            showNote("missionDone", index + 1);
+          }
+          settle(text);
+          return;
+        }
 
         const item = result.kind === "found" ? items[result.index] : undefined;
         if (result.kind === "found" && item) {
@@ -311,7 +344,7 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
       stream?.getTracks().forEach((track) => track.stop());
       trackRef.current = null;
     };
-  }, [facing, attempt, items]);
+  }, [facing, attempt, items, missions]);
 
   // Keep the page behind still, and let Escape close the camera.
   useEffect(() => {
@@ -319,14 +352,16 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       // While the result window is open, Escape belongs to it.
-      if (event.key === "Escape" && stampedIndex === null) onClose();
+      if (event.key === "Escape" && stampedIndex === null && missionIndex === null) {
+        onClose();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
     };
-  }, [onClose, stampedIndex]);
+  }, [onClose, stampedIndex, missionIndex]);
 
   // Scan line sweeping the frame.
   useGSAP(
@@ -368,9 +403,17 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
   const count = stampedIds.length;
   const total = items.length;
   const stampedItem = stampedIndex === null ? undefined : items[stampedIndex];
+  const doneMission = missionIndex === null ? undefined : missions[missionIndex];
+  const held = hunt ?? EMPTY_HUNT_STATE;
+  const missionIds = missions.map((mission) => mission.id);
+  const doneIds = missions
+    .filter((mission) => isCafeMissionDone(mission, held))
+    .map((mission) => mission.id);
+  const allDone = missions.length > 0 && doneIds.length === missions.length;
 
   function scanNext() {
     setStampedIndex(null);
+    setMissionIndex(null);
     busyRef.current = false;
     const last = lastRef.current;
     // The same code is probably still in front of the camera.
@@ -382,7 +425,7 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-label="สแกน QR หลักฐาน"
+      aria-label="สแกน QR"
       className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-cafe-deep font-[family-name:var(--font-cafe-thai)] text-cafe-cream"
     >
       <video
@@ -414,7 +457,7 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
             <path d="M6 6 L18 18 M18 6 L6 18" />
           </svg>
         </button>
-        <p className="text-lg font-bold">สแกนหลักฐาน</p>
+        <p className="text-lg font-bold">สแกน QR</p>
         <p
           className={cn(
             SERIF,
@@ -510,7 +553,7 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
                     className="size-[18px] animate-spin rounded-full border-[3px] border-cafe-gold/30 border-t-cafe-gold motion-reduce:animate-none"
                     aria-hidden
                   />
-                  กำลังตรวจหลักฐาน…
+                  กำลังตรวจ QR…
                 </span>
               ) : state === "scanning" ? (
                 <span
@@ -547,10 +590,10 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
                   ? "กำลังเปิดกล้อง…"
                   : checking
                     ? "เจอ QR แล้ว ถือนิ่งไว้สักครู่"
-                    : "เล็งกล้องไปที่ QR ของจุดหลักฐาน"}
+                    : "เล็งกล้องไปที่ QR หลักฐาน หรือ QR ภารกิจ"}
               </p>
               <p className="mt-1.5 text-sm leading-[1.6] text-cafe-muted">
-                ไม่ต้องกดอะไร เจอ QR หลักฐานแล้วระบบจะประทับตราให้เอง
+                ไม่ต้องกดอะไร เจอ QR แล้วระบบจะประทับตราให้เอง
               </p>
 
               {torchAvailable || canSwitch ? (
@@ -611,8 +654,24 @@ export function HuntScanner({ items, onClose }: HuntScannerProps) {
           index={stampedIndex}
           stampedIds={stampedIds}
           itemIds={itemIds}
-          onPrimary={() => (count === total ? onClose("form") : scanNext())}
+          allDone={allDone}
+          onPrimary={() =>
+            count === total ? onClose(allDone ? "form" : "case") : scanNext()
+          }
           onBook={() => onClose()}
+        />
+      ) : null}
+      {doneMission && missionIndex !== null ? (
+        <HuntMissionModal
+          mission={doneMission}
+          index={missionIndex}
+          doneIds={doneIds}
+          missionIds={missionIds}
+          primaryLabel={allDone ? "กรอกชื่อลุ้นรับรางวัล" : "ดูแฟ้มคดี"}
+          onPrimary={() => onClose(allDone ? "form" : "case")}
+          secondaryLabel={allDone ? undefined : "สแกน QR ต่อ"}
+          onSecondary={scanNext}
+          onDismiss={() => onClose(allDone ? "form" : "case")}
         />
       ) : null}
     </div>

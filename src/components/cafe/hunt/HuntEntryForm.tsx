@@ -42,10 +42,12 @@ const CHANNELS: {
 type HuntEntryFormProps = {
   /** One code per collected piece — the server checks them again. */
   tokens: string[];
+  /** One code per staff mission — checked on the server too. */
+  missionTokens: string[];
 };
 
-/** Lucky-wheel sign-up, shown once every piece has been stamped. */
-export function HuntEntryForm({ tokens }: HuntEntryFormProps) {
+/** Prize draw sign-up, shown once every mission is done. */
+export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
   const nameId = useId();
   const handleId = useId();
   const errorId = useId();
@@ -88,7 +90,7 @@ export function HuntEntryForm({ tokens }: HuntEntryFormProps) {
         body: JSON.stringify({
           ...contact.value,
           consent: true,
-          proof: { tokens },
+          proof: { tokens, missions: missionTokens },
         }),
       });
       const data = (await response.json().catch(() => null)) as {

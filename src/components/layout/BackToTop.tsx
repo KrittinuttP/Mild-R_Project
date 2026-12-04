@@ -8,7 +8,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** Pages with their own bottom bar, where this button would sit on top of it. */
-const HIDDEN_ON = ["/cafe/hunt", "/cafe/countdown", "/cafe/countdown/teaser"];
+const HIDDEN_ON = [
+  "/cafe/hunt",
+  "/cafe/hunt/evidence",
+  "/cafe/countdown",
+  "/cafe/countdown/teaser",
+];
 
 type BackToTopProps = {
   /** `cafe` keeps the cafe site's own colours; everything else uses CI A+. */

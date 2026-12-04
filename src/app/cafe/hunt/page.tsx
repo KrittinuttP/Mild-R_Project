@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 
-import { HuntBook } from "@/components/cafe/hunt/HuntBook";
+import { HuntCase } from "@/components/cafe/hunt/HuntCase";
 import { HuntFrame } from "@/components/cafe/hunt/HuntFrame";
 import { HuntShell } from "@/components/cafe/hunt/HuntShell";
 import { mildRData } from "@/data/vtuber-data";
-import { cafeHunt } from "@/lib/cafe-hunt";
+import { CAFE_CASE_TITLE, cafeHunt } from "@/lib/cafe-hunt";
 
 export const metadata: Metadata = {
-  title: `${cafeHunt.title} | ${mildRData.cafe.title}`,
-  description:
-    "สมุดสะสมหลักฐาน: สแกน QR ให้ครบทุกจุดในงาน แล้วลงชื่อลุ้นรับรางวัล",
+  title: `${CAFE_CASE_TITLE} | ${mildRData.cafe.title}`,
+  description: `แฟ้มคดี: ทำภารกิจให้ครบ ${cafeHunt.missions.length} ภารกิจในงาน แล้วลงชื่อลุ้นรับรางวัล`,
 };
 
-/** Stamp book. Progress lives in the visitor's browser, so this page is the same for everyone. */
+/** Case file. Progress lives in the visitor's browser, so this page is the same for everyone. */
 export default function CafeHuntPage() {
   const cafe = mildRData.cafe;
   const caseNo = cafe.edition?.caseNo;
@@ -20,16 +19,18 @@ export default function CafeHuntPage() {
   return (
     <HuntFrame>
       <HuntShell
-        title={cafeHunt.title}
+        title={CAFE_CASE_TITLE}
         cafeTitle={cafe.title}
         caseNo={caseNo}
-        count={cafeHunt.items.length}
+        count={cafeHunt.missions.length}
       >
-        <HuntBook
+        <HuntCase
           huntTitle={cafeHunt.title}
           cafeTitle={cafe.title}
           drawAt={cafeHunt.drawAt}
+          prize={cafeHunt.prize}
           items={cafeHunt.items}
+          missions={cafeHunt.missions}
           caseNo={caseNo}
         />
       </HuntShell>

@@ -49,7 +49,9 @@ const SPARKLES = [
 
 type HuntCelebrateProps = {
   total: number;
-  /** Go to the prize draw form. */
+  /** Every mission is done: the next step is the prize draw form. */
+  allDone?: boolean;
+  /** Go to the case file (its prize draw form when `allDone`). */
   onPrimary: () => void;
   /** Back to the stamp book. */
   onBook: () => void;
@@ -59,7 +61,7 @@ type HuntCelebrateProps = {
  * Full-screen "case solved" moment, shown once when the last piece is stamped.
  * Without motion (reduced-motion setting) it shows the finished screen.
  */
-export function HuntCelebrate({ total, onPrimary, onBook }: HuntCelebrateProps) {
+export function HuntCelebrate({ total, allDone = false, onPrimary, onBook }: HuntCelebrateProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -240,12 +242,12 @@ export function HuntCelebrate({ total, onPrimary, onBook }: HuntCelebrateProps) 
             id="hunt-celebrate-title"
             className="text-[28px] leading-[1.3] font-bold text-cafe-cream"
           >
-            ปิดคดีได้สำเร็จ!
+            ไขปริศนาสำเร็จ!
           </h2>
           <p className="mt-2 text-[15px] leading-[1.7]">
             ขอบคุณที่ช่วยนักสืบ Mild-R เก็บหลักฐานครบทั้ง {total} ชิ้น
             <br />
-            กรอกชื่อเพื่อลุ้นรับรางวัลได้เลย
+            ภารกิจ 04 สำเร็จ แจ้งพนักงานเพื่อรับของรางวัล
           </p>
         </div>
 
@@ -256,7 +258,7 @@ export function HuntCelebrate({ total, onPrimary, onBook }: HuntCelebrateProps) 
             onClick={onPrimary}
             className={cn(GOLD_BUTTON, "min-h-14 text-lg font-bold")}
           >
-            กรอกชื่อลุ้นรับรางวัล
+            {allDone ? "กรอกชื่อลุ้นรับรางวัล" : "กลับไปแฟ้มคดี"}
           </button>
           <button
             type="button"

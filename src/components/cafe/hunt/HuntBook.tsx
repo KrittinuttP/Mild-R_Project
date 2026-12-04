@@ -1,20 +1,15 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { LABEL, SERIF } from "@/components/cafe/board/pieces";
 import { NAME_ART } from "@/components/cafe/hunt/HuntCelebrate";
-import { HuntEntryForm } from "@/components/cafe/hunt/HuntEntryForm";
 import {
   GOLD_BUTTON,
   KeyholePlate,
-  WALL_NOTE,
+  WALL_LINK,
   WaxSeal,
 } from "@/components/cafe/hunt/HuntFrame";
 import { HuntNote, type HuntNoteVariant } from "@/components/cafe/hunt/HuntNote";
@@ -22,27 +17,27 @@ import { HuntNotice } from "@/components/cafe/hunt/HuntNotice";
 import { HuntThreadStrip } from "@/components/cafe/hunt/HuntThreadStrip";
 import { HuntScanner } from "@/components/cafe/hunt/HuntScanner";
 import { HuntStampModal } from "@/components/cafe/hunt/HuntStampModal";
-import { HuntTicket } from "@/components/cafe/hunt/HuntTicket";
+import {
+  HUNT_STICKY_BAR,
+  HuntScanButton,
+  HuntStorageAlerts,
+  HuntStorageWarning,
+  useInAppBrowser,
+} from "@/components/cafe/hunt/HuntWallParts";
+import { useHuntScanner } from "@/components/cafe/hunt/useHuntScanner";
 import { useHuntState } from "@/components/cafe/hunt/useHuntState";
-import type { CafeHuntItem } from "@/lib/cafe-hunt";
+import {
+  isCafeMissionDone,
+  type CafeHuntItem,
+  type CafeHuntMission,
+} from "@/lib/cafe-hunt";
 import { addHuntStamp, EMPTY_HUNT_STATE } from "@/lib/cafe-hunt-storage";
 import { cn } from "@/lib/utils";
 
-/** Browsers inside chat / social apps keep their own storage, apart from Safari or Chrome. */
-const IN_APP_BROWSER = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|TikTok|Twitter/i;
+export const CASE_PATH = "/cafe/hunt";
+export const BOOK_PATH = "/cafe/hunt/evidence";
 
-const noSubscription = () => () => {};
-const isInAppBrowser = () => IN_APP_BROWSER.test(window.navigator.userAgent);
-
-const BOOK_PATH = "/cafe/hunt";
-/** Marks the history entry pushed while the camera is open (Back closes it). */
-const SCAN_QUERY = "scan";
-
-function scannerInUrl() {
-  return new URLSearchParams(window.location.search).has(SCAN_QUERY);
-}
-
-/** How the visitor got here when a phone camera app opened a QR link. */
+/** How the visitor got here when a phone camera app opened an evidence QR link. */
 export type HuntArrival =
   | { kind: "found"; index: number; token: string }
   | { kind: "invalid" };
@@ -50,28 +45,23 @@ export type HuntArrival =
 type HuntBookProps = {
   /** Set by /cafe/hunt/[code]: stamp (or report) once the notice is accepted. */
   arrival?: HuntArrival;
-  huntTitle: string;
-  cafeTitle: string;
-  drawAt: string;
   items: CafeHuntItem[];
+  missions: CafeHuntMission[];
   caseNo?: string;
 };
 
-/** Stamp book: every piece, what is still missing, then the form or the ticket. */
-export function HuntBook({
-  arrival,
-  huntTitle,
-  cafeTitle,
-  drawAt,
-  items,
-  caseNo,
-}: HuntBookProps) {
+/**
+ * Stamp book of the evidence mission: every piece and what is still missing.
+ * The prize draw form lives on the case file (/cafe/hunt), which opens it
+ * once every mission is done.
+ */
+export function HuntBook({ arrival, items, missions, caseNo }: HuntBookProps) {
+  const router = useRouter();
   const { state, broken } = useHuntState();
   const current = state ?? EMPTY_HUNT_STATE;
-  const inApp = useSyncExternalStore(noSubscription, isInAppBrowser, () => false);
+  const inApp = useInAppBrowser();
   const [noticeOpen, setNoticeOpen] = useState(false);
   const closeNotice = useCallback(() => setNoticeOpen(false), []);
-  const [scannerOpen, setScannerOpen] = useState(false);
   /** Piece stamped on arrival from a camera-app scan; result window open while set. */
   const [arrivalStamp, setArrivalStamp] = useState<number | null>(null);
   const [bookNote, setBookNote] = useState<{
@@ -79,38 +69,15 @@ export function HuntBook({
     number?: number;
   } | null>(null);
   const arrivalHandled = useRef(false);
-  const scrollTopAfterClose = useRef(false);
 
-  // The camera gets its own history entry, so the phone's Back gesture
-  // closes it instead of leaving the book.
-  const openScanner = useCallback(() => {
+  const { scannerOpen, openScanner, closeScanner } = useHuntScanner((next) => {
+    // Both targets are the case file; its form sits at the top once it is open.
+    if (next) router.push(CASE_PATH);
+  });
+  const startScan = useCallback(() => {
     setBookNote(null);
-    if (!scannerInUrl()) window.history.pushState(null, "", `?${SCAN_QUERY}`);
-    setScannerOpen(true);
-  }, []);
-
-  const closeScanner = useCallback((next?: "form") => {
-    scrollTopAfterClose.current = next === "form";
-    if (scannerInUrl()) {
-      window.history.back();
-    } else {
-      setScannerOpen(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const onPop = () => {
-      if (scannerInUrl()) return;
-      setScannerOpen(false);
-      if (scrollTopAfterClose.current) {
-        scrollTopAfterClose.current = false;
-        // The entry form sits at the top once every piece is in.
-        window.setTimeout(() => window.scrollTo({ top: 0 }), 0);
-      }
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
+    openScanner();
+  }, [openScanner]);
 
   // Arrived from a phone camera app: stamp straight away (after the storage
   // notice on a first visit), then show the book's own address so Back and
@@ -138,17 +105,18 @@ export function HuntBook({
   const count = items.filter((item) => current.stamps[item.id]).length;
   const complete = total > 0 && count === total;
   const entry = current.entry;
+  const allDone =
+    missions.length > 0 &&
+    missions.every((mission) => isCafeMissionDone(mission, current));
+  const missionNo = String(
+    missions.findIndex((mission) => mission.by === "evidence") + 1
+  ).padStart(2, "0");
 
   // One piece left: fetch the celebration art now so it is ready on the last scan.
   useEffect(() => {
     if (total > 0 && count === total - 1) new window.Image().src = NAME_ART;
   }, [count, total]);
 
-  const heading = entry
-    ? "ได้สิทธิ์ลุ้นรับรางวัลแล้ว"
-    : complete
-      ? "เก็บหลักฐานครบแล้ว"
-      : "สมุดสะสมหลักฐาน";
   const progress = complete
     ? "ครบทุกชิ้น"
     : count === 0
@@ -157,25 +125,25 @@ export function HuntBook({
 
   return (
     <>
+      <Link href={CASE_PATH} className={cn(WALL_LINK, "-mt-2 mb-1 gap-1.5")}>
+        <span aria-hidden>←</span> แฟ้มคดี
+      </Link>
+
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          {caseNo ? <p className={LABEL}>{caseNo}</p> : null}
+          <p className={LABEL}>
+            {caseNo ? `${caseNo} · ` : ""}Mission {missionNo}
+          </p>
           <h1 className="mt-1.5 text-[28px] leading-[1.25] font-bold text-cafe-cream">
-            {heading}
+            {complete ? "เก็บหลักฐานครบแล้ว" : "สมุดสะสมหลักฐาน"}
           </h1>
-          {complete && !entry ? (
+          {complete ? (
             <p className="mt-1 text-[14px] leading-[1.6] text-cafe-muted">
-              กรอกข้อมูลด้านล่างเพื่อรับสิทธิ์ลุ้นรับรางวัล
-            </p>
-          ) : null}
-          {entry ? (
-            <p className="mt-1 text-[14px] leading-[1.6] text-cafe-muted">
-              ขอบคุณที่ช่วยเก็บหลักฐานจนครบ ผู้ช่วยนักสืบฮันนี่
+              ภารกิจ {missionNo} สำเร็จ แจ้งพนักงานเพื่อรับของรางวัล
             </p>
           ) : null}
         </div>
-        {entry ? null : complete ? (
-          // The ticket below carries the ENTERED seal once the form is sent.
+        {complete ? (
           <WaxSeal top="SOLVED" label="✓" turn={8} className="mb-1.5 size-[84px]" />
         ) : (
           <div className="shrink-0 text-right" aria-live="polite">
@@ -197,21 +165,7 @@ export function HuntBook({
         />
       ) : null}
 
-      {broken ? (
-        <p
-          role="alert"
-          className={cn(WALL_NOTE, "mt-5")}
-        >
-          เครื่องนี้บันทึกตราประทับไม่ได้ ตราจะหายเมื่อปิดหน้านี้
-          ลองปิดโหมดไม่ระบุตัวตน หรือเปิดด้วยเบราว์เซอร์หลักของเครื่องแล้วสแกนใหม่
-        </p>
-      ) : null}
-      {inApp && !entry ? (
-        <p className={cn(WALL_NOTE, "mt-5")}>
-          ตอนนี้เปิดอยู่ในเบราว์เซอร์ของแอป ตราจะไม่รวมกับที่สแกนด้วยกล้องมือถือ
-          แนะนำให้เปิดลิงก์นี้ใน Safari หรือ Chrome แล้วใช้ตัวเดียวจนครบ
-        </p>
-      ) : null}
+      <HuntStorageAlerts broken={broken} inApp={inApp && !entry} />
 
       {count === 0 ? (
         <section
@@ -236,8 +190,8 @@ export function HuntBook({
                 ด้านล่าง เล็งกล้องไปที่ QR ระบบจะประทับตราให้ทันที
               </>,
               <>
-                ครบ {total} ตรา กรอกชื่อเพื่อ{" "}
-                <strong className="font-bold text-cafe-ink">ลุ้นรับรางวัล</strong>
+                ครบ {total} ตรา{" "}
+                <strong className="font-bold text-cafe-ink">ภารกิจ {missionNo} สำเร็จ</strong>
               </>,
             ].map((step, index) => (
               <li key={index} className="flex gap-[11px]">
@@ -257,25 +211,6 @@ export function HuntBook({
         </section>
       ) : null}
 
-      {entry ? (
-        <div className="mt-[30px]">
-          <HuntTicket
-            entry={entry}
-            huntTitle={huntTitle}
-            cafeTitle={cafeTitle}
-            drawAt={drawAt}
-            total={total}
-            saved={Boolean(current.ticketSavedAt)}
-          />
-        </div>
-      ) : complete ? (
-        <div className="mt-[30px]">
-          <HuntEntryForm
-            tokens={items.map((item) => current.stamps[item.id]?.token ?? "")}
-          />
-        </div>
-      ) : null}
-
       <HuntThreadStrip
         items={items}
         stamps={current.stamps}
@@ -283,38 +218,11 @@ export function HuntBook({
         paused={scannerOpen || arrivalStamp !== null}
       />
 
-      {entry ? null : (
-        <section
-          aria-label="คำเตือนเรื่องเก็บข้อมูล"
-          className={cn(WALL_NOTE, "mt-[22px] flex gap-3")}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="mt-0.5 size-5 shrink-0 fill-none stroke-cafe-gold-soft stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
-            aria-hidden
-          >
-            <path d="M12 3 L22 20 H2 Z" />
-            <path d="M12 10 v5 M12 17.5 v0.5" />
-          </svg>
-          <div className="min-w-0">
-            <p>
-              ตราเก็บไว้ในมือถือเครื่องนี้เท่านั้น
-              อย่าล้างประวัติหรือเปลี่ยนเบราว์เซอร์จนกว่าจะส่งชื่อ
-            </p>
-            <button
-              type="button"
-              onClick={() => setNoticeOpen(true)}
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-cafe-gold-soft underline underline-offset-4 transition hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
-            >
-              อ่านคำเตือนทั้งหมด
-            </button>
-          </div>
-        </section>
-      )}
+      {entry ? null : <HuntStorageWarning onReadAll={() => setNoticeOpen(true)} />}
 
-      {complete || entry ? null : (
+      {complete ? null : (
         <section
-          aria-label="สิทธิ์ลุ้นรับรางวัล"
+          aria-label="สิ่งที่ได้เมื่อเก็บครบ"
           className="mt-3.5 flex items-center gap-[13px] border border-dashed border-cafe-gold/55 px-3.5 py-[13px]"
         >
           <svg
@@ -328,47 +236,37 @@ export function HuntBook({
           <div className="min-w-0">
             <p className="text-[14.5px] font-semibold text-cafe-cream">
               {count === 0
-                ? `ครบ ${total} ตรา ได้ลุ้นรับรางวัล`
-                : `อีก ${total - count} ตรา ได้ลุ้นรับรางวัล`}
+                ? `ครบ ${total} ตรา ภารกิจ ${missionNo} สำเร็จ`
+                : `อีก ${total - count} ตรา ภารกิจ ${missionNo} สำเร็จ`}
             </p>
             <p className="mt-0.5 text-[12.5px] leading-[1.6] text-cafe-muted">
-              ฟอร์มลงชื่อจะเปิดทันทีที่ตราครบ
+              ครบ {missions.length} ภารกิจ ลงชื่อลุ้นรับรางวัลได้ที่แฟ้มคดี
             </p>
           </div>
         </section>
       )}
 
-      {complete || entry ? null : (
-        // Sticks to the bottom of the screen while the book scrolls; ends with the book.
-        <div className="sticky bottom-0 z-30 -mx-5 mt-6 bg-[linear-gradient(rgba(15,42,36,0),var(--color-cafe-ground)_40%)] px-5 pt-10 pb-[max(22px,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8">
-          <button
-            type="button"
-            onClick={openScanner}
-            className={cn(GOLD_BUTTON, "relative min-h-[58px] overflow-hidden text-lg font-bold")}
+      {/* Sticks to the bottom of the screen while the book scrolls; ends with the book. */}
+      <div className={HUNT_STICKY_BAR}>
+        {complete ? (
+          <Link
+            href={CASE_PATH}
+            className={cn(GOLD_BUTTON, "min-h-[58px] text-lg font-bold")}
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-6 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
-              aria-hidden
-            >
-              <path d="M4 8 V5 a1 1 0 0 1 1 -1 h3 M16 4 h3 a1 1 0 0 1 1 1 v3 M20 16 v3 a1 1 0 0 1 -1 1 h-3 M8 20 H5 a1 1 0 0 1 -1 -1 v-3" />
-              <path d="M8 8 h3 v3 H8 z M13 13 h3 v3 h-3 z M13 8 h3 M8 13 v3 h3" />
-            </svg>
-            สแกน QR หลักฐาน
-            {/* A short glint every few seconds; CSS only, off with reduced motion. */}
-            <span
-              className="animate-cafe-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-[linear-gradient(100deg,transparent,rgba(255,250,225,.7),transparent)] motion-reduce:hidden"
-              aria-hidden
-            />
-          </button>
-          <p className="mt-2.5 text-center text-[12.5px] leading-[1.6] text-cafe-muted">
-            เปิดกล้องในหน้านี้ ตราจะอยู่ในเบราว์เซอร์เดียวกันเสมอ
-          </p>
-        </div>
-      )}
+            {allDone && !entry ? "กรอกชื่อลุ้นรับรางวัล" : "กลับไปแฟ้มคดี"}
+          </Link>
+        ) : (
+          <>
+            <HuntScanButton label="สแกน QR หลักฐาน" onClick={startScan} />
+            <p className="mt-2.5 text-center text-[12.5px] leading-[1.6] text-cafe-muted">
+              เปิดกล้องในหน้านี้ ตราจะอยู่ในเบราว์เซอร์เดียวกันเสมอ
+            </p>
+          </>
+        )}
+      </div>
 
       {scannerOpen ? (
-        <HuntScanner items={items} onClose={closeScanner} />
+        <HuntScanner items={items} missions={missions} onClose={closeScanner} />
       ) : null}
       {arrivalStamp !== null && items[arrivalStamp] ? (
         <HuntStampModal
@@ -378,12 +276,13 @@ export function HuntBook({
             .filter((item) => current.stamps[item.id])
             .map((item) => item.id)}
           itemIds={items.map((item) => item.id)}
+          allDone={allDone}
           onPrimary={() => {
             setArrivalStamp(null);
             if (complete) {
-              window.scrollTo({ top: 0 });
+              router.push(CASE_PATH);
             } else {
-              openScanner();
+              startScan();
             }
           }}
           onBook={() => setArrivalStamp(null)}

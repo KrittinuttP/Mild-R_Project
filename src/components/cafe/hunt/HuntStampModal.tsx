@@ -18,7 +18,9 @@ type HuntStampModalProps = {
   /** Stamped pieces, including this one. */
   stampedIds: string[];
   itemIds: string[];
-  /** "Scan the next one", or "fill in the form" once every piece is in. */
+  /** Every mission is done once this piece is in (changes the last button). */
+  allDone?: boolean;
+  /** "Scan the next one", or "back to the case file" once every piece is in. */
   onPrimary: () => void;
   /** Back to the stamp book. */
   onBook: () => void;
@@ -29,10 +31,17 @@ type HuntStampModalProps = {
  * full-screen celebration instead of the stamp window.
  */
 export function HuntStampModal(props: HuntStampModalProps) {
-  const { itemIds, stampedIds, onPrimary, onBook } = props;
+  const { itemIds, stampedIds, allDone, onPrimary, onBook } = props;
   const complete = itemIds.length > 0 && itemIds.every((id) => stampedIds.includes(id));
   if (complete) {
-    return <HuntCelebrate total={itemIds.length} onPrimary={onPrimary} onBook={onBook} />;
+    return (
+      <HuntCelebrate
+        total={itemIds.length}
+        allDone={allDone}
+        onPrimary={onPrimary}
+        onBook={onBook}
+      />
+    );
   }
   return <StampWindow {...props} />;
 }

@@ -92,11 +92,11 @@ export function HuntNotice({ required, onClose }: HuntNoticeProps) {
           onClick={onClose}
           className={cn(GOLD_BUTTON, "mt-[22px] min-h-[54px] text-base font-bold shadow-[0_8px_18px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,240,200,0.5)] focus-visible:outline-cafe-ink")}
         >
-          {required ? "เข้าใจแล้ว เริ่มเก็บหลักฐาน" : "ปิด"}
+          {required ? "เข้าใจแล้ว เริ่มทำภารกิจ" : "ปิด"}
         </button>
         {required ? (
           <p className="mt-3 text-center text-[13px] text-cafe-ink-muted">
-            อ่านคำเตือนนี้ซ้ำได้ที่หน้าสมุดสะสม
+            อ่านคำเตือนนี้ซ้ำได้ที่หน้าแฟ้มคดี
           </p>
         ) : null}
       </div>

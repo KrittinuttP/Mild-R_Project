@@ -2,7 +2,12 @@ import { Pin, Stamp } from "@/components/cafe/board/pieces";
 import { WaxSeal } from "@/components/cafe/hunt/HuntFrame";
 import { cn } from "@/lib/utils";
 
-export type HuntNoteVariant = "already" | "invalid" | "other" | "unreachable";
+export type HuntNoteVariant =
+  | "already"
+  | "missionDone"
+  | "invalid"
+  | "other"
+  | "unreachable";
 
 const NOTE: Record<
   HuntNoteVariant,
@@ -14,20 +19,26 @@ const NOTE: Record<
     edge: "border-l-cafe-forest",
     titleColor: "text-cafe-forest",
   },
+  missionDone: {
+    title: "ภารกิจนี้สำเร็จแล้ว",
+    body: "ตราภารกิจนี้อยู่ในแฟ้มคดีแล้ว",
+    edge: "border-l-cafe-forest",
+    titleColor: "text-cafe-forest",
+  },
   invalid: {
     title: "QR นี้ใช้ไม่ได้",
-    body: "รหัสไม่ตรงกับจุดหลักฐาน ลองสแกนใหม่ ถ้ายังไม่ได้ให้แจ้งทีมงาน",
+    body: "รหัสไม่ตรงกับกิจกรรม ลองสแกนใหม่ ถ้ายังไม่ได้ให้แจ้งทีมงาน",
     edge: "border-l-cafe-wax",
     titleColor: "text-cafe-wax",
   },
   other: {
-    title: "QR นี้ไม่ใช่จุดหลักฐาน",
-    body: "มองหา QR ที่มีป้าย EVIDENCE แล้วเล็งใหม่ได้เลย",
+    title: "QR นี้ไม่ใช่ของกิจกรรม",
+    body: "มองหา QR หลักฐาน หรือ QR ภารกิจจากพนักงาน แล้วเล็งใหม่ได้เลย",
     edge: "border-l-cafe-gold-deep",
     titleColor: "text-cafe-wax",
   },
   unreachable: {
-    title: "ตรวจหลักฐานไม่ได้",
+    title: "ตรวจ QR ไม่ได้",
     body: "เช็คอินเทอร์เน็ต แล้วสแกน QR เดิมอีกครั้ง",
     edge: "border-l-cafe-gold",
     titleColor: "text-cafe-ink",
@@ -36,7 +47,7 @@ const NOTE: Record<
 
 type HuntNoteProps = {
   variant: HuntNoteVariant;
-  /** 1-based evidence number, shown as a small stamp for `already`. */
+  /** 1-based evidence (or mission) number, shown as a small stamp for `already` / `missionDone`. */
   number?: number;
   /** Shows a close button (book page). The scanner hides notes by timer. */
   onClose?: () => void;
@@ -64,12 +75,15 @@ export function HuntNote({ variant, number, onClose, className }: HuntNoteProps)
           <p className="mt-0.5 text-sm leading-[1.6] text-cafe-ink-soft">
             {variant === "already" && number
               ? `หลักฐานชิ้นที่ ${number} อยู่ในสมุดแล้ว ไปหาจุดอื่นต่อได้เลย`
-              : note.body}
+              : variant === "missionDone" && number
+                ? `ตราภารกิจ ${String(number).padStart(2, "0")} อยู่ในแฟ้มคดีแล้ว`
+                : note.body}
           </p>
         </div>
-        {variant === "already" && number ? (
+        {(variant === "already" || variant === "missionDone") && number ? (
           <WaxSeal
             label={String(number).padStart(2, "0")}
+            top={variant === "missionDone" ? "DONE" : undefined}
             turn={-10}
             className="size-12"
           />

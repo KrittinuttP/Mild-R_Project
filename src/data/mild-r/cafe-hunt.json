@@ -3,7 +3,14 @@
   "title": "สมุดสะสมหลักฐาน",
   "opensAt": null,
   "closesAt": null,
-  "drawAt": "",
+  "drawAt": "Sun 6 Dec · 16:00 · ทางเพจ @Mild_Honeycomb",
+  "prize": "Acrylic Standee 16 cm",
+  "missions": [
+    { "id": "mission-01", "name": "เติมพลังนักสืบ", "how": "สั่งเมนูพิเศษ|คู่กับ|เครื่องดื่ม", "by": "staff" },
+    { "id": "mission-02", "name": "รายงานจากที่เกิดเหตุ", "how": "ติดตาม YouTube มายด์ แล้วโพสต์รูป|ลง X", "by": "staff" },
+    { "id": "mission-03", "name": "ฝากคำอวยพรถึงมายด์", "how": "เขียนอวยพร|วันเกิด|ถึงมายด์", "by": "staff" },
+    { "id": "mission-04", "name": "ไขปริศนาประจำคดี", "how": "ตามหา QR หลักฐาน 5 จุด|ในคาเฟ่", "by": "evidence" }
+  ],
   "items": [
     { "id": "ev-1", "name": "หลักฐานชิ้นที่ 1", "place": "", "hint": "" },
     { "id": "ev-2", "name": "หลักฐานชิ้นที่ 2", "place": "", "hint": "" },
