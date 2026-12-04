@@ -116,8 +116,11 @@ function WordLine({ second }: { second?: boolean }) {
 }
 
 type SherlockSweetieLogoProps = {
-  /** `stack`: the GB01 lock-up. `inline`: one line for header and footer. */
-  variant?: "stack" | "inline";
+  /**
+   * `stack`: the GB01 lock-up. `inline`: one line for footers.
+   * `bar`: site header — MILD-R small over the start of one line of SHERLOCK SWEETIE.
+   */
+  variant?: "stack" | "inline" | "bar";
   /** What screen readers hear, e.g. the page title. */
   label?: string;
   /** Show the BIRTHDAY CASE FILE rule and the katakana line (stack only). */
@@ -136,6 +139,27 @@ export function SherlockSweetieLogo({
   className,
   motion,
 }: SherlockSweetieLogoProps) {
+  if (variant === "bar") {
+    return (
+      <Tag
+        data-motion={motion}
+        className={cn(BRAND_FONT, "inline-flex flex-col items-start gap-[0.12em] leading-none", className)}
+      >
+        <span className="sr-only">{label}</span>
+        <span
+          className="block pl-[0.1em] text-[0.42em] font-bold tracking-[0.6em] text-cafe-gold"
+          aria-hidden
+        >
+          MILD-R
+        </span>
+        <span className="flex items-center gap-[0.32em]" aria-hidden>
+          <WordLine />
+          <WordLine second />
+        </span>
+      </Tag>
+    );
+  }
+
   if (variant === "inline") {
     return (
       <Tag

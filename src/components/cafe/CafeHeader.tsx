@@ -175,12 +175,12 @@ export function CafeHeader({
           : "border-b border-transparent bg-transparent"
       )}
     >
-      <div className="mx-auto flex min-h-14 max-w-[1280px] items-center justify-between gap-3 px-5 pt-[env(safe-area-inset-top)] sm:h-16 sm:gap-4 sm:px-8">
+      <div className="mx-auto flex min-h-[62px] max-w-[1280px] items-center justify-between gap-3 px-5 pt-[env(safe-area-inset-top)] sm:h-[76px] sm:gap-4 sm:px-8">
         <div className="min-w-0 flex-1">
           <Link
             href="/cafe"
             aria-label={masthead}
-            className="flex min-w-0 text-[15px] whitespace-nowrap sm:text-[17px]"
+            className="flex min-w-0 text-[21px] whitespace-nowrap sm:text-[25px]"
             onClick={(event) => {
               if (onCafeRoot) {
                 event.preventDefault();
@@ -192,7 +192,7 @@ export function CafeHeader({
               setOpen(false);
             }}
           >
-            <SherlockSweetieLogo variant="inline" label={masthead} as="span" />
+            <SherlockSweetieLogo variant="bar" label={masthead} as="span" />
           </Link>
           {/* Date and case no. live on the overview board, not here. */}
           {showHomeLink ? (
