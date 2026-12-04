@@ -12,6 +12,7 @@ import {
   SectionHead,
   SERIF,
   THAI,
+  keepUnits,
 } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, KeyholePlate } from "@/components/cafe/board/brass";
 import { ProtectedImage } from "@/components/media/ProtectedImage";
@@ -157,7 +158,7 @@ function DossierCard({
       <div className="mt-3 flex min-h-[5rem] flex-col items-center border-t border-cafe-gold/40 bg-black/35 px-3 pt-3 pb-3.5 text-center sm:mt-4 sm:min-h-[5.25rem] sm:px-4 sm:pt-3.5 sm:pb-4">
         <span aria-hidden className="w-6 border-t-[1.5px] border-cafe-gold sm:w-7" />
         <h3 className={cn(THAI, "mt-2 text-[13.5px] leading-snug font-bold text-cafe-cream sm:text-base")}>
-          {item.nameLocal ?? item.name}
+          {keepUnits(item.nameLocal ?? item.name)}
         </h3>
         {item.description ? (
           <p className="mt-1 text-xs font-semibold text-cafe-gold sm:text-[13px]">{item.description}</p>

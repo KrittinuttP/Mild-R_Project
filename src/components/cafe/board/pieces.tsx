@@ -10,6 +10,11 @@ export const THAI = "font-[family-name:var(--font-cafe-thai),serif]";
 /** Monospace — only for codes, links and the countdown digits, not for display text. */
 export const TYPE = "font-[family-name:var(--font-cafe-type)]";
 
+/** Keeps a number and its unit on one line ("16 cm" never breaks before "cm"). */
+export function keepUnits(text: string) {
+  return text.replace(/(\d)\s+(cm|mm)\b/g, "$1\u00a0$2");
+}
+
 /** Small caps label, as "CASE No. 0612" on GB01. */
 export const LABEL = cn(
   SERIF,

@@ -10,6 +10,7 @@ import {
   Stamp,
   THAI,
   TYPE,
+  keepUnits,
 } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, KEYHOLE } from "@/components/cafe/board/brass";
 import type { ImageLightboxItem } from "@/components/media/ImageLightbox";
@@ -377,7 +378,7 @@ function RewardShelf({ item }: { item: CafeOperationsItem }) {
                   />
                 </div>
                 <span aria-hidden className="mx-auto mt-1.5 block h-px w-4/5 bg-[linear-gradient(90deg,transparent,rgba(201,161,74,0.75),transparent)]" />
-                {grouped ? null : tag(reward.name)}
+                {grouped ? null : tag(keepUnits(reward.name))}
               </li>
             );
           })}
