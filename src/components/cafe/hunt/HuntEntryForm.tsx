@@ -123,7 +123,7 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
     >
       <KeyholePlate className="-top-3 left-[22px]" />
       <h2 className="pl-[34px] text-[22px] leading-[1.25] font-bold">
-        ลงชื่อลุ้นรางวัล
+        ลงชื่อลุ้นรับรางวัลใหญ่
       </h2>
 
       <div className="mt-5">
@@ -226,7 +226,7 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
         disabled={sending}
         className={cn(GOLD_BUTTON, "mt-[22px] min-h-14 text-lg font-bold shadow-[0_8px_18px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,240,200,0.5)] focus-visible:outline-cafe-ink disabled:opacity-70")}
       >
-        {sending ? "กำลังส่ง…" : "ลงชื่อลุ้นรางวัล"}
+        {sending ? "กำลังส่ง…" : "ลงชื่อลุ้นรับรางวัลใหญ่"}
       </button>
       <p className="mt-3 text-center text-[13px] leading-[1.6] text-cafe-ink-muted">
         จำกัด 1 สิทธิ์ต่อบัญชี ไม่สามารถแก้ไขภายหลังได้

@@ -811,13 +811,13 @@ export function CafeActivities({
             <div>
               <p className={cn(LABEL, "flex items-center gap-2.5")}>
                 <span className="size-1.5 rotate-45 bg-cafe-gold" aria-hidden />
-                Field assignments
+                Special Missions
               </p>
               <h3
                 data-motion="lens"
                 className={cn(THAI, "mt-2 text-2xl leading-snug font-bold text-cafe-cream sm:text-3xl")}
               >
-                ภารกิจที่ร่วมได้ในงาน
+                ภารกิจพิเศษถึงนักสืบ
               </h3>
             </div>
             <Stamp tone="wall" className="-rotate-2" motion="stamp">
