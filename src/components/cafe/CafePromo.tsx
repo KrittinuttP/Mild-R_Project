@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 
 import { CafeActivities } from "@/components/cafe/board/CafeActivities";
 import { CafeCaseTapes, CafeNoticeBoard } from "@/components/cafe/board/CafeFeeds";
+import { CafeKeyholeRule, CafeZoneBreak } from "@/components/cafe/board/CafeDividers";
 import {
   CafeClosingBlock,
   CafeGoodsBlock,
@@ -140,25 +141,68 @@ export function CafePromo({ cafe, visibility, feeds }: CafePromoProps) {
       />
       <PreorderTape cafe={cafe} />
       {/* A section switched off in /cafe/settings is left out here and only
-          counted in the Sealed Files stack above the closing note. */}
-      {show.signatureMenu ? (
-        <CafeMenuSection cafe={cafe} show showDispatch={show.dispatch} showGifts={show.goods} onOpen={open} />
-      ) : null}
-      {show.daySchedule || show.operations ? (
-        <CafeActivities
-          cafe={cafe}
-          showSchedule={show.daySchedule}
-          showMissions={show.operations}
-          onOpen={open}
-        />
-      ) : null}
-      {show.goods ? <CafeGoodsBlock cafe={cafe} show onOpen={open} /> : null}
-      {/* Extras after the event's highlights: the house menu (a slim strip), then the news feed. */}
-      {show.venueMenu ? <CafeVenueBlock cafe={cafe} show onOpen={open} /> : null}
-      {show.notices ? <CafeNoticeBoard notices={feeds?.notices ?? []} /> : null}
-      {show.tapes ? <CafeCaseTapes tapes={feeds?.tapes ?? []} /> : null}
-      {cafeHasSealedFiles(show) ? <CafeSealedFiles /> : null}
-      {show.closing ? <CafeClosingBlock cafe={cafe} /> : null}
+          counted in the Sealed Files stack above the closing note. Sections
+          are listed in page order, each with the condition it renders under,
+          so the dividers between them only appear between sections that are
+          really on the page. */}
+      {(() => {
+        const highlights: { key: string; node: ReactNode }[] = [];
+        const extras: { key: string; label: string; node: ReactNode }[] = [];
+        if (show.signatureMenu) {
+          highlights.push({
+            key: "menu",
+            node: <CafeMenuSection cafe={cafe} show showDispatch={show.dispatch} showGifts={show.goods} onOpen={open} />,
+          });
+        }
+        if ((show.daySchedule || show.operations) && (cafe.daySchedule || (cafe.operations?.groups.length ?? 0) > 0)) {
+          highlights.push({
+            key: "activities",
+            node: (
+              <CafeActivities
+                cafe={cafe}
+                showSchedule={show.daySchedule}
+                showMissions={show.operations}
+                onOpen={open}
+              />
+            ),
+          });
+        }
+        if (show.goods && cafe.goods) {
+          highlights.push({ key: "goods", node: <CafeGoodsBlock cafe={cafe} show onOpen={open} /> });
+        }
+        // Extras after the event's highlights: the house menu (a slim strip), then the news feed.
+        if (show.venueMenu && cafe.venueMenu) {
+          extras.push({ key: "venue", label: "เมนูร้าน", node: <CafeVenueBlock cafe={cafe} show onOpen={open} /> });
+        }
+        if (show.notices && (feeds?.notices.length ?? 0) > 0) {
+          extras.push({ key: "notices", label: "ประกาศ", node: <CafeNoticeBoard notices={feeds?.notices ?? []} /> });
+        }
+        if (show.tapes && (feeds?.tapes.length ?? 0) > 0) {
+          extras.push({ key: "tapes", label: "คลิป", node: <CafeCaseTapes tapes={feeds?.tapes ?? []} /> });
+        }
+        const sealed = cafeHasSealedFiles(show);
+        const ending = sealed || show.closing;
+        return (
+          <>
+            {highlights.map((part) => (
+              <Fragment key={part.key}>
+                <CafeKeyholeRule />
+                {part.node}
+              </Fragment>
+            ))}
+            {extras.length > 0 ? <CafeZoneBreak items={extras.map((part) => part.label)} /> : null}
+            {extras.map((part, index) => (
+              <Fragment key={part.key}>
+                {index > 0 ? <CafeKeyholeRule /> : null}
+                {part.node}
+              </Fragment>
+            ))}
+            {ending ? <CafeKeyholeRule /> : null}
+            {sealed ? <CafeSealedFiles /> : null}
+            {show.closing ? <CafeClosingBlock cafe={cafe} /> : null}
+          </>
+        );
+      })()}
       <ImageLightbox
         tone="cafe"
         useProtectedImage
