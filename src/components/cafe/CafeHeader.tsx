@@ -106,23 +106,21 @@ export function CafeHeader({
   // Gold button to the mission file (/cafe/hunt): the way in to the four missions and the prize entry.
   const showCaseFile = !sealed?.missions;
   const onCaseFile = pathname?.startsWith("/cafe/hunt") ?? false;
-  // Below 640px the logo needs the width, so the button shows the keyhole only and the menu lists it by name.
-  const caseFileButton = (className: string, iconOnly = false) => (
+  const caseFileButton = (className: string) => (
     <Link
       href="/cafe/hunt"
       onClick={() => setOpen(false)}
       aria-current={onCaseFile ? "page" : undefined}
-      aria-label={iconOnly ? "แฟ้มภารกิจ" : undefined}
       className={cn(
         "inline-flex shrink-0 items-center justify-center gap-1.5 bg-[linear-gradient(180deg,#d6b25e,var(--color-cafe-gold)_55%,#b88f3a)] font-semibold whitespace-nowrap text-cafe-ink shadow-[0_6px_14px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,240,200,0.5)] transition hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream",
-        iconOnly ? "size-10 rounded-full" : "min-h-9 px-3 text-[13px]",
+        "min-h-9 px-3 text-[13px]",
         className
       )}
     >
-      <svg viewBox="0 10 64 112" className={cn("w-auto fill-cafe-ink", iconOnly ? "h-4" : "h-3.5")} aria-hidden>
+      <svg viewBox="0 10 64 112" className="h-3.5 w-auto fill-cafe-ink" aria-hidden>
         <path d={KEYHOLE} />
       </svg>
-      {iconOnly ? null : "แฟ้มภารกิจ"}
+      แฟ้มภารกิจ
     </Link>
   );
 
@@ -257,8 +255,7 @@ export function CafeHeader({
           {showCaseFile ? caseFileButton("ml-3") : null}
         </nav>
 
-        {/* Under 380px even the keyhole would cover the logo: the menu keeps the link. */}
-        {showCaseFile ? caseFileButton("hidden min-[380px]:max-[639px]:inline-flex", true) : null}
+        {/* Phones (under 640px): no header button, the logo needs the room; the menu lists the mission file first. */}
         {showCaseFile ? caseFileButton("hidden min-[640px]:max-[1279px]:inline-flex") : null}
         <button
           type="button"
