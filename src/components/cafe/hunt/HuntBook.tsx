@@ -118,10 +118,10 @@ export function HuntBook({ arrival, items, missions, caseNo }: HuntBookProps) {
   }, [count, total]);
 
   const progress = complete
-    ? "ครบทุกชิ้น"
+    ? "ครบทุกจุด"
     : count === 0
       ? "ยังไม่ได้เริ่ม"
-      : `เหลืออีก ${total - count} ชิ้น`;
+      : `เหลืออีก ${total - count} จุด`;
 
   return (
     <>
@@ -139,7 +139,7 @@ export function HuntBook({ arrival, items, missions, caseNo }: HuntBookProps) {
           </h1>
           {complete ? (
             <p className="mt-1 text-[14px] leading-[1.6] text-cafe-muted">
-              ภารกิจ {missionNo} สำเร็จ แจ้งพนักงานเพื่อรับของรางวัล
+              ภารกิจ {missionNo} สำเร็จ แจ้งทีมงานเพื่อรับของรางวัล
             </p>
           ) : null}
         </div>
@@ -190,7 +190,7 @@ export function HuntBook({ arrival, items, missions, caseNo }: HuntBookProps) {
                 ด้านล่าง เล็งกล้องไปที่ QR ระบบจะประทับตราให้ทันที
               </>,
               <>
-                ครบ {total} ตรา{" "}
+                ครบ {total} จุด{" "}
                 <strong className="font-bold text-cafe-ink">ภารกิจ {missionNo} สำเร็จ</strong>
               </>,
             ].map((step, index) => (
@@ -236,8 +236,8 @@ export function HuntBook({ arrival, items, missions, caseNo }: HuntBookProps) {
           <div className="min-w-0">
             <p className="text-[14.5px] font-semibold text-cafe-cream">
               {count === 0
-                ? `ครบ ${total} ตรา ภารกิจ ${missionNo} สำเร็จ`
-                : `อีก ${total - count} ตรา ภารกิจ ${missionNo} สำเร็จ`}
+                ? `ครบ ${total} จุด ภารกิจ ${missionNo} สำเร็จ`
+                : `อีก ${total - count} จุด ภารกิจ ${missionNo} สำเร็จ`}
             </p>
             <p className="mt-0.5 text-[12.5px] leading-[1.6] text-cafe-muted">
               ครบ {missions.length} ภารกิจ ลงชื่อลุ้นรับรางวัลได้ที่แฟ้มคดี

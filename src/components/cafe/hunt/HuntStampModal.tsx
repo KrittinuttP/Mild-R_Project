@@ -148,7 +148,7 @@ function StampWindow({
             id="hunt-stamp-title"
             className="mt-0.5 text-2xl leading-[1.3] font-bold break-words"
           >
-            เจอ{item.name || `หลักฐานชิ้นที่ ${number}`} แล้ว!
+            เจอ{item.name || `จุดหลักฐานที่ ${number}`} แล้ว!
           </h2>
           <p className="mt-1 text-sm text-cafe-ink-muted">ประทับตราลงสมุดเรียบร้อย</p>
 
@@ -166,7 +166,7 @@ function StampWindow({
             ))}
           </div>
           <p className="mt-1.5 text-[13.5px] text-cafe-ink-soft">
-            เก็บแล้ว {count} จาก {total} · เหลืออีก {total - count} ชิ้น
+            เก็บแล้ว {count} จาก {total} · เหลืออีก {total - count} จุด
           </p>
 
           <button
@@ -186,7 +186,7 @@ function StampWindow({
               <path d="M4 8 V5 a1 1 0 0 1 1 -1 h3 M16 4 h3 a1 1 0 0 1 1 1 v3 M20 16 v3 a1 1 0 0 1 -1 1 h-3 M8 20 H5 a1 1 0 0 1 -1 -1 v-3" />
               <path d="M8 8 h3 v3 H8 z M13 13 h3 v3 h-3 z M13 8 h3 M8 13 v3 h3" />
             </svg>
-            สแกนชิ้นต่อไป
+            สแกนจุดต่อไป
           </button>
           <button
             type="button"

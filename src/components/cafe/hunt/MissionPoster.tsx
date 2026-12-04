@@ -92,7 +92,7 @@ export function MissionPoster({ poster, evidenceCount, caseNo, className }: Miss
       {poster.by === "evidence" ? (
         <>
           <ul
-            aria-label={`หลักฐาน ${evidenceCount} ชิ้น`}
+            aria-label={`หลักฐาน ${evidenceCount} จุด`}
             className="mt-6 flex justify-center gap-1.5"
           >
             {Array.from({ length: evidenceCount }, (_, index) => (

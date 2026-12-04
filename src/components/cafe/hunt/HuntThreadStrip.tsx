@@ -156,7 +156,7 @@ export function HuntThreadStrip({
             />
           </svg>
           <ul
-            aria-label={`ตราประทับ เก็บแล้ว ${found} จาก ${total} ชิ้น`}
+            aria-label={`ตราประทับ เก็บแล้ว ${found} จาก ${total} จุด`}
             className="relative flex justify-between"
           >
             {items.map((item, index) => {
@@ -194,7 +194,7 @@ export function HuntThreadStrip({
                     </span>
                   </div>
                   <span className="sr-only">
-                    หลักฐานชิ้นที่ {index + 1}: {stamped ? "เก็บแล้ว" : "ยังไม่พบ"}
+                    จุดหลักฐานที่ {index + 1}: {stamped ? "เก็บแล้ว" : "ยังไม่พบ"}
                   </span>
                 </li>
               );
@@ -240,7 +240,7 @@ export function HuntThreadStrip({
                     </p>
                   ) : (
                     <p className="text-[13px] leading-normal text-cafe-ink-muted">
-                      ยังไม่มีคำใบ้สำหรับชิ้นนี้
+                      ยังไม่มีคำใบ้สำหรับจุดนี้
                     </p>
                   )}
                 </div>
@@ -250,7 +250,7 @@ export function HuntThreadStrip({
         </section>
       ) : missing.length > 0 && found > 0 ? (
         <p className="mt-4 text-center text-sm text-cafe-muted">
-          หลักฐานที่เหลืออีก {missing.length} ชิ้นซ่อนอยู่ในร้าน ลองสังเกตรอบ ๆ ดูนะ
+          หลักฐานที่เหลืออีก {missing.length} จุดซ่อนอยู่ในร้าน ลองสังเกตรอบ ๆ ดูนะ
         </p>
       ) : null}
     </>

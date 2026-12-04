@@ -222,7 +222,7 @@ export function HuntCelebrate({ total, allDone = false, onPrimary, onBook }: Hun
         </div>
 
         <ul
-          aria-label={`ตราประทับครบ ${total} ชิ้น`}
+          aria-label={`ตราประทับครบ ${total} จุด`}
           className="mt-12 flex w-full max-w-[342px] justify-between"
         >
           {Array.from({ length: total }, (_, index) => (
@@ -245,9 +245,9 @@ export function HuntCelebrate({ total, allDone = false, onPrimary, onBook }: Hun
             ไขปริศนาสำเร็จ!
           </h2>
           <p className="mt-2 text-[15px] leading-[1.7]">
-            ขอบคุณที่ช่วยนักสืบ Mild-R เก็บหลักฐานครบทั้ง {total} ชิ้น
+            ขอบคุณที่ช่วยนักสืบ Mild-R เก็บหลักฐานครบทั้ง {total} จุด
             <br />
-            ภารกิจ 04 สำเร็จ แจ้งพนักงานเพื่อรับของรางวัล
+            ภารกิจ 04 สำเร็จ แจ้งทีมงานเพื่อรับของรางวัล
           </p>
         </div>
 

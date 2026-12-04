@@ -133,12 +133,13 @@ export function AdminHome({ pending }: { pending: PendingCounts }) {
           {cafeDayLinks().map((link) => (
             <li key={link.label} className="flex items-center gap-3 px-4 py-3">
               <span className="min-w-0 flex-1">
+                {/* Every link opens in a new tab, so the admin home stays open during the event. */}
                 <Link
                   href={link.href}
                   prefetch={false}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cn("inline-flex items-center gap-1.5 rounded text-sm text-r-text hover:text-r-pri", FOCUS)}
+                  className={cn("inline-flex min-h-8 items-center gap-1.5 rounded text-sm text-r-text hover:text-r-pri", FOCUS)}
                 >
                   {link.label}
                   <ExternalLink className="size-3.5 text-r-text-3" aria-hidden />

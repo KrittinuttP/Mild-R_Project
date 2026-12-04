@@ -28,7 +28,7 @@ export function HuntStorageAlerts({ broken, inApp }: { broken: boolean; inApp: b
       ) : null}
       {inApp ? (
         <p className={cn(WALL_NOTE, "mt-5")}>
-          ตอนนี้เปิดอยู่ในเบราว์เซอร์ของแอป ตราจะไม่รวมกับที่สแกนด้วยกล้องมือถือ
+          ตอนนี้เปิดอยู่ในเบราว์เซอร์ของแอป ตราที่เก็บในนี้จะไม่รวมกับตราใน Safari หรือ Chrome
           แนะนำให้เปิดลิงก์นี้ใน Safari หรือ Chrome แล้วใช้ตัวเดียวจนครบ
         </p>
       ) : null}

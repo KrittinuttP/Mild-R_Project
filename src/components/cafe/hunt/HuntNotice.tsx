@@ -11,7 +11,7 @@ const STRONG = "font-bold text-cafe-ink";
 const POINTS: ReactNode[] = [
   <>
     ใช้ <strong className={STRONG}>เบราว์เซอร์เดิม</strong> สแกนให้ครบทุกจุด
-    แนะนำให้สแกนด้วยกล้องมือถือ
+    แนะนำให้กดปุ่ม <strong className={STRONG}>สแกน QR</strong> ในหน้าเว็บ
   </>,
   <>
     <strong className={STRONG}>อย่าล้างประวัติ</strong>{" "}

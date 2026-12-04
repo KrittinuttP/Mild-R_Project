@@ -79,7 +79,7 @@ export async function POST(request: Request) {
   }
   if (!verifyCafeMissionProof(body.proof?.missions)) {
     return NextResponse.json(
-      { error: "ภารกิจยังไม่ครบ กรุณาทำให้ครบทุกภารกิจ แล้วสแกน QR จากพนักงาน" },
+      { error: "ภารกิจยังไม่ครบ กรุณาทำให้ครบทุกภารกิจ แล้วสแกน QR จากทีมงาน" },
       { status: 403 }
     );
   }

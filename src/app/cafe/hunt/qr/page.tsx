@@ -42,7 +42,7 @@ export default function CafeHuntQrPage() {
       ? cafeHunt.items.map((item, index) => ({
           key: item.id,
           kicker: `EX. ${String(index + 1).padStart(2, "0")}`,
-          title: item.name || `หลักฐานชิ้นที่ ${index + 1}`,
+          title: item.name || `จุดหลักฐานที่ ${index + 1}`,
           url: `${base}/cafe/hunt/${encodeURIComponent(tokens[index])}`,
         }))
       : [];

@@ -14,8 +14,8 @@ const NOTE: Record<
   { title: string; body: string; edge: string; titleColor: string }
 > = {
   already: {
-    title: "เก็บชิ้นนี้ไปแล้ว",
-    body: "หลักฐานชิ้นนี้อยู่ในสมุดแล้ว ไปหาจุดอื่นต่อได้เลย",
+    title: "เก็บจุดนี้ไปแล้ว",
+    body: "หลักฐานจุดนี้อยู่ในสมุดแล้ว ไปหาจุดอื่นต่อได้เลย",
     edge: "border-l-cafe-forest",
     titleColor: "text-cafe-forest",
   },
@@ -33,7 +33,7 @@ const NOTE: Record<
   },
   other: {
     title: "QR นี้ไม่ใช่ของกิจกรรม",
-    body: "มองหา QR หลักฐาน หรือ QR ภารกิจจากพนักงาน แล้วเล็งใหม่ได้เลย",
+    body: "มองหา QR หลักฐาน หรือ QR ภารกิจจากทีมงาน แล้วเล็งใหม่ได้เลย",
     edge: "border-l-cafe-gold-deep",
     titleColor: "text-cafe-wax",
   },
@@ -74,7 +74,7 @@ export function HuntNote({ variant, number, onClose, className }: HuntNoteProps)
           </p>
           <p className="mt-0.5 text-sm leading-[1.6] text-cafe-ink-soft">
             {variant === "already" && number
-              ? `หลักฐานชิ้นที่ ${number} อยู่ในสมุดแล้ว ไปหาจุดอื่นต่อได้เลย`
+              ? `จุดหลักฐานที่ ${number} อยู่ในสมุดแล้ว ไปหาจุดอื่นต่อได้เลย`
               : variant === "missionDone" && number
                 ? `ตราภารกิจ ${String(number).padStart(2, "0")} อยู่ในแฟ้มคดีแล้ว`
                 : note.body}

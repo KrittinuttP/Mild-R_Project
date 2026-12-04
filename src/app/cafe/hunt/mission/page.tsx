@@ -39,7 +39,7 @@ export default async function CafeMissionPostersPage() {
       <div data-mission-chrome className="max-w-3xl">
         <p className={LABEL}>Staff · Mission QR</p>
         <h1 className="mt-1.5 text-[28px] leading-[1.25] font-bold text-cafe-cream">
-          QR ภารกิจสำหรับพนักงาน
+          QR ภารกิจสำหรับทีมงาน
         </h1>
         <p className="mt-2 text-sm leading-[1.7] text-cafe-muted">
           ลูกค้าทำภารกิจเสร็จ ให้สแกน QR ของภารกิจนั้น แล้วยื่นของรางวัล แตะที่ QR เพื่อขยาย

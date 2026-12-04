@@ -463,7 +463,7 @@ export function HuntScanner({ items, missions, onClose }: HuntScannerProps) {
             SERIF,
             "min-w-[46px] rounded-full bg-cafe-void/75 px-2.5 pt-1.5 pb-1 text-center text-sm font-bold text-cafe-gold-soft"
           )}
-          aria-label={`เก็บแล้ว ${count} จาก ${total} ชิ้น`}
+          aria-label={`เก็บแล้ว ${count} จาก ${total} จุด`}
         >
           {count}/{total}
         </p>

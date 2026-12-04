@@ -135,7 +135,7 @@ export function HuntCase({
           </h1>
           <p className="mt-1 text-[14px] leading-[1.6] text-cafe-muted">
             {entry
-              ? "ขอบคุณที่ช่วยทำภารกิจจนครบ ผู้ช่วยนักสืบฮันนี่"
+              ? "ขอบคุณที่ช่วยทำภารกิจจนครบ นักสืบฮันนี่"
               : allDone
                 ? "กรอกข้อมูลด้านล่างเพื่อรับสิทธิ์ลุ้นรับรางวัล"
                 : "ทำภารกิจไหนก่อนก็ได้"}
@@ -222,7 +222,7 @@ export function HuntCase({
                     <span
                       className="flex gap-[5px]"
                       role="img"
-                      aria-label={`เก็บหลักฐานแล้ว ${evidenceCount} จาก ${items.length} ชิ้น`}
+                      aria-label={`เก็บหลักฐานแล้ว ${evidenceCount} จาก ${items.length} จุด`}
                     >
                       {items.map((item) => (
                         <span
@@ -245,7 +245,7 @@ export function HuntCase({
                   </div>
                 ) : done ? null : (
                   <p className="mt-1 text-[12.5px] leading-[1.6] font-semibold text-cafe-gold-deep">
-                    เสร็จแล้ว สแกน QR จากพนักงาน
+                    เสร็จแล้ว สแกน QR จากทีมงาน
                   </p>
                 )}
               </div>
@@ -299,7 +299,7 @@ export function HuntCase({
         <div className={HUNT_STICKY_BAR}>
           <HuntScanButton label="สแกน QR" onClick={startScan} />
           <p className="mt-2.5 text-center text-[12.5px] leading-[1.6] text-cafe-muted">
-            ใช้ได้ทั้ง QR หลักฐาน และ QR ภารกิจจากพนักงาน
+            ใช้ได้ทั้ง QR หลักฐาน และ QR ภารกิจจากทีมงาน
           </p>
         </div>
       )}

@@ -119,7 +119,7 @@ export function HuntMissionModal({
             {mission.name}
           </h2>
           <p className="mt-1 text-sm text-cafe-ink-muted">
-            ภารกิจสำเร็จ รับของรางวัลจากพนักงานได้เลย
+            ภารกิจสำเร็จ รับของรางวัลจากทีมงานได้เลย
           </p>
 
           <div className="mt-4 flex justify-center gap-[7px]" aria-hidden>

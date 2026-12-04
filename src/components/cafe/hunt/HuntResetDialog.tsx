@@ -78,7 +78,7 @@ export function HuntResetDialog({
         >
           <li>
             <strong className="font-bold text-cafe-ink">
-              ตราหลักฐานทั้ง {total} ชิ้น ตราภารกิจ และใบยืนยันสิทธิ์
+              ตราหลักฐานทั้ง {total} จุด ตราภารกิจ และใบยืนยันสิทธิ์
             </strong>{" "}
             ในเครื่องนี้จะถูกลบ กู้คืนไม่ได้
           </li>
