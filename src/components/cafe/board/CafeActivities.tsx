@@ -1,5 +1,6 @@
 import { Fragment, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { ArrowDown, Check, ChevronRight, Copy, ExternalLink, Maximize2 } from "lucide-react";
 
 import {
   BoardSection,
@@ -12,7 +13,13 @@ import {
   TYPE,
   keepUnits,
 } from "@/components/cafe/board/pieces";
-import { GOLD_BUTTON, KEYHOLE } from "@/components/cafe/board/brass";
+import {
+  BRASS_BUTTON,
+  BRASS_BUTTON_LIGHT,
+  BrassCorners,
+  GOLD_BUTTON,
+  KEYHOLE,
+} from "@/components/cafe/board/brass";
 import type { ImageLightboxItem } from "@/components/media/ImageLightbox";
 import { ProtectedImage } from "@/components/media/ProtectedImage";
 import { isCafeMission, isStandInCafeImage } from "@/lib/cafe-board";
@@ -103,9 +110,6 @@ function StepHead({ n, step }: { n: number; step: CafeMissionStep }) {
   );
 }
 
-const OUTLINE_GOLD =
-  "inline-flex min-h-10 items-center border-[1.5px] border-cafe-gold px-3.5 text-sm font-semibold text-cafe-gold transition hover:bg-cafe-gold hover:text-cafe-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cafe-cream";
-
 function CopyTags({ tags }: { tags: string[] }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -131,9 +135,11 @@ function CopyTags({ tags }: { tags: string[] }) {
       <button
         type="button"
         onClick={copy}
-        className={cn(OUTLINE_GOLD, "mt-3 text-[13px]")}
+        className={cn(BRASS_BUTTON, "mt-3")}
       >
+        <BrassCorners />
         {copied ? "คัดลอกแล้ว" : "คัดลอกแฮชแท็ก"}
+        {copied ? <Check className="size-3.5 shrink-0" strokeWidth={2} aria-hidden /> : <Copy className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />}
       </button>
       <span className="sr-only" aria-live="polite">
         {copied ? "คัดลอกแฮชแท็กแล้ว" : ""}
@@ -150,7 +156,7 @@ function StepBody({ step, menu }: { step: CafeMissionStep; menu: CafeMenuItem[] 
 
   if (picks.length > 0) {
     return (
-      <div className="mt-6 flex items-start justify-center sm:justify-start sm:pl-1">
+      <div className="mt-6 flex items-start justify-center">
         {picks.map((item, i) => (
           <Fragment key={item.id}>
             {i > 0 ? (
@@ -216,9 +222,11 @@ function StepBody({ step, menu }: { step: CafeMissionStep; menu: CafeMenuItem[] 
             href={step.channel.href}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(OUTLINE_GOLD, "mt-2.5")}
+            className={cn(BRASS_BUTTON, "mt-2.5")}
           >
+            <BrassCorners />
             {step.channel.label}
+            <ExternalLink className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />
           </a>
         </div>
       </div>
@@ -240,9 +248,11 @@ function StepBody({ step, menu }: { step: CafeMissionStep; menu: CafeMenuItem[] 
             {step.link ? (
               <a
                 href={step.link.href}
-                className="mt-1 inline-block text-[13.5px] text-cafe-gold underline underline-offset-4 hover:text-cafe-gold-soft"
+                className={cn(BRASS_BUTTON, "mt-1")}
               >
+                <BrassCorners />
                 {step.link.label}
+                <ArrowDown className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />
               </a>
             ) : null}
             {step.imageHint ? <p className="mt-1 text-xs text-cafe-cream/55">{step.imageHint}</p> : null}
@@ -255,8 +265,9 @@ function StepBody({ step, menu }: { step: CafeMissionStep; menu: CafeMenuItem[] 
         </div>
       ) : null}
       {step.link && !step.image ? (
-        <Link href={step.link.href} className={cn(GOLD_BUTTON, "mt-4 inline-flex min-h-11 w-auto px-5 text-sm sm:ml-12")}>
+        <Link href={step.link.href} className={cn(GOLD_BUTTON, "mt-4 inline-flex min-h-[42px] w-auto gap-2 px-5 text-sm sm:ml-12")}>
           {step.link.label}
+          <ChevronRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
         </Link>
       ) : null}
     </>
@@ -450,8 +461,8 @@ function MissionPanel({
         ) : (
           <ol
             className={cn(
-              "mt-7 flex flex-col gap-6",
-              stepsInRow && "lg:flex-row lg:items-start lg:justify-center lg:gap-6"
+              "mt-7 flex w-full flex-col gap-6 sm:mx-auto sm:max-w-[440px]",
+              stepsInRow && "lg:max-w-none lg:flex-row lg:items-start lg:justify-center lg:gap-6"
             )}
           >
             {steps.map((step, i) => (
@@ -488,9 +499,11 @@ function MissionPanel({
               <button
                 type="button"
                 onClick={onPoster}
-                className="mt-4 min-h-10 text-sm text-cafe-gold underline underline-offset-4 hover:text-cafe-gold-soft"
+                className={cn(BRASS_BUTTON, "mt-4")}
               >
+                <BrassCorners />
                 ดูโปสเตอร์ภารกิจ
+                <Maximize2 className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />
               </button>
             ) : null}
           </div>
@@ -584,9 +597,11 @@ function TimeLogCard({ item, stampTilt }: { item: CafeScheduleItem; stampTilt: n
           ) : null}
           <Link
             href={item.link.href}
-            className="inline-flex min-h-11 items-center text-sm font-bold text-cafe-wax underline underline-offset-4 transition hover:text-cafe-ink focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-wax"
+            className={cn(BRASS_BUTTON_LIGHT, "my-1.5")}
           >
+            <BrassCorners dark />
             {item.link.label}
+            <ChevronRight className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />
           </Link>
         </p>
       ) : null}
@@ -618,6 +633,7 @@ function CaseEntryPlate({ entry }: { entry: CafeCaseEntry }) {
           <path d={KEYHOLE} />
         </svg>
         {entry.label}
+        <ChevronRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
       </Link>
     </div>
   );

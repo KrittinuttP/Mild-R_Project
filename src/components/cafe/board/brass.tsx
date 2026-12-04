@@ -11,6 +11,35 @@ import { cn } from "@/lib/utils";
 export const GOLD_BUTTON =
   "flex w-full items-center justify-center gap-3 bg-[linear-gradient(180deg,#d6b25e,var(--color-cafe-gold)_55%,#b88f3a)] px-4 font-semibold text-cafe-ink shadow-[0_12px_26px_rgba(0,0,0,0.4),0_0_0_4px_rgba(201,161,74,0.16),inset_0_1px_0_rgba(255,240,200,0.5)] transition hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream";
 
+/**
+ * Small secondary action on the dark board: pale-gold fill with gold corner ticks
+ * (the hashtag box's corners) and an icon at the end, so it reads as something to
+ * press rather than a label. 38px tall; `before` widens the touch area to 44px.
+ * Put <BrassCorners /> inside.
+ */
+export const BRASS_BUTTON =
+  "relative inline-flex min-h-[38px] w-auto items-center gap-[7px] border border-cafe-gold-soft/55 bg-[linear-gradient(180deg,rgba(227,199,126,0.3),rgba(201,161,74,0.16))] px-3 text-[13px] leading-none font-bold whitespace-nowrap text-cafe-cream-light no-underline shadow-[inset_0_1px_0_rgba(255,240,200,0.3),0_3px_8px_rgba(0,0,0,0.3)] transition before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-[''] hover:bg-[linear-gradient(180deg,rgba(227,199,126,0.44),rgba(201,161,74,0.26))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cafe-cream";
+
+/** The same button on a cream card (the time log). */
+export const BRASS_BUTTON_LIGHT =
+  "relative inline-flex min-h-[38px] w-auto items-center gap-[7px] border border-cafe-gold-deep/40 bg-cafe-gold/15 px-3 text-[13px] leading-none font-bold whitespace-nowrap text-cafe-ink no-underline shadow-[0_2px_5px_rgba(20,33,28,0.15)] transition before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-[''] hover:bg-cafe-gold/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cafe-wax";
+
+/** Gold corner ticks for BRASS_BUTTON (`dark`: for BRASS_BUTTON_LIGHT). */
+export function BrassCorners({ dark = false }: { dark?: boolean }) {
+  const corner = cn(
+    "pointer-events-none absolute size-[7px]",
+    dark ? "border-cafe-gold-deep" : "border-cafe-gold-soft"
+  );
+  return (
+    <>
+      <span aria-hidden className={cn(corner, "-top-px -left-px border-t-[1.5px] border-l-[1.5px]")} />
+      <span aria-hidden className={cn(corner, "-top-px -right-px border-t-[1.5px] border-r-[1.5px]")} />
+      <span aria-hidden className={cn(corner, "-bottom-px -left-px border-b-[1.5px] border-l-[1.5px]")} />
+      <span aria-hidden className={cn(corner, "-right-px -bottom-px border-r-[1.5px] border-b-[1.5px]")} />
+    </>
+  );
+}
+
 /** Keyhole of the Sherlock Sweetie mark (viewbox 64 × 148). */
 export const KEYHOLE = "M21 68.75 A28 28 0 1 1 43 68.75 L56 119 H8 Z";
 

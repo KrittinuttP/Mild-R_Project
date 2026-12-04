@@ -154,11 +154,10 @@
                 "sub": "ยกเว้นน้ำเปล่า",
                 "image": "/assets/cafe/operations/step-drink.webp",
                 "imageAlt": "ตัวอย่างเครื่องดื่มของร้าน",
-                "imageNote": "ราคาตามเมนูร้าน 100–150 บาท",
                 "imageHint": "*ภาพเครื่องดื่มเป็นตัวอย่าง",
                 "link": {
                   "href": "#venue-menu",
-                  "label": "ดูเมนูเครื่องดื่ม ↓"
+                  "label": "ดูเมนูเครื่องดื่ม"
                 }
               }
             ],
