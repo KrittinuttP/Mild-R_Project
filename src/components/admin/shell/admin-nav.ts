@@ -6,6 +6,7 @@ import {
   Eye,
   Gift,
   House,
+  QrCode,
   Radio,
   Settings2,
   Upload,
@@ -73,6 +74,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     cafe: true,
     items: [
       { href: "/admin/lucky-draw", label: "สุ่มรางวัล", description: "รายชื่อสมุดสะสมหลักฐาน · วงล้อ", icon: Gift },
+      { href: "/cafe/hunt/mission", label: "QR ภารกิจ", description: "ใบ QR ให้ลูกค้าสแกนรับตรา (ห้ามแชร์)", icon: QrCode, newTab: true },
       { href: "/cafe/settings", label: "ตั้งค่าคาเฟ่", description: "เปิด/ปิด section บนหน้า /cafe (ธีมคาเฟ่)", icon: Settings2 },
       { href: "/cafe/secret", label: "พรีวิวคาเฟ่เต็ม", description: "เปิดแท็บใหม่ ดูคาเฟ่แบบเปิดทุกส่วน", icon: Eye, newTab: true },
     ],

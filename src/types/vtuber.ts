@@ -630,6 +630,8 @@ export interface CafeGoodsItem {
   description?: string;
   image?: string;
   imageAlt?: string;
+  /** More than one design of the same piece (Sticker 3 ลาย): the card shows them one at a time. `image` stays the first. */
+  images?: string[];
   /** "giveaway" = comes with a provision set (see `CafeSetGift.goodsId`). Default "sale". */
   kind?: "sale" | "giveaway";
   /** Sale price, shown only while `CafeGoodsSection.saleListed` is on. */
@@ -637,12 +639,19 @@ export interface CafeGoodsItem {
 }
 
 export interface CafeScheduleItem {
-  time: string;
-  title: string;
+  /** Clock time ("09:00"). Leave out for entries with no set time and give `label` instead. */
+  time?: string;
+  /** Shown in the time slot when there is no `time`, e.g. "Mission 01". */
+  label?: string;
+  title?: string;
   titleLocal?: string;
   detail?: string;
-  /** Marks a key moment: gold edge and a "Key event" seal on the timeline. */
+  /** Marks a key moment: red top edge and a gold time on the timeline. */
   highlight?: boolean;
+  /** Rubber stamp on a timed entry ("OPEN", "CASE CLOSED", "FILED"). */
+  stamp?: string;
+  /** Mission entries: where the box leads, e.g. "#mission-01". */
+  href?: string;
 }
 
 /** Section heading chrome on `/cafe` (eyebrow, stamp, bilingual title) */
@@ -700,6 +709,56 @@ export type CafeDaySchedule = CafeDayScheduleSection;
 
 export type CafeOperationsKind = "mission" | "teaser" | "preorder";
 
+/** One numbered step on a mission card (design 4 · mission post style). */
+export interface CafeMissionStep {
+  title: string;
+  sub?: string;
+  /** Signature-menu ids to show as photos with prices, "หรือ" between them. */
+  menuIds?: string[];
+  /** Picture beside the step (sample drink, channel avatar). */
+  image?: string;
+  imageAlt?: string;
+  /** Line under the picture, e.g. the drink price range. */
+  imageNote?: string;
+  /** Small print under the picture, e.g. "*ภาพเครื่องดื่มเป็นตัวอย่าง". */
+  imageHint?: string;
+  /** Channel card next to the avatar. */
+  channel?: { name: string; handle: string; href: string; label: string };
+  /** Hashtags with a copy button. */
+  tags?: string[];
+  link?: { href: string; label: string };
+}
+
+/** A giveaway shown as a cut-out on the mission's reward shelf. */
+export interface CafeMissionReward {
+  name: string;
+  image: string;
+  imageAlt?: string;
+  /** Cut-out height on the shelf in px at desktop size (wide pieces use `wide`). */
+  height?: number;
+  wide?: boolean;
+  /** Width in px at desktop size for a wide piece (default 270). */
+  width?: number;
+  /** A flat printed piece shown as a card with soft edges (no cut-out yet). */
+  card?: boolean;
+  /** A square photo on a dark backdrop: its edges fade into the board. */
+  fade?: boolean;
+}
+
+/** Closing panel under the missions: the big prize for finishing all four. */
+export interface CafeMissionFinale {
+  label: string;
+  title: string;
+  highlight?: string;
+  titleEnd?: string;
+  seal?: string;
+  detail?: string;
+  image?: string;
+  imageAlt?: string;
+  imageCaption?: string;
+  rules?: string[];
+}
+
 export interface CafeOperationsItem {
   id: string;
   /** Where the row is allowed to appear on the board. */
@@ -714,6 +773,17 @@ export interface CafeOperationsItem {
   caption?: string;
   /** Button on the mission card, e.g. into the evidence hunt. */
   link?: { href: string; label: string };
+  /** Mission title in two tones: [cream part, gold part]. */
+  titleParts?: [string, string];
+  steps?: CafeMissionStep[];
+  /** Large photo left of the steps (missions with one action). */
+  visual?: { image: string; alt: string };
+  rewards?: CafeMissionReward[];
+  /** One label for the whole shelf (e.g. a set of stickers) instead of one per piece. */
+  rewardLabel?: string;
+  rewardNote?: string;
+  /** Confirmed rules only; open questions stay out of the data. */
+  rules?: string[];
 }
 
 export interface CafeOperationsGroup {
@@ -728,6 +798,9 @@ export interface CafeOperationsGroup {
    */
   layout?: "promo" | "brief";
   items: CafeOperationsItem[];
+  finale?: CafeMissionFinale;
+  /** Rules for every mission (day, opening hours, stock). */
+  rules?: string[];
 }
 
 /** Doc §8 — HQ briefing; promo images are the primary content */
@@ -738,6 +811,10 @@ export interface CafeOperationsSection extends CafeSectionHead {
 
 export interface CafeSignatureMenuSection extends CafeSectionHead {
   items: CafeMenuItem[];
+  /** One line under the menu rows: what ordering a special menu unlocks in the missions. */
+  missionNote?: string;
+  /** Jump from that line to the missions zone, e.g. `#activities`. */
+  missionLink?: { label: string; href: string };
 }
 
 /** One giveaway in a provision set. `goodsId` links it to its card in the clue dossier. */

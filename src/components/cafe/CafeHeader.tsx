@@ -24,7 +24,6 @@ const CAFE_NAV: CafeNavLink[] = [
   { kind: "section", hash: "#venue-menu", label: "Venue Menu" },
   { kind: "section", hash: "#activities", label: "Activities" },
   { kind: "section", hash: "#goods", label: "Clue Dossier" },
-  { kind: "section", hash: "#story", label: "Story" },
 ];
 
 /** Only listed while the section is on and has something to show. */
@@ -40,7 +39,6 @@ const SEALED_HASH: Record<string, "menu" | "venue" | "activities" | "goods" | "s
   "#venue-menu": "venue",
   "#activities": "activities",
   "#goods": "goods",
-  "#story": "story",
 };
 
 export type CafeSealedNav = {

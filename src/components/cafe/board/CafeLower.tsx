@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { CafeFollowLinks } from "@/components/cafe/board/CafeFollowLinks";
 import { CafeVenueBook } from "@/components/cafe/board/CafeVenueBook";
@@ -9,7 +9,6 @@ import {
   BoardSection,
   EmptyFrame,
   LABEL,
-  Paper,
   SealedZone,
   SectionHead,
   SERIF,
@@ -43,98 +42,146 @@ function giveawayMarks(cafe: CafePage) {
   return marks;
 }
 
+/** Several designs of one piece (Sticker 3 ลาย): one at a time, slides on every 3 s; stays on the first under reduced motion. */
+function GoodsRotator({ images, alt }: { images: string[]; alt: string }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (images.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setShown((n) => (n + 1) % images.length), 3000);
+    return () => window.clearInterval(timer);
+  }, [images.length]);
+
+  return (
+    <span className="relative block h-full w-full">
+      {images.map((src, index) => (
+        <ProtectedImage
+          key={src}
+          src={src}
+          alt={index === shown ? `${alt} (ลาย ${index + 1} จาก ${images.length})` : ""}
+          aria-hidden={index === shown ? undefined : true}
+          wrapClassName={cn(
+            "absolute inset-0 flex items-center justify-center transition-[opacity,translate] duration-500 ease-out motion-reduce:transition-none",
+            index === shown
+              ? "translate-x-0 opacity-100"
+              : index === (shown + images.length - 1) % images.length
+                ? "-translate-x-5 opacity-0"
+                : "translate-x-5 opacity-0"
+          )}
+          className="max-h-full max-w-full object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.45)]"
+        />
+      ))}
+      <span aria-hidden className="absolute inset-x-0 -bottom-4 flex justify-center gap-1.5">
+        {images.map((src, index) => (
+          <span
+            key={src}
+            className={cn(
+              "size-1.5 rounded-full transition-colors duration-500",
+              index === shown ? "bg-cafe-gold" : "bg-cafe-gold/30"
+            )}
+          />
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** One piece in the dossier: cut-out under a lamp in a dark frame, name on a caption band. Every piece the same size. */
 function DossierCard({
   item,
   marks,
   showKind,
   onZoom,
-  tilt,
 }: {
   item: CafeGoodsItem;
   marks: SetMark[];
   showKind: boolean;
   onZoom: (() => void) | null;
-  tilt: number;
 }) {
   const sale = item.kind !== "giveaway";
   const price = sale ? visiblePrice(item.priceLabel) : "";
   const standIn = isStandInCafeImage(item.image, item.imageAlt);
-  const frame = standIn ? (
-    <EmptyFrame pending className="aspect-square w-full" />
+  const alt = item.imageAlt ?? item.nameLocal ?? item.name;
+  const designs = (item.images ?? []).filter(Boolean);
+  const picture = standIn ? (
+    <EmptyFrame pending className="h-full w-full" />
+  ) : designs.length > 1 ? (
+    <GoodsRotator images={designs} alt={alt} />
   ) : (
     <ProtectedImage
       src={item.image}
-      alt={item.imageAlt ?? item.name}
-      wrapClassName="block aspect-square w-full overflow-hidden"
-      className="h-full w-full object-cover"
+      alt={alt}
+      wrapClassName="flex h-full w-full items-center justify-center"
+      className="max-h-full max-w-full object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.45)]"
     />
   );
 
   return (
-    <Paper tilt={tilt} motion="drop" className="flex h-full flex-col p-2 pb-3">
-      <div className="relative">
+    <article
+      data-motion="drop"
+      className="relative flex h-full flex-col overflow-hidden border border-cafe-gold/30 bg-cafe-void bg-[radial-gradient(ellipse_70%_60%_at_50%_42%,rgba(233,217,166,0.16),transparent_72%)]"
+    >
+      {showKind ? (
+        <span
+          className={cn(
+            LABEL,
+            "absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[9px]",
+            sale ? "bg-cafe-forest text-cafe-cream" : "bg-cafe-gold text-cafe-ink"
+          )}
+        >
+          {sale ? "For sale" : "Giveaway"}
+        </span>
+      ) : null}
+      <div className="flex flex-1 flex-col items-center px-3 pt-5 sm:px-5 sm:pt-7">
         {onZoom ? (
           <button
             type="button"
-            className="block w-full cursor-zoom-in"
-            aria-label={`ดูรูป: ${item.imageAlt ?? item.name}`}
+            className="block h-36 w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cafe-gold sm:h-48"
+            aria-label={`ดูรูป: ${alt}`}
             onClick={onZoom}
           >
-            {frame}
+            {picture}
           </button>
         ) : (
-          frame
+          <div className="h-36 w-full sm:h-48">{picture}</div>
         )}
-        {showKind ? (
-          <span
-            className={cn(
-              LABEL,
-              "absolute top-2 left-2 px-2 py-0.5 text-[9px] sm:text-[9px]",
-              sale ? "bg-cafe-forest text-cafe-cream" : "bg-cafe-gold text-cafe-ink"
-            )}
-          >
-            {sale ? "For sale" : "Giveaway"}
-          </span>
-        ) : null}
+        {/* the piece's shadow on the felt */}
+        <span
+          aria-hidden
+          className={cn(
+            "h-2.5 w-3/5 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.55),transparent_70%)]",
+            designs.length > 1 ? "mt-5" : "mt-1"
+          )}
+        />
       </div>
-      <div className="flex flex-1 flex-col px-1 pt-2.5">
-        <p className={cn(LABEL, "text-[9.5px] text-cafe-gold-deep sm:text-[9.5px]")}>{item.name}</p>
-        <h3 className={cn(THAI, "mt-1 text-[15px] leading-snug font-bold sm:text-base")}>
+      {/* Same band height on every card (room for a two-line name + one note), so the bands line up across a row. */}
+      <div className="mt-3 flex min-h-[5rem] flex-col items-center border-t border-cafe-gold/40 bg-black/35 px-3 pt-3 pb-3.5 text-center sm:mt-4 sm:min-h-[5.25rem] sm:px-4 sm:pt-3.5 sm:pb-4">
+        <span aria-hidden className="w-6 border-t-[1.5px] border-cafe-gold sm:w-7" />
+        <h3 className={cn(THAI, "mt-2 text-[13.5px] leading-snug font-bold text-cafe-cream sm:text-base")}>
           {item.nameLocal ?? item.name}
         </h3>
         {item.description ? (
-          <p className="mt-1.5 hidden text-[13px] leading-relaxed text-cafe-ink-soft sm:block">
-            {item.description}
+          <p className="mt-1 text-xs font-semibold text-cafe-gold sm:text-[13px]">{item.description}</p>
+        ) : null}
+        {price ? (
+          <p className={cn(SERIF, "mt-1.5 text-base font-bold text-cafe-cream")}>{price}</p>
+        ) : null}
+        {marks.length > 0 ? (
+          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
+            <span className="text-xs text-cafe-text">ได้ในเซต</span>
+            {marks.map((mark) => (
+              <span
+                key={mark.setId}
+                className="bg-cafe-gold px-1.5 py-0.5 text-[11.5px] font-semibold text-cafe-ink"
+              >
+                {mark.letter}
+                {mark.qty ? ` ×${mark.qty}` : ""}
+              </span>
+            ))}
           </p>
         ) : null}
-        {price || marks.length > 0 ? (
-          <div className="mt-auto space-y-1.5 pt-2.5">
-            <div className="border-t border-dashed border-cafe-ink/30 pt-2.5">
-              {price ? (
-                <p className="flex items-baseline justify-between">
-                  <span className={cn(LABEL, "text-[9.5px] text-cafe-ink-muted sm:text-[9.5px]")}>Price</span>
-                  <span className={cn(SERIF, "text-lg font-bold")}>{price}</span>
-                </p>
-              ) : null}
-              {marks.length > 0 ? (
-                <p className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs text-cafe-ink-muted">ได้ในเซต</span>
-                  {marks.map((mark) => (
-                    <span
-                      key={mark.setId}
-                      className="bg-cafe-forest px-1.5 py-0.5 text-[11.5px] font-semibold text-cafe-cream"
-                    >
-                      {mark.letter}
-                      {mark.qty ? ` ×${mark.qty}` : ""}
-                    </span>
-                  ))}
-                </p>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
       </div>
-    </Paper>
+    </article>
   );
 }
 
@@ -161,6 +208,8 @@ export function CafeGoodsBlock({
     count: items.filter((item) => marks.get(item.id)?.some((mark) => mark.setId === set.id)).length,
   }));
   const saleCount = items.filter((item) => item.kind !== "giveaway").length;
+  // The Giveaway / For sale tag only means something once both kinds are on the board.
+  const hasSale = saleListed && saleCount > 0;
   const filters = [
     { id: "all", label: "ทั้งหมด", count: items.length },
     ...sets.filter((set) => set.count > 0),
@@ -178,7 +227,7 @@ export function CafeGoodsBlock({
       id: item.id,
       src: item.image as string,
       alt: item.imageAlt ?? item.name,
-      caption: item.nameLocal ? `${item.name} · ${item.nameLocal}` : item.name,
+      caption: item.nameLocal ?? item.name,
     }));
 
   return (
@@ -197,9 +246,11 @@ export function CafeGoodsBlock({
         {show ? (
           <>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cafe-text">
-              {saleListed
-                ? "ของที่ระลึกทั้งหมดของคดีนี้ — ทั้งของขาย และของแถมจากชุดเสบียง"
-                : "ของแถมจากชุดเสบียงทั้งหมด · เลือกเซตเพื่อดูว่าได้อะไรบ้าง"}
+              {sets.length === 0
+                ? "ของแจกจากภารกิจในงาน และรางวัลใหญ่ Case Closed!"
+                : saleListed
+                  ? "ของที่ระลึกทั้งหมดของคดีนี้ — ทั้งของขาย และของแถมจากชุดเสบียง"
+                  : "ของแถมจากชุดเสบียงทั้งหมด · เลือกเซตเพื่อดูว่าได้อะไรบ้าง"}
             </p>
             {filters.length > 1 ? (
               <div role="group" aria-label="กรองของที่ระลึก" className="mt-6 flex flex-wrap gap-2">
@@ -224,21 +275,15 @@ export function CafeGoodsBlock({
                 })}
               </div>
             ) : null}
-            <div
-              className={cn(
-                "mt-6 grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4",
-                items.length === 5 && "xl:grid-cols-5"
-              )}
-            >
-              {visible.map((item, index) => {
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {visible.map((item) => {
                 const plateIndex = plates.findIndex((plate) => plate.id === item.id);
                 return (
                   <DossierCard
                     key={item.id}
                     item={item}
                     marks={marks.get(item.id) ?? []}
-                    showKind={saleListed}
-                    tilt={index % 2 === 0 ? -0.6 : 0.6}
+                    showKind={hasSale}
                     onZoom={plateIndex < 0 ? null : () => onOpen(plates, plateIndex, goods.title)}
                   />
                 );

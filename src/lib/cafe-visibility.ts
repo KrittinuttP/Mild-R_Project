@@ -75,7 +75,6 @@ export const CAFE_SEALABLE_KEYS = [
   "daySchedule",
   "operations",
   "goods",
-  "caseFile",
 ] as const satisfies readonly CafeSectionKey[];
 
 export function cafeHasSealedFiles(visibility: CafeSectionVisibilityMap) {
@@ -260,11 +259,20 @@ function redactSections(
       ...cafe.daySchedule,
       dateLabel: fill(cafe.daySchedule.dateLabel),
       items: cafe.daySchedule.items.map((item) => ({
-        time: filler(item.time),
-        title: filler(item.title),
+        time: fill(item.time),
+        label: fill(item.label),
+        title: fill(item.title),
         titleLocal: fill(item.titleLocal),
         detail: fill(item.detail),
       })),
+    };
+  }
+
+  // With the missions sealed there is no mission card to jump to, so the timeline boxes stop linking.
+  if (!visibility.operations && out.daySchedule) {
+    out.daySchedule = {
+      ...out.daySchedule,
+      items: out.daySchedule.items.map((item) => ({ ...item, href: undefined })),
     };
   }
 
@@ -275,6 +283,8 @@ function redactSections(
       groups: cafe.operations.groups.map((group) => ({
         ...group,
         detail: fill(group.detail),
+        finale: undefined,
+        rules: undefined,
         items: group.items.map((item, index) => ({
           id: `${group.id}-${index + 1}`,
           kind: isCafeMission(item) ? "mission" : (item.kind ?? "teaser"),
@@ -289,6 +299,8 @@ function redactSections(
   if (!visibility.signatureMenu) {
     out.signatureMenu = {
       ...cafe.signatureMenu,
+      missionNote: undefined,
+      missionLink: undefined,
       items: cafe.signatureMenu.items.map((item, index) => ({
         id: `menu-${index + 1}`,
         name: filler(item.name),
@@ -313,6 +325,11 @@ function redactSections(
         })),
       };
     }
+  }
+
+  // The line under the menu names mission 01, so it waits for the missions too.
+  if (!visibility.operations && out.signatureMenu.missionNote) {
+    out.signatureMenu = { ...out.signatureMenu, missionNote: undefined, missionLink: undefined };
   }
 
   // Giveaways have their own reveal day: the goods toggle covers the

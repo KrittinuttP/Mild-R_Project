@@ -14,7 +14,7 @@ import {
   SERIF,
   THAI,
 } from "@/components/cafe/board/pieces";
-import { GOLD_BUTTON } from "@/components/cafe/board/brass";
+import { GOLD_BUTTON, WaxSeal } from "@/components/cafe/board/brass";
 import { PreorderCountdown } from "@/components/cafe/board/PreorderCountdown";
 import { useNow } from "@/hooks/useNow";
 import { ProtectedImage } from "@/components/media/ProtectedImage";
@@ -297,62 +297,108 @@ export function CafeMenuSection({ cafe, show, showDispatch, showGifts }: CafeMen
           {hidden ? (
             <SealedZone id="sets" />
           ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 flex flex-col gap-14 sm:gap-16">
             {menu.items.map((item, index) => {
               const letter = String.fromCharCode(65 + index);
               const price = visiblePrice(item.priceLabel);
+              const priceParts = price?.match(/^([\d,.]+)\s*(.*)$/);
               const standIn = isStandInCafeImage(item.image, item.imageAlt);
+              // Rows alternate sides on wide screens; on phones the photo always comes first.
+              const flip = index % 2 === 1;
               return (
-                <Paper
+                <article
                   key={item.id}
-                  pin={`ex-${item.id}`}
-                  plate
-                  tilt={index === 1 ? -1.2 : 1.2}
-                  motion="swing"
-                  className="px-2.5 pt-2.5 pb-4"
-                >
-                  <header className="flex items-center justify-between gap-3 border-b border-cafe-gold-deep/35 px-1 pt-1.5 pb-2">
-                    <span className={cn(LABEL, "text-[10px] text-cafe-gold-deep sm:text-[10px]")}>
-                      Exhibit {letter}
-                    </span>
-                    <span className={cn(LABEL, "text-[10px] text-cafe-ink-muted sm:text-[10px]")}>
-                      Evidence ledger
-                    </span>
-                  </header>
-                  {standIn ? (
-                    <EmptyFrame pending className="mt-2.5 aspect-[4/3] w-full" />
-                  ) : (
-                    <ProtectedImage
-                      src={item.image}
-                      alt={item.imageAlt ?? item.name}
-                      wrapClassName="mt-2.5 block aspect-[4/3] w-full overflow-hidden"
-                      className="aspect-[4/3] h-full w-full object-cover"
-                    />
+                  className={cn(
+                    "flex flex-col gap-5 md:items-center md:gap-12 lg:gap-14",
+                    flip ? "md:flex-row-reverse" : "md:flex-row"
                   )}
-                  <div className="px-1.5 pt-3.5">
-                    <h3 className={cn(SERIF, "text-lg leading-snug font-bold")}>{item.name}</h3>
+                >
+                  {/* The whole photo shows: no crop, no tilt, nothing laid over it. */}
+                  <div className="w-full md:w-[46%] md:max-w-[500px] md:flex-none">
+                    <div className="bg-cafe-cream-light p-2 shadow-[0_18px_30px_rgba(0,0,0,0.5)] sm:p-3">
+                      {standIn ? (
+                        <EmptyFrame pending className="aspect-square w-full" />
+                      ) : (
+                        <ProtectedImage
+                          src={item.image}
+                          alt={item.imageAlt ?? item.name}
+                          width={1200}
+                          height={1200}
+                          wrapClassName="block aspect-square w-full overflow-hidden bg-cafe-cream"
+                          className="h-full w-full object-contain"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <div className={cn("min-w-0 flex-1", flip && "md:text-right")}>
+                    <div className={cn("flex items-center gap-3", flip && "md:flex-row-reverse")}>
+                      <WaxSeal top="EXHIBIT" label={letter} turn={-12} className="size-14 sm:size-16" />
+                      <p className={cn(LABEL, "text-[10px] sm:text-[11px]")}>
+                        Exhibit {letter} · Special menu
+                      </p>
+                    </div>
+                    <h3 className={cn(SERIF, "mt-3 text-3xl leading-tight font-bold text-cafe-cream sm:text-[2.6rem]")}>
+                      {item.name}
+                    </h3>
                     {item.nameLocal ? (
-                      <p className={cn(THAI, "mt-1 text-[17px] font-semibold text-cafe-forest")}>
+                      <p className={cn(THAI, "mt-1.5 text-lg font-semibold text-cafe-gold sm:text-xl")}>
                         {item.nameLocal}
                       </p>
                     ) : null}
-                    {item.description ? (
-                      <p className="mt-2 text-sm leading-relaxed text-cafe-ink-soft">
-                        {item.description}
-                      </p>
-                    ) : null}
-                    {price ? (
-                      <p className="mt-3 flex items-baseline justify-between border-t border-dashed border-cafe-ink/30 pt-2.5">
-                        <span className={cn(LABEL, "text-[10px] text-cafe-ink-muted sm:text-[10px]")}>
-                          Price
-                        </span>
-                        <span className={cn(SERIF, "text-xl font-bold")}>{price}</span>
-                      </p>
+                    {price || item.description ? (
+                      <div
+                        className={cn(
+                          "mt-5 flex flex-wrap items-center gap-x-4 gap-y-2",
+                          flip && "md:justify-end"
+                        )}
+                      >
+                        {priceParts ? (
+                          <p className="flex items-baseline gap-2">
+                            <span className={cn(SERIF, "text-4xl leading-none font-bold text-cafe-cream sm:text-5xl")}>
+                              {priceParts[1]}
+                            </span>
+                            {priceParts[2] ? (
+                              <span className={cn(THAI, "text-base text-cafe-text")}>{priceParts[2]}</span>
+                            ) : null}
+                          </p>
+                        ) : price ? (
+                          <p className={cn(SERIF, "text-2xl font-bold text-cafe-cream")}>{price}</p>
+                        ) : null}
+                        {item.description ? (
+                          <span
+                            className={cn(
+                              THAI,
+                              "inline-block -rotate-6 border-2 border-cafe-wax-light px-2 pt-0.5 pb-px text-[13px] font-semibold text-cafe-blush"
+                            )}
+                          >
+                            {item.description}
+                          </span>
+                        ) : null}
+                      </div>
                     ) : null}
                   </div>
-                </Paper>
+                </article>
               );
             })}
+            {menu.missionNote ? (
+              <p className="flex items-start gap-2.5 text-[15px] leading-relaxed text-cafe-text md:justify-center md:text-center">
+                <span aria-hidden className="mt-2.5 size-1.5 flex-none rotate-45 bg-cafe-gold" />
+                <span>
+                  {menu.missionNote}
+                  {menu.missionLink ? (
+                    <>
+                      {" · "}
+                      <a
+                        href={menu.missionLink.href}
+                        className="-my-2.5 inline-block py-2.5 font-semibold whitespace-nowrap text-cafe-gold-soft underline underline-offset-4 transition hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
+                      >
+                        {menu.missionLink.label}
+                      </a>
+                    </>
+                  ) : null}
+                </span>
+              </p>
+            ) : null}
           </div>
           )}
 

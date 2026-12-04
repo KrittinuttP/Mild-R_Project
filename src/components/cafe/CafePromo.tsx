@@ -7,7 +7,6 @@ import { CafeCaseTapes, CafeNoticeBoard } from "@/components/cafe/board/CafeFeed
 import {
   CafeClosingBlock,
   CafeGoodsBlock,
-  CafeStoryBlock,
   CafeVenueBlock,
 } from "@/components/cafe/board/CafeLower";
 import { CafeMenuSection } from "@/components/cafe/board/CafeMenuSection";
@@ -35,7 +34,7 @@ import type { CafePage } from "@/types/vtuber";
 type CafePromoProps = {
   cafe: CafePage;
   visibility?: CafeSectionVisibilityMap;
-  /** Only passed while the case file is visible. */
+  /** Not shown: the Story block was taken off the board (3 Dec 2026). Callers still pass it. */
   caseCover?: CafeCaseFileCover | null;
   /** X posts and YouTube clips (not hidden). A section with none hides itself. */
   feeds?: CafeFeeds;
@@ -83,7 +82,7 @@ function PreorderTape({ cafe }: { cafe: CafePage }) {
   );
 }
 
-export function CafePromo({ cafe, visibility, caseCover, feeds }: CafePromoProps) {
+export function CafePromo({ cafe, visibility, feeds }: CafePromoProps) {
   const show = visibility ?? defaultCafeVisibility();
   const rootRef = useRef<HTMLDivElement>(null);
   useBoardMotion(rootRef);
@@ -158,7 +157,6 @@ export function CafePromo({ cafe, visibility, caseCover, feeds }: CafePromoProps
         />
       ) : null}
       {show.goods ? <CafeGoodsBlock cafe={cafe} show onOpen={open} /> : null}
-      {show.caseFile ? <CafeStoryBlock cover={caseCover ?? null} showCaseFile /> : null}
       {show.tapes ? <CafeCaseTapes tapes={feeds?.tapes ?? []} /> : null}
       {cafeHasSealedFiles(show) ? <CafeSealedFiles /> : null}
       {show.closing ? <CafeClosingBlock cafe={cafe} /> : null}

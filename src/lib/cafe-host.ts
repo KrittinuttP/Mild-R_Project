@@ -69,6 +69,16 @@ export function adminSiteOrigin(): string | null {
   return site || null;
 }
 
+/**
+ * Base URL for links to the public cafe pages from another domain (the admin
+ * home): the first `CAFE_HOST`. Null when it is not set — the current domain
+ * then serves /cafe itself, so a plain path works.
+ */
+export function cafeSiteOrigin(): string | null {
+  const host = siteHosts().cafe[0];
+  return host ? `https://${host}` : null;
+}
+
 /** Public cafe domain(s), from `CAFE_HOST`. */
 export function cafePromotionHosts() {
   return siteHosts().cafe;
@@ -117,6 +127,8 @@ const SITE_PATHS: Record<HostSite, string[]> = {
     "/live/ops",
     "/cafe/settings",
     "/cafe/secret",
+    // Staff mission QR posters: behind the team password, like the two above.
+    "/cafe/hunt/mission",
     "/upload",
     // Every API checks its own password or token.
     "/api",

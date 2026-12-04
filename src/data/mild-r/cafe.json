@@ -35,8 +35,8 @@
     "titleLocal": "ข้อมูลสถานที่และเวลาเกิดเหตุ",
     "schedule": {
       "label": "06 DEC 2026",
-      "detail": "10:00 – 17:00",
-      "startsAt": "2026-12-06T10:00:00+07:00",
+      "detail": "09:00 – 17:00",
+      "startsAt": "2026-12-06T09:00:00+07:00",
       "endsAt": "2026-12-06T17:00:00+07:00"
     },
     "location": {
@@ -55,40 +55,48 @@
     "dateLabel": "06 DEC 2026",
     "items": [
       {
-        "time": "10:00",
-        "title": "Investigation Commences",
-        "titleLocal": "เริ่มต้นการสืบสวน",
-        "detail": "อนุญาตให้นักสืบฮันนี่เข้าสู่พื้นที่เกิดเหตุอย่างเป็นทางการ เพื่อรับแฟ้มคดีลับและเตรียมความพร้อมสำหรับปฏิบัติการ"
+        "time": "09:00",
+        "title": "Case File Open",
+        "stamp": "OPEN",
+        "titleLocal": "เปิดคาเฟ่"
       },
       {
-        "time": "10:30",
-        "title": "Evidence & Menu Analysis",
-        "titleLocal": "ตรวจสอบวัตถุพยานและไขปริศนา",
-        "detail": "เปิดพื้นที่ให้ทีมนักสืบร่วมกันตรวจสอบและไขปริศนาจากหลากหลายเมนูที่ซ่อนเบาะแสสำคัญของคดีเอาไว้"
+        "label": "Mission 01",
+        "href": "#mission-01",
+        "titleLocal": "เติมพลังนักสืบ",
+        "detail": "สั่งเมนูพิเศษคู่เครื่องดื่มในร้าน แล้วรับของแจกทันที"
       },
       {
-        "time": "12:00",
-        "title": "Clue Tracking & Decryption",
-        "titleLocal": "แกะรอยและถอดรหัสเบาะแส",
-        "detail": "ช่วงเวลาสำหรับการวิเคราะห์ข้อมูล ชิ้นส่วนปริศนา และเชื่อมโยงหลักฐานต่างๆ ที่ถูกค้นพบภายในสถานที่เกิดเหตุ"
+        "label": "Mission 02",
+        "href": "#mission-02",
+        "titleLocal": "รายงานจากที่เกิดเหตุ",
+        "detail": "ติดตาม YouTube มายด์ แล้วโพสต์รูปบรรยากาศในคาเฟ่ลง X พร้อมแฮชแท็ก"
       },
       {
-        "time": "13:00",
-        "title": "Scene Reconstruction",
-        "titleLocal": "ลงพื้นที่จำลองเหตุการณ์",
-        "detail": "เปิดโซนบันทึกภาพ พร้อมจุดทำเครื่องหมายหลักฐาน (Evidence Markers) เพื่อให้นักสืบฮันนี่ได้บันทึกภาพสถานที่เกิดเหตุและร่องรอยคดี"
+        "label": "Mission 03",
+        "href": "#mission-03",
+        "titleLocal": "ฝากคำอวยพรถึงมายด์",
+        "detail": "เขียนคำอวยพรวันเกิดถึงมายด์"
       },
       {
-        "time": "15:00",
-        "title": "Case Review & Evidence Recovery",
-        "titleLocal": "สรุปผลคดีและเก็บกู้หลักฐาน",
-        "detail": "สรุปผลการสืบสวนประจำวัน และเปิดให้นักสืบทุกท่านดำเนินการเก็บกู้หลักฐาน (แฟ้มรวบรวมเบาะแส) กลับไปเพื่อใช้ประกอบแฟ้มคดีส่วนตัว"
+        "label": "Mission 04",
+        "href": "#mission-04",
+        "titleLocal": "ไขปริศนาประจำคดี",
+        "detail": "ตามหา QR หลักฐาน 5 จุดในคาเฟ่ แล้วสแกนให้ครบ"
+      },
+      {
+        "time": "16:00",
+        "title": "Case Closed!",
+        "stamp": "CASE CLOSED",
+        "titleLocal": "ประกาศผลรางวัลใหญ่",
+        "detail": "ครบ 4 ภารกิจ ลุ้นรับ Acrylic Standee 16 cm 1 รางวัล · สุ่มในร้าน แล้วประกาศผลทางเพจ @Mild_Honeycomb อีกที ไม่จำเป็นต้องอยู่ที่ร้าน",
+        "highlight": true
       },
       {
         "time": "17:00",
-        "title": "Case Closed",
-        "titleLocal": "ปิดแฟ้มคดี",
-        "detail": "เคลียร์พื้นที่เกิดเหตุ เก็บกู้แนวเทปเตือนภัย และยุติภารกิจการสืบสวนอย่างเป็นทางการ"
+        "title": "End of Case Day",
+        "stamp": "FILED",
+        "titleLocal": "ปิดคาเฟ่"
       }
     ]
   },
@@ -97,203 +105,279 @@
     "stamp": "BRIEFING 08",
     "title": "Operations Briefing",
     "titleLocal": "ประกาศจากกองอำนวยการสืบสวน",
-    "intro": "สรุปแนวทางการประยุกต์ใช้แผ่นภาพสถานที่เกิดเหตุและจุดสังเกตของเคส เพื่อขับเคลื่อนแคมเปญและกิจกรรมสำหรับทีมนักสืบฮันนี่",
+    "intro": "ภารกิจพิเศษถึงนักสืบ ทำสำเร็จ รับของทันที",
     "groups": [
       {
-        "id": "teasers",
+        "id": "special-missions",
         "code": "8.1",
-        "title": "Leaked Evidence Teasers",
-        "titleLocal": "แฟ้มภาพหลุดเรียกน้ำย่อย",
-        "detail": "ใช้คอนเซปต์ภาพเพื่อโปรโมตล่วงหน้าโดยไม่ต้องรอภาพสถานที่จริง",
+        "title": "Special Missions",
+        "titleLocal": "ภารกิจพิเศษถึงนักสืบ",
+        "detail": "ทำสำเร็จ รับของทันที · ครบ 4 ภารกิจ ลุ้นรับรางวัลใหญ่",
         "layout": "promo",
         "items": [
           {
-            "id": "caution-tape",
-            "kind": "teaser",
-            "name": "The Caution Tape",
-            "nameLocal": "ประกาศควบคุมพื้นที่",
-            "detail": "ปล่อยภาพกราฟิกขึงเทปเตือนภัยคาดทับอาร์ตเวิร์ก เพื่อแจ้งเตือนพิกัดและเวลาเปิดแฟ้มคดี",
-            "caption": "Teaser · Caution Tape",
-            "image": "/assets/cafe/event/02-tape.jpg",
-            "imageAlt": "The Caution Tape (รูปตัวอย่าง)"
+            "id": "mission-01",
+            "kind": "mission",
+            "name": "Mission 01 / 04",
+            "nameLocal": "เติมพลังนักสืบ",
+            "detail": "สั่งเมนูพิเศษ 1 อย่าง คู่กับเครื่องดื่มภายในร้าน (ยกเว้นน้ำเปล่า) · รับทันที: Cup Sleeve, Clear Card, Acrylic Chibi Standee 8 cm, Acrylic Keychain 5 cm",
+            "caption": "Mission 01",
+            "image": "/assets/cafe/operations/mission-01.webp",
+            "imageAlt": "ภาพภารกิจที่ 1 เติมพลังนักสืบ",
+            "titleParts": [
+              "เติมพลัง",
+              "นักสืบ"
+            ],
+            "steps": [
+              {
+                "title": "สั่งเมนูพิเศษ 1 อย่าง",
+                "sub": "เลือกอย่างใดอย่างหนึ่ง",
+                "menuIds": [
+                  "mild-honey-cookie",
+                  "sherlock-berry-cheese-pie"
+                ]
+              },
+              {
+                "title": "คู่กับเครื่องดื่ม",
+                "sub": "ยกเว้นน้ำเปล่า",
+                "image": "/assets/cafe/operations/step-drink.webp",
+                "imageAlt": "ตัวอย่างเครื่องดื่มของร้าน",
+                "imageNote": "ราคาตามเมนูร้าน 100–150 บาท",
+                "imageHint": "*ภาพเครื่องดื่มเป็นตัวอย่าง",
+                "link": {
+                  "href": "#venue-menu",
+                  "label": "ดูเมนูเครื่องดื่ม ↓"
+                }
+              }
+            ],
+            "rewards": [
+              {
+                "name": "Acrylic Chibi Standee 8 cm",
+                "image": "/assets/cafe/rewards/acrylic-chibi-standee.webp",
+                "height": 250
+              },
+              {
+                "name": "Clear Card",
+                "image": "/assets/cafe/rewards/clear-card.webp",
+                "height": 262
+              },
+              {
+                "name": "Acrylic Keychain 5 cm",
+                "image": "/assets/cafe/rewards/acrylic-keychain.webp",
+                "height": 236
+              },
+              {
+                "name": "Cup Sleeve",
+                "image": "/assets/cafe/rewards/cup-sleeve.webp",
+                "wide": true
+              }
+            ],
+            "rules": [
+              "เลือกเมนูพิเศษ 1 อย่าง: คุกกี้ Mild & Honey (150 บาท) หรือ ชีสพาย Sherlock Berry (140 บาท)",
+              "สั่งคู่กับเครื่องดื่มของร้าน ยกเว้นน้ำเปล่า",
+              "เมนูพิเศษ และของแต่ละชิ้น มีจำนวนจำกัด"
+            ]
           },
           {
-            "id": "evidence-board",
-            "kind": "teaser",
-            "name": "The Evidence Board",
-            "nameLocal": "สปอยล์เบาะแส",
-            "detail": "ปล่อยภาพจำลองกระดานโยงเส้นด้ายเพื่อสปอยล์เงาเสบียงและของแจก กระตุ้นการทายปริศนาก่อนลงพื้นที่",
-            "caption": "Teaser · Evidence Board",
-            "image": "/assets/cafe/event/03-board.jpg",
-            "imageAlt": "The Evidence Board (รูปตัวอย่าง)"
-          }
-        ]
-      },
-      {
-        "id": "field-ops",
-        "code": "8.2",
-        "title": "Field Operations",
-        "titleLocal": "ภารกิจสืบสวนหน้างาน",
-        "detail": "เปลี่ยนพร็อพตกแต่งให้เป็นกิจกรรมที่ผู้เข้าร่วมมีส่วนร่วมได้",
-        "layout": "promo",
-        "items": [
-          {
-            "id": "provision-run",
+            "id": "mission-02",
             "kind": "mission",
-            "name": "Provision Run",
-            "nameLocal": "ภารกิจซื้อเสบียง",
-            "detail": "ซื้ออาหารหรือเครื่องดื่มจากเมนูในงาน เพื่อรับ [สิ่งที่ได้รับ]",
-            "caption": "Field · Provisions"
+            "name": "Mission 02 / 04",
+            "nameLocal": "รายงานจากที่เกิดเหตุ",
+            "detail": "ติดตาม YouTube มายด์ (Mild-R Ch. Lumina-World-End) แล้วโพสต์รูปบรรยากาศในคาเฟ่ลง X พร้อมติดแฮชแท็ก #MildReverse #MildRBirthdayCafe2026 #SherlockSweetie · รับทันที: Postcard",
+            "caption": "Mission 02",
+            "image": "/assets/cafe/operations/mission-02.webp",
+            "imageAlt": "ภาพภารกิจที่ 2 รายงานจากที่เกิดเหตุ",
+            "titleParts": [
+              "รายงานจาก",
+              "ที่เกิดเหตุ"
+            ],
+            "steps": [
+              {
+                "title": "ติดตาม YouTube มายด์",
+                "image": "/assets/cafe/operations/channel-avatar.webp",
+                "imageAlt": "ช่อง YouTube Mild-R Ch. Lumina-World-End",
+                "channel": {
+                  "name": "Mild-R Ch.\nLumina-World-End",
+                  "handle": "@MildRWorldEnd",
+                  "href": "https://www.youtube.com/@MildRWorldEnd",
+                  "label": "เปิดช่อง YouTube"
+                }
+              },
+              {
+                "title": "โพสต์ลง X",
+                "sub": "รูปบรรยากาศในคาเฟ่",
+                "tags": [
+                  "#MildReverse",
+                  "#MildRBirthdayCafe2026",
+                  "#SherlockSweetie"
+                ]
+              }
+            ],
+            "rewards": [
+              {
+                "name": "Postcard เคลือบฟอยล์ทอง",
+                "image": "/assets/cafe/rewards/postcard.webp",
+                "height": 250,
+                "card": true
+              }
+            ],
+            "rewardNote": "เคลือบฟอยล์ทอง",
+            "rules": [
+              "กดติดตามช่อง YouTube Mild-R Ch. Lumina-World-End (@MildRWorldEnd)",
+              "ถ่ายรูปบรรยากาศในคาเฟ่ แล้วโพสต์ลง X พร้อมแฮชแท็กครบ 3 ตัว"
+            ]
           },
           {
-            "id": "evidence-board-mission",
+            "id": "mission-03",
             "kind": "mission",
-            "name": "Evidence Board Mission",
-            "nameLocal": "ภารกิจกระดานเบาะแส",
-            "detail": "เปิดพื้นที่ให้นักสืบเขียนโพสต์อิตข้อความถึงนักสืบ Mild-R แล้วนำมาแปะเชื่อมโยงเส้นด้ายบนกระดาน",
-            "caption": "Field · Evidence Board",
-            "image": "/assets/cafe/event/03-board.jpg",
-            "imageAlt": "Evidence Board Mission (รูปตัวอย่าง)"
+            "name": "Mission 03 / 04",
+            "nameLocal": "ฝากคำอวยพรถึงมายด์",
+            "detail": "เขียนอวยพรวันเกิดถึงมายด์ · รับทันที: Sticker 3 ลาย",
+            "caption": "Mission 03",
+            "image": "/assets/cafe/operations/mission-03.webp",
+            "imageAlt": "ภาพภารกิจที่ 3 ฝากคำอวยพรถึงมายด์",
+            "titleParts": [
+              "ฝากคำอวยพร",
+              "ถึงมายด์"
+            ],
+            "visual": {
+              "image": "/assets/cafe/operations/wish-book.webp",
+              "alt": "สมุดอวยพร Happy Birthday Mild-R"
+            },
+            "steps": [
+              {
+                "title": "เขียนอวยพรวันเกิดถึงมายด์",
+                "sub": "เขียนลงสมุดอวยพร Happy Birthday Mild-R"
+              }
+            ],
+            "rewards": [
+              {
+                "name": "Sticker 3 ลาย (ลาย 1)",
+                "image": "/assets/cafe/rewards/sticker-line.webp",
+                "height": 200
+              },
+              {
+                "name": "Sticker 3 ลาย (ลาย 2)",
+                "image": "/assets/cafe/rewards/sticker-bear.webp",
+                "height": 170
+              },
+              {
+                "name": "Sticker 3 ลาย (ลาย 3)",
+                "image": "/assets/cafe/rewards/sticker-nurse.webp",
+                "height": 200
+              }
+            ],
+            "rewardLabel": "Sticker 3 ลาย",
+            "rules": [
+              "เขียนอวยพรวันเกิดถึงมายด์"
+            ]
           },
           {
-            "id": "case-file-stamp-rally",
+            "id": "mission-04",
             "kind": "mission",
-            "name": "Secret Case File Rally",
-            "nameLocal": "แฟ้มคดีลับนำทาง",
-            "detail": "สแกน QR หลักฐานที่ซ่อนอยู่ 5 จุดในร้าน สะสมตราในแฟ้มคดีออนไลน์ให้ครบ แล้วลงชื่อลุ้นรับรางวัล",
-            "caption": "Field · Stamp Rally",
+            "name": "Mission 04 / 04",
+            "nameLocal": "ไขปริศนาประจำคดี",
+            "detail": "ตามหา QR หลักฐาน 5 จุดที่ซ่อนอยู่ในคาเฟ่ แล้วสแกนเก็บให้ครบ 5 จุด · รับทันที: Mild-R Case Ticket (Hologram), Special Postcard (จำนวนจำกัด)",
+            "caption": "Mission 04",
+            "image": "/assets/cafe/operations/mission-04.webp",
+            "imageAlt": "ภาพภารกิจที่ 4 ไขปริศนาประจำคดี",
             "link": {
-              "href": "/cafe/hunt",
+              "href": "/cafe/hunt/evidence",
               "label": "เปิดสมุดสะสมหลักฐาน"
             },
-            "image": "/assets/cafe/event/04-file.jpg",
-            "imageAlt": "Secret Case File Rally (รูปตัวอย่าง)"
+            "titleParts": [
+              "ไขปริศนา",
+              "ประจำคดี"
+            ],
+            "visual": {
+              "image": "/assets/cafe/operations/evidence-board.webp",
+              "alt": "บอร์ดสมุดสะสมหลักฐาน"
+            },
+            "steps": [
+              {
+                "title": "ตามหา QR หลักฐาน 5 จุด",
+                "sub": "ที่ซ่อนอยู่ในคาเฟ่"
+              },
+              {
+                "title": "สแกนเก็บให้ครบ 5 จุด",
+                "sub": "ใช้กล้องมือถือสแกน เก็บไว้ในสมุดสะสมหลักฐานบนเว็บ",
+                "link": {
+                  "href": "/cafe/hunt/evidence",
+                  "label": "เปิดสมุดสะสมหลักฐาน"
+                }
+              }
+            ],
+            "rewards": [
+              {
+                "name": "Mild-R Case Ticket (Hologram)",
+                "image": "/assets/cafe/rewards/case-ticket.webp",
+                "imageAlt": "Mild-R Case Ticket (Hologram) ด้านหน้าและด้านหลัง",
+                "wide": true,
+                "width": 390,
+                "height": 280
+              },
+              {
+                "name": "Special Postcard",
+                "image": "/assets/cafe/rewards/special-postcard.webp",
+                "card": true,
+                "height": 250
+              }
+            ],
+            "rewardNote": "Special Postcard มีจำนวนจำกัด",
+            "rules": [
+              "QR หลักฐาน 5 จุด ซ่อนอยู่ในคาเฟ่",
+              "สแกนด้วยกล้องมือถือ แต่ละจุดจะถูกเก็บไว้ในสมุดสะสมหลักฐานบนเว็บ",
+              "Special Postcard มีจำนวนจำกัด"
+            ]
           }
-        ]
-      },
-      {
-        "id": "social",
-        "code": "8.3",
-        "title": "Social Intelligence",
-        "titleLocal": "รหัสลับเครือข่ายสังคม",
-        "detail": "ภารกิจออนไลน์เชื่อมโยงพื้นที่เกิดเหตุกับเครือข่ายนักสืบฮันนี่",
-        "layout": "promo",
-        "items": [
-          {
-            "id": "case-hashtag",
-            "kind": "mission",
-            "name": "Case Hashtag Mission",
-            "nameLocal": "ภารกิจแฮชแท็กประจำคดี",
-            "detail": "ถ่ายภาพจุดต่างๆ ในงานโพสต์ลง X พร้อมติดแฮชแท็กเพื่อปลดล็อกแฟ้มภาพดิจิทัล (Digital Wallpaper) หรือลุ้นรับของกลางหลังปิดคดี",
-            "caption": "Social · Hashtag",
-            "image": "/assets/cafe/event/01-cover.jpg",
-            "imageAlt": "Case Hashtag Mission (รูปตัวอย่าง)"
-          }
+        ],
+        "finale": {
+          "label": "Case closed · ครบ 4 ภารกิจ",
+          "title": "ลุ้นรับ ",
+          "highlight": "Acrylic Standee 16 cm",
+          "titleEnd": " 1 รางวัล",
+          "seal": "16:00",
+          "detail": "ประกาศผล 16:00 ทางเพจ @Mild_Honeycomb ไม่จำเป็นต้องอยู่ที่ร้าน",
+          "image": "/assets/cafe/rewards/acrylic-standee-16.webp",
+          "imageAlt": "Acrylic Standee 16 cm",
+          "imageCaption": "Acrylic Standee 16 cm",
+          "rules": [
+            "ทำครบ 4 ภารกิจ ลุ้นรับ Acrylic Standee 16 cm 1 รางวัล",
+            "สุ่มในร้าน ประกาศผล 16:00 ทางเพจ @Mild_Honeycomb · ไม่จำเป็นต้องอยู่ที่ร้าน"
+          ]
+        },
+        "rules": [
+          "ทำภารกิจได้ในวันงาน Sun 6 Dec · คาเฟ่เปิด 09:00–17:00",
+          "ของแต่ละชิ้นมีจำนวนจำกัด"
         ]
       }
     ]
   },
   "signatureMenu": {
     "eyebrow": "Evidence Ledger",
-    "stamp": "EXHIBITS A–C",
+    "stamp": "EXHIBITS A–B",
     "title": "Investigator's Provisions",
     "titleLocal": "แฟ้มรายการเสบียงนักสืบ",
+    "missionNote": "สั่งคู่กับเครื่องดื่มของร้าน ใช้ทำภารกิจ 01 ได้",
+    "missionLink": { "label": "ดูภารกิจ ↓", "href": "#mission-01" },
     "items": [
       {
-        "id": "unsolved-latte",
-        "name": "The Unsolved Latte",
-        "nameLocal": "ลาเต้แฟ้มปริศนา",
-        "description": "เสบียงเครื่องดื่มซิกเนเจอร์ประจำคดีที่รอให้นักสืบฮันนี่มาวิเคราะห์รสสัมผัสที่ซ่อนเร้น",
-        "priceLabel": "฿139",
-        "image": "/assets/images/gallery-01.svg",
-        "imageAlt": "The Unsolved Latte (placeholder)"
+        "id": "mild-honey-cookie",
+        "name": "Mild & Honey",
+        "nameLocal": "คุกกี้ Mild & Honey",
+        "description": "จำนวนจำกัด",
+        "priceLabel": "150 บาท",
+        "image": "/assets/cafe/menu/mild-honey-cookie.webp",
+        "imageAlt": "คุกกี้ Mild & Honey"
       },
       {
-        "id": "alibi-soda",
-        "name": "Alibi Soda",
-        "nameLocal": "โซดาคำให้การ",
-        "description": "เสบียงเครื่องดื่มเติมความสดชื่น จำลองขึ้นเพื่อสนับสนุนการแกะรอยและอำนวยความสะดวกในการคลี่คลายคดี",
-        "priceLabel": "฿129",
-        "image": "/assets/images/gallery-02.svg",
-        "imageAlt": "Alibi Soda (placeholder)"
-      },
-      {
-        "id": "investigator-parfait",
-        "name": "The Investigator's Parfait",
-        "nameLocal": "พาเฟต์นักสืบฮันนี่",
-        "description": "เสบียงของหวานซึ่งเป็นเป้าหมายชิ้นสุดท้าย ที่นักสืบทุกท่านต้องร่วมกันพิสูจน์รสชาติก่อนปิดแฟ้มคดี",
-        "priceLabel": "฿169",
-        "image": "/assets/images/gallery-04.svg",
-        "imageAlt": "The Investigator's Parfait (placeholder)"
-      }
-    ]
-  },
-  "promoSets": {
-    "eyebrow": "Provision Sets",
-    "stamp": "SETS A–C",
-    "title": "Sets & Giveaways",
-    "titleLocal": "ชุดเสบียงโปรโมชั่น",
-    "note": "แต่ละเซตมีของแถมต่างกัน · เซต C ได้ของแถมมากที่สุด",
-    "items": [
-      {
-        "id": "set-a",
-        "name": "SET A",
-        "priceLabel": "฿259",
-        "menu": [
-          "The Unsolved Latte",
-          "ชิโอะปัง 1 ชิ้น"
-        ],
-        "gifts": [
-          {
-            "name": "โฟโตการ์ดสุ่ม",
-            "qty": 1,
-            "goodsId": "random-photocard"
-          }
-        ]
-      },
-      {
-        "id": "set-b",
-        "name": "SET B",
-        "priceLabel": "฿289",
-        "menu": [
-          "Alibi Soda",
-          "The Investigator's Parfait"
-        ],
-        "gifts": [
-          {
-            "name": "สติกเกอร์แฟ้มคดี",
-            "qty": 1,
-            "goodsId": "case-sticker"
-          }
-        ]
-      },
-      {
-        "id": "set-c",
-        "name": "SET C",
-        "priceLabel": "฿499",
-        "menu": [
-          "The Unsolved Latte",
-          "Alibi Soda",
-          "The Investigator's Parfait"
-        ],
-        "gifts": [
-          {
-            "name": "โฟโตการ์ดสุ่ม",
-            "qty": 2,
-            "goodsId": "random-photocard"
-          },
-          {
-            "name": "สติกเกอร์แฟ้มคดี",
-            "qty": 1,
-            "goodsId": "case-sticker"
-          },
-          {
-            "name": "ที่รองแก้วลายพิเศษ",
-            "qty": 1,
-            "goodsId": "special-coaster"
-          }
-        ],
-        "highlight": true
+        "id": "sherlock-berry-cheese-pie",
+        "name": "Sherlock Berry",
+        "nameLocal": "ชีสพาย Sherlock Berry",
+        "description": "จำนวนจำกัด",
+        "priceLabel": "140 บาท",
+        "image": "/assets/cafe/menu/sherlock-berry-cheese-pie.webp",
+        "imageAlt": "ชีสพาย Sherlock Berry"
       }
     ]
   },
@@ -314,52 +398,20 @@
     "note": "เมนูปกติของ SOCIEFEE × CHOUXSTORY — นอกเหนือเสบียงนักสืบ Mild-R",
     "items": [
       {
-        "id": "menu-1",
-        "image": "/assets/cafe/other_menu/menu_1.jpg",
-        "imageAlt": "SOCIEFEE × CHOUXSTORY · Drink Menu",
+        "id": "menu-drinks",
+        "image": "/assets/cafe/other_menu/menu-drinks.jpg",
+        "imageAlt": "SOCIEFEE · Drink Menu",
         "caption": "Drink Menu",
         "captionLocal": "เมนูเครื่องดื่ม",
         "group": "เครื่องดื่ม"
       },
       {
-        "id": "menu-2",
-        "image": "/assets/cafe/other_menu/menu_2.jpg",
-        "imageAlt": "SOCIEFEE Kitchen · What's On The Menu",
+        "id": "menu-kitchen",
+        "image": "/assets/cafe/other_menu/menu-kitchen.jpg",
+        "imageAlt": "SOCIEFEE Kitchen · Breakfast Set, Sociefee Set, Main Dish & Appetizer",
         "caption": "Kitchen Menu",
-        "captionLocal": "เมนูครัว",
+        "captionLocal": "เมนูอาหาร",
         "group": "อาหาร"
-      },
-      {
-        "id": "menu-6",
-        "image": "/assets/cafe/other_menu/menu_6.jpg",
-        "imageAlt": "SOCIEFEE × CHOUXSTORY · Main Menu",
-        "caption": "Main Menu",
-        "captionLocal": "เมนูจานหลัก",
-        "group": "อาหาร"
-      },
-      {
-        "id": "menu-3",
-        "image": "/assets/cafe/other_menu/menu_3.jpg",
-        "imageAlt": "Shio Pan · ชิโอะปัง",
-        "caption": "Shio Pan",
-        "captionLocal": "ชิโอะปัง",
-        "group": "ขนมปัง"
-      },
-      {
-        "id": "menu-4",
-        "image": "/assets/cafe/other_menu/menu_4.jpg",
-        "imageAlt": "Shio-pan Ham-Cheese",
-        "caption": "Shio-pan Ham-Cheese",
-        "captionLocal": "ชิโอะปังแฮมชีส",
-        "group": "ขนมปัง"
-      },
-      {
-        "id": "menu-5",
-        "image": "/assets/cafe/other_menu/menu_5.jpg",
-        "imageAlt": "Toasted Shokupan Ham & Cheese",
-        "caption": "Shokupan Ham & Cheese",
-        "captionLocal": "โชคุปังแฮมชีส",
-        "group": "ขนมปัง"
       }
     ]
   },
@@ -371,43 +423,74 @@
     "saleListed": false,
     "items": [
       {
-        "id": "acrylic-stand",
-        "name": "Acrylic Stand",
-        "nameLocal": "อะคริลิกสแตนด์",
-        "description": "เบาะแสชิ้นเอกที่ถูกค้นพบ ณ สถานที่เกิดเหตุ — เก็บกู้กลับไปตั้งไว้บนโต๊ะทำงานเพื่อวิเคราะห์และไขปริศนาต่อไป",
-        "image": "/assets/cafe/kv/KV_cafe.webp",
-        "imageAlt": "Acrylic stand (รูปตัวอย่างจาก KV คาเฟ่)",
-        "kind": "sale"
-      },
-      {
-        "id": "photo-card",
-        "name": "Photo Card Set",
-        "nameLocal": "ชุดโฟโตการ์ด",
-        "description": "ภาพถ่ายบันทึกร่องรอยและเหตุการณ์จากสถานที่เกิดเหตุ — รวบรวมไว้เป็นเบาะแสในแฟ้มคดีส่วนตัว",
-        "image": "/assets/mild/kv/Mild-R_Name_Art.png",
-        "imageAlt": "Photo card set sample from Mild-R KV",
-        "kind": "sale"
-      },
-      {
-        "id": "random-photocard",
+        "id": "acrylic-chibi-standee",
         "kind": "giveaway",
-        "name": "Photo Card · Random",
-        "nameLocal": "โฟโตการ์ดสุ่ม",
-        "description": "การ์ดภาพนักสืบ Mild-R สุ่มลาย"
+        "name": "Mission 01",
+        "nameLocal": "Acrylic Chibi Standee 8 cm",
+        "image": "/assets/cafe/rewards/acrylic-chibi-standee.webp",
+        "imageAlt": "ภาพ Acrylic Chibi Standee 8 cm"
       },
       {
-        "id": "case-sticker",
+        "id": "clear-card",
         "kind": "giveaway",
-        "name": "Case Sticker",
-        "nameLocal": "สติกเกอร์แฟ้มคดี",
-        "description": "สติกเกอร์ลายหลักฐานประจำคดี"
+        "name": "Mission 01",
+        "nameLocal": "Clear Card",
+        "image": "/assets/cafe/rewards/clear-card.webp",
+        "imageAlt": "ภาพ Clear Card"
       },
       {
-        "id": "special-coaster",
+        "id": "cup-sleeve",
         "kind": "giveaway",
-        "name": "Coaster",
-        "nameLocal": "ที่รองแก้วลายพิเศษ",
-        "description": "ที่รองแก้วลายพิเศษ เฉพาะเซต C"
+        "name": "Mission 01",
+        "nameLocal": "Cup Sleeve",
+        "image": "/assets/cafe/rewards/cup-sleeve.webp",
+        "imageAlt": "ภาพ Cup Sleeve"
+      },
+      {
+        "id": "acrylic-keychain",
+        "kind": "giveaway",
+        "name": "Mission 01",
+        "nameLocal": "Acrylic Keychain 5 cm",
+        "image": "/assets/cafe/rewards/acrylic-keychain.webp",
+        "imageAlt": "ภาพ Acrylic Keychain 5 cm"
+      },
+      {
+        "id": "postcard",
+        "kind": "giveaway",
+        "name": "Mission 02",
+        "nameLocal": "Postcard",
+        "description": "เคลือบฟอยล์ทอง",
+        "image": "/assets/cafe/rewards/postcard.webp",
+        "imageAlt": "ภาพ Postcard"
+      },
+      {
+        "id": "sticker",
+        "kind": "giveaway",
+        "name": "Mission 03",
+        "nameLocal": "Sticker 3 ลาย",
+        "image": "/assets/cafe/rewards/sticker-bear.webp",
+        "imageAlt": "ภาพ Sticker 3 ลาย",
+        "images": [
+          "/assets/cafe/rewards/sticker-bear.webp",
+          "/assets/cafe/rewards/sticker-nurse.webp",
+          "/assets/cafe/rewards/sticker-line.webp"
+        ]
+      },
+      {
+        "id": "case-ticket",
+        "kind": "giveaway",
+        "name": "Mission 04",
+        "nameLocal": "Mild-R Case Ticket (Hologram)",
+        "image": "/assets/cafe/rewards/case-ticket.webp",
+        "imageAlt": "ภาพ Mild-R Case Ticket (Hologram)"
+      },
+      {
+        "id": "acrylic-standee-16",
+        "kind": "giveaway",
+        "name": "Case Closed!",
+        "nameLocal": "Acrylic Standee 16 cm",
+        "image": "/assets/cafe/rewards/acrylic-standee-16.webp",
+        "imageAlt": "ภาพ Acrylic Standee 16 cm"
       }
     ]
   },
@@ -418,7 +501,7 @@
     "titleLocal": "แล้วเจอกันที่คาเฟ่นะ",
     "body": [
       "คดีปริศนาวันเกิดของ Mild-R รอฮันนี่อยู่ที่คาเฟ่แล้ว มาตามหาเบาะแส ชิมเสบียงนักสืบ แล้วไขคดีไปด้วยกันนะ",
-      "เคสถูกกำหนดเปิดวันที่ 6 Dec 2026 เวลา 10:00–17:00 ที่ SOCIEFEE × CHOUXSTORY (MRT หัวลำโพง) · ติดตามประกาศเพิ่มเติมได้ที่ @Mild_Honeycomb"
+      "เคสถูกกำหนดเปิดวันที่ 6 Dec 2026 เวลา 09:00–17:00 ที่ SOCIEFEE × CHOUXSTORY (MRT หัวลำโพง) · ติดตามประกาศเพิ่มเติมได้ที่ @Mild_Honeycomb"
     ],
     "ctas": [
       {

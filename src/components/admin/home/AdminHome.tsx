@@ -6,6 +6,7 @@ import { bangkokDay, timeAgo } from "@/components/admin/home/admin-time";
 import { CafeTile, StatusTileSkeleton, SyncTile, XCreditTile } from "@/components/admin/home/AdminStatusTiles";
 import { CopyLinkButton } from "@/components/admin/home/CopyLinkButton";
 import type { PendingCounts, PendingQueue } from "@/lib/admin-pending";
+import { cafeSiteOrigin } from "@/lib/cafe-host";
 import { cn } from "@/lib/utils";
 
 const FOCUS =
@@ -22,6 +23,38 @@ const PUBLIC_LINKS = [
   { path: "/upload/hbd", label: "หน้าการ์ดอวยพรวันเกิด" },
   { path: "/upload/fanart", label: "ส่งแฟนอาร์ต" },
 ];
+
+type CafeLink = {
+  label: string;
+  /** What the page is for, in a few words. */
+  note: string;
+  href: string;
+  /** Shown under the label; the path only, so the row stays short. */
+  shown: string;
+  /** `public`: safe to paste into posts (gets a copy button). `team`: never share. */
+  audience: "public" | "team";
+  /** Holds the QR codes themselves: the link and its screenshots must not leave the team. */
+  secret?: boolean;
+};
+
+/**
+ * Everything the team opens on the cafe day, in one place. Public pages point
+ * at the cafe domain when there is one (the admin domain does not serve them).
+ */
+function cafeDayLinks(): CafeLink[] {
+  const cafe = cafeSiteOrigin();
+  const onCafe = (path: string) => (cafe ? `${cafe}${path}` : path);
+  return [
+    { label: "สุ่มรางวัล", note: "รายชื่อ ล็อก บันทึกผู้ชนะ", href: "/admin/lucky-draw", shown: "/admin/lucky-draw", audience: "team" },
+    { label: "QR ภารกิจ 01–04", note: "ให้ลูกค้าสแกน เปิดบนจอหรือพิมพ์", href: "/cafe/hunt/mission", shown: "/cafe/hunt/mission", audience: "team", secret: true },
+    { label: "QR หลักฐาน 5 จุด", note: "สำหรับพิมพ์ติดในร้าน", href: onCafe("/cafe/hunt/qr"), shown: "/cafe/hunt/qr", audience: "team", secret: true },
+    { label: "ตั้งค่าคาเฟ่", note: "เปิด/ปิดหน้าและ section", href: "/cafe/settings", shown: "/cafe/settings", audience: "team" },
+    { label: "Wheel of Names", note: "วงล้อสุ่มผู้โชคดี", href: "https://wheelofnames.com/", shown: "wheelofnames.com", audience: "team" },
+    // On the cafe domain the cafe home is `/`.
+    { label: "หน้าคาเฟ่", note: "หน้าหลักของงาน", href: cafe ? `${cafe}/` : "/cafe", shown: cafe ? "/" : "/cafe", audience: "public" },
+    { label: "แฟ้มคดี", note: "4 ภารกิจ + ลงชื่อลุ้นรางวัล", href: onCafe("/cafe/hunt"), shown: "/cafe/hunt", audience: "public" },
+  ];
+}
 
 function QueueCard({ queue, href, label, icon: Icon }: { queue: PendingQueue; href: string; label: string; icon: typeof Cake }) {
   if (queue.count === 0) {
@@ -90,6 +123,45 @@ export function AdminHome({ pending }: { pending: PendingCounts }) {
             <QueueCard key={queue.key} queue={pending[queue.key]} href={queue.href} label={queue.label} icon={queue.icon} />
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="admin-cafe-links" className="mt-8">
+        <h2 id="admin-cafe-links" className="mb-3 text-sm font-semibold text-r-text-2">
+          ลิงก์สำคัญ · คาเฟ่ Sun 6 Dec
+        </h2>
+        <ul className="divide-y divide-r-line overflow-hidden rounded-2xl ring-1 ring-r-line ring-inset">
+          {cafeDayLinks().map((link) => (
+            <li key={link.label} className="flex items-center gap-3 px-4 py-3">
+              <span className="min-w-0 flex-1">
+                <Link
+                  href={link.href}
+                  prefetch={false}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn("inline-flex items-center gap-1.5 rounded text-sm text-r-text hover:text-r-pri", FOCUS)}
+                >
+                  {link.label}
+                  <ExternalLink className="size-3.5 text-r-text-3" aria-hidden />
+                </Link>
+                <span className="block truncate text-xs text-r-text-3">
+                  {link.note} · {link.shown}
+                </span>
+              </span>
+              {link.audience === "public" ? (
+                <CopyLinkButton path={link.href} label={link.label} />
+              ) : (
+                <span
+                  className={cn(
+                    "flex-none rounded-full px-2.5 py-1 text-xs ring-1 ring-inset",
+                    link.secret ? "text-r-pri ring-r-pri/40" : "text-r-text-3 ring-r-line"
+                  )}
+                >
+                  {link.secret ? "ห้ามแชร์" : "ทีมงาน"}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="admin-status" className="mt-8">
