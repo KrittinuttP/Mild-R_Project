@@ -12,29 +12,33 @@ import { useNow } from "@/hooks/useNow";
 import { preorderIsListed } from "@/lib/cafe-visibility";
 import { scrollToHashTarget } from "@/lib/scroll-to-hash";
 import { cn } from "@/lib/utils";
+
+const THAI = "font-[family-name:var(--font-cafe-thai),serif]";
+const SERIF_LABEL = "font-[family-name:var(--font-cafe-serif),serif]";
 import type { CafePage } from "@/types/vtuber";
 
+/** `labelLocal`: the Thai name, shown big in the phone menu (the English label sits under it). */
 type CafeNavLink =
-  | { label: string; kind: "section"; hash: string }
-  | { label: string; kind: "page"; href: string }
-  | { label: string; kind: "external"; href: string };
+  | { label: string; labelLocal?: string; kind: "section"; hash: string }
+  | { label: string; labelLocal?: string; kind: "page"; href: string }
+  | { label: string; labelLocal?: string; kind: "external"; href: string };
 
 const CAFE_NAV: CafeNavLink[] = [
-  { kind: "section", hash: "#overview", label: "Overview" },
-  { kind: "section", hash: "#menu", label: "Menu · Pre-order" },
-  { kind: "section", hash: "#activities", label: "Activities" },
-  { kind: "section", hash: "#goods", label: "Clue Dossier" },
-  { kind: "section", hash: "#venue-menu", label: "Venue Menu" },
+  { kind: "section", hash: "#overview", label: "Overview", labelLocal: "ภาพรวมงาน" },
+  { kind: "section", hash: "#menu", label: "Menu · Pre-order", labelLocal: "เสบียงนักสืบ" },
+  { kind: "section", hash: "#activities", label: "Activities", labelLocal: "กิจกรรมในงาน" },
+  { kind: "section", hash: "#goods", label: "Clue Dossier", labelLocal: "แฟ้มรวบรวมเบาะแส" },
+  { kind: "section", hash: "#venue-menu", label: "Venue Menu", labelLocal: "เมนูร้าน" },
 ];
 
 /** Only listed while the section is on and has something to show. */
 const FEED_NAV: Record<"notices" | "tapes", CafeNavLink> = {
-  notices: { kind: "section", hash: "#notices", label: "News" },
-  tapes: { kind: "section", hash: "#tapes", label: "Videos" },
+  notices: { kind: "section", hash: "#notices", label: "News", labelLocal: "ประกาศ" },
+  tapes: { kind: "section", hash: "#tapes", label: "Videos", labelLocal: "คลิป" },
 };
 
 /** Sealed sections leave the menu; one "Sealed Files" link (with a lock) points at the stack. */
-const SEALED_NAV: CafeNavLink = { kind: "section", hash: "#sealed", label: "Sealed Files" };
+const SEALED_NAV: CafeNavLink = { kind: "section", hash: "#sealed", label: "Sealed Files", labelLocal: "แฟ้มที่ยังปิดผนึก" };
 const SEALED_HASH: Record<string, "menu" | "venue" | "activities" | "goods" | "story"> = {
   "#menu": "menu",
   "#venue-menu": "venue",
@@ -272,15 +276,16 @@ export function CafeHeader({
         </button>
       </div>
 
+      {/* Phones and tablets: the menu fills the screen under the bar (the page behind is locked). */}
       <div
         id="cafe-mobile-nav"
         className={cn(
-          "border-t border-cafe-gold/20 bg-cafe-ground/95 backdrop-blur-md min-[1280px]:hidden",
+          "absolute inset-x-0 top-full h-[calc(100dvh-62px-env(safe-area-inset-top))] overflow-y-auto overscroll-contain border-t border-cafe-gold/20 bg-cafe-ground bg-[radial-gradient(ellipse_120%_60%_at_50%_0%,rgba(46,92,78,0.55),transparent_70%)] sm:h-[calc(100dvh-76px-env(safe-area-inset-top))] min-[1280px]:hidden",
           open ? "block" : "hidden"
         )}
       >
         <nav
-          className="mx-auto flex max-w-6xl flex-col gap-0.5 px-5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
+          className="mx-auto flex max-w-xl flex-col px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8"
           aria-label="Cafe mobile"
         >
           {showCaseFile ? (
@@ -288,57 +293,72 @@ export function CafeHeader({
               href="/cafe/hunt"
               aria-current={onCaseFile ? "page" : undefined}
               onClick={() => setOpen(false)}
-              className="mb-1 flex min-h-12 items-center gap-2.5 border border-cafe-gold/50 bg-cafe-gold/10 px-3 py-3 text-base font-semibold text-cafe-gold-soft transition hover:bg-cafe-gold/15 hover:text-cafe-cream"
+              className="flex min-h-[52px] items-center justify-center gap-2.5 bg-[linear-gradient(180deg,#d6b25e,var(--color-cafe-gold)_55%,#b88f3a)] px-4 text-cafe-ink shadow-[0_10px_22px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,240,200,0.5)] transition hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
             >
-              <svg viewBox="0 10 64 112" className="h-4 w-auto fill-cafe-gold" aria-hidden>
+              <svg viewBox="0 10 64 112" className="h-4 w-auto fill-cafe-ink" aria-hidden>
                 <path d={KEYHOLE} />
               </svg>
-              แฟ้มภารกิจ
+              <span className={cn(THAI, "text-[17px] font-bold")}>แฟ้มภารกิจ</span>
+              <span className={cn(THAI, "text-[13px] font-medium opacity-80")}>· เช็กภารกิจ ลงชื่อลุ้นรางวัล</span>
             </Link>
           ) : null}
-          {nav.map((link) => {
-            const href = resolveHref(link);
-            const active =
-              link.kind === "page" &&
-              (link.href === pathname ||
-                (link.href === "/cafe/event" && onEventPage));
-            return (
-              <Link
-                key={link.label}
-                href={href}
-                target={link.kind === "external" ? "_blank" : undefined}
-                rel={
-                  link.kind === "external" ? "noopener noreferrer" : undefined
-                }
-                className={cn(
-                  "min-h-12 rounded-2xl px-3 py-3.5 text-base tracking-wide uppercase transition",
-                  link.kind === "section" &&
-                    link.hash === "#menu" &&
-                    "text-cafe-gold",
-                  active
-                    ? "bg-cafe-gold/12 text-cafe-cream"
-                    : "hover:bg-white/[0.04] hover:text-cafe-cream",
-                  !(link.kind === "section" && link.hash === "#menu") &&
-                    !active &&
-                    "text-cafe-text"
-                )}
-                aria-current={active ? "page" : undefined}
-                onClick={(event) => handleNavClick(event, href)}
-              >
-                {isSealedLink(link) ? <Lock className="mr-2 inline size-4 -translate-y-px" aria-hidden /> : null}
-                {link.label}
-              </Link>
-            );
-          })}
-          {showHomeLink ? (
-            <Link
-              href={mildRHomeHref}
-              className="min-h-12 border-t border-cafe-gold/15 px-3 py-3.5 text-sm tracking-wide text-cafe-gold transition hover:text-cafe-gold-soft"
-              onClick={() => setOpen(false)}
-            >
-              เว็บหลัก →
-            </Link>
-          ) : null}
+          <ul className="mt-2.5 divide-y divide-cafe-gold/18">
+            {nav.map((link) => {
+              const href = resolveHref(link);
+              const active =
+                link.kind === "page" &&
+                (link.href === pathname ||
+                  (link.href === "/cafe/event" && onEventPage));
+              return (
+                <li key={link.label}>
+                  <Link
+                    href={href}
+                    target={link.kind === "external" ? "_blank" : undefined}
+                    rel={link.kind === "external" ? "noopener noreferrer" : undefined}
+                    className="group flex min-h-16 items-center justify-between gap-3 px-1 py-3 transition focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
+                    aria-current={active ? "page" : undefined}
+                    onClick={(event) => handleNavClick(event, href)}
+                  >
+                    <span className="min-w-0">
+                      <span className={cn(THAI, "flex items-center gap-2 text-[19px] leading-snug font-semibold text-cafe-cream group-hover:text-cafe-gold-soft")}>
+                        {isSealedLink(link) ? <Lock className="size-4 text-cafe-gold" aria-hidden /> : null}
+                        {link.labelLocal ?? link.label}
+                      </span>
+                      {link.labelLocal ? (
+                        <span className={cn(SERIF_LABEL, "mt-0.5 block text-[11px] tracking-[0.2em] text-cafe-gold uppercase")}>
+                          {link.label}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span aria-hidden className="text-xl text-cafe-gold">
+                      ›
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+            {showHomeLink ? (
+              <li>
+                <Link
+                  href={mildRHomeHref}
+                  className="group flex min-h-16 items-center justify-between gap-3 px-1 py-3 transition"
+                  onClick={() => setOpen(false)}
+                >
+                  <span>
+                    <span className={cn(THAI, "block text-[19px] leading-snug font-semibold text-cafe-cream group-hover:text-cafe-gold-soft")}>
+                      เว็บหลัก
+                    </span>
+                    <span className={cn(SERIF_LABEL, "mt-0.5 block text-[11px] tracking-[0.2em] text-cafe-gold uppercase")}>
+                      Main site
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-xl text-cafe-gold">
+                    ›
+                  </span>
+                </Link>
+              </li>
+            ) : null}
+          </ul>
         </nav>
       </div>
     </header>
