@@ -8,7 +8,7 @@ import { CAFE_CASE_TITLE, cafeHunt } from "@/lib/cafe-hunt";
 
 export const metadata: Metadata = {
   title: `${CAFE_CASE_TITLE} | ${mildRData.cafe.title}`,
-  description: `แฟ้มคดี: ทำภารกิจให้ครบ ${cafeHunt.missions.length} ภารกิจในงาน แล้วลงชื่อลุ้นรับรางวัล`,
+  description: `แฟ้มภารกิจ: ทำภารกิจให้ครบ ${cafeHunt.missions.length} ภารกิจในงาน แล้วลงชื่อลุ้นรับรางวัล`,
 };
 
 /** Case file. Progress lives in the visitor's browser, so this page is the same for everyone. */

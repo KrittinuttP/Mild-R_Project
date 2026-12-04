@@ -17,7 +17,7 @@ type HuntMissionModalProps = {
   /** Missions done on this browser, including this one. */
   doneIds: string[];
   missionIds: string[];
-  /** Label + action of the gold button ("ดูแฟ้มคดี", or the form once all are done). */
+  /** Label + action of the gold button ("ดูแฟ้มภารกิจ", or the form once all are done). */
   primaryLabel: string;
   onPrimary: () => void;
   /** Optional second button, e.g. "scan another QR". */

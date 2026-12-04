@@ -123,7 +123,7 @@ export function HuntCase({
     ? "ได้สิทธิ์ลุ้นรับรางวัลแล้ว"
     : allDone
       ? "Case Closed!"
-      : "แฟ้มคดี";
+      : "แฟ้มภารกิจ";
 
   return (
     <>
@@ -313,7 +313,7 @@ export function HuntCase({
           index={arrivalMission}
           doneIds={doneIds}
           missionIds={missions.map((mission) => mission.id)}
-          primaryLabel={allDone ? "กรอกชื่อลุ้นรับรางวัล" : "ดูแฟ้มคดี"}
+          primaryLabel={allDone ? "กรอกชื่อลุ้นรับรางวัล" : "ดูแฟ้มภารกิจ"}
           onPrimary={() => {
             setArrivalMission(null);
             if (allDone) window.scrollTo({ top: 0 });

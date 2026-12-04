@@ -667,7 +667,7 @@ export function HuntScanner({ items, missions, onClose }: HuntScannerProps) {
           index={missionIndex}
           doneIds={doneIds}
           missionIds={missionIds}
-          primaryLabel={allDone ? "กรอกชื่อลุ้นรับรางวัล" : "ดูแฟ้มคดี"}
+          primaryLabel={allDone ? "กรอกชื่อลุ้นรับรางวัล" : "ดูแฟ้มภารกิจ"}
           onPrimary={() => onClose(allDone ? "form" : "case")}
           secondaryLabel={allDone ? undefined : "สแกน QR ต่อ"}
           onSecondary={scanNext}

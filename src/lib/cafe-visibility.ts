@@ -135,6 +135,8 @@ export function cafeSealedNav(visibility: CafeSectionVisibilityMap) {
     menu: !visibility.signatureMenu,
     venue: !visibility.venueMenu,
     activities: !visibility.daySchedule && !visibility.operations,
+    /** The missions are sealed: no way in to the mission file from the header. */
+    missions: !visibility.operations,
     goods: !visibility.goods,
     story: !visibility.caseFile,
     any: cafeHasSealedFiles(visibility),
@@ -320,13 +322,14 @@ function redactSections(
   if (!visibility.operations && out.daySchedule) {
     out.daySchedule = {
       ...out.daySchedule,
-      items: out.daySchedule.items.map((item) => ({ ...item, href: undefined })),
+      items: out.daySchedule.items.map((item) => ({ ...item, href: undefined, link: undefined })),
     };
   }
 
   if (!visibility.operations && cafe.operations) {
     out.operations = {
       ...cafe.operations,
+      caseEntry: undefined,
       intro: fill(cafe.operations.intro),
       groups: cafe.operations.groups.map((group) => ({
         ...group,

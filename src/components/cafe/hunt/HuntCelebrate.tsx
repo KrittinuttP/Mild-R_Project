@@ -258,7 +258,7 @@ export function HuntCelebrate({ total, allDone = false, onPrimary, onBook }: Hun
             onClick={onPrimary}
             className={cn(GOLD_BUTTON, "min-h-14 text-lg font-bold")}
           >
-            {allDone ? "กรอกชื่อลุ้นรับรางวัล" : "กลับไปแฟ้มคดี"}
+            {allDone ? "กรอกชื่อลุ้นรับรางวัล" : "กลับไปแฟ้มภารกิจ"}
           </button>
           <button
             type="button"

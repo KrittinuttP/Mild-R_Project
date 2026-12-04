@@ -52,7 +52,7 @@ function cafeDayLinks(): CafeLink[] {
     { label: "Wheel of Names", note: "วงล้อสุ่มผู้โชคดี", href: "https://wheelofnames.com/", shown: "wheelofnames.com", audience: "team" },
     // On the cafe domain the cafe home is `/`.
     { label: "หน้าคาเฟ่", note: "หน้าหลักของงาน", href: cafe ? `${cafe}/` : "/cafe", shown: cafe ? "/" : "/cafe", audience: "public" },
-    { label: "แฟ้มคดี", note: "4 ภารกิจ + ลงชื่อลุ้นรางวัล", href: onCafe("/cafe/hunt"), shown: "/cafe/hunt", audience: "public" },
+    { label: "แฟ้มภารกิจ", note: "4 ภารกิจ + ลงชื่อลุ้นรางวัล", href: onCafe("/cafe/hunt"), shown: "/cafe/hunt", audience: "public" },
   ];
 }
 

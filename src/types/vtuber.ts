@@ -652,6 +652,8 @@ export interface CafeScheduleItem {
   stamp?: string;
   /** Mission entries: where the box leads, e.g. "#mission-01". */
   href?: string;
+  /** A line at the foot of a timed entry that leads to another page (16:00: sign up at the mission file). */
+  link?: { note?: string; label: string; href: string };
 }
 
 /** Section heading chrome on `/cafe` (eyebrow, stamp, bilingual title) */
@@ -804,9 +806,20 @@ export interface CafeOperationsGroup {
 }
 
 /** Doc §8 — HQ briefing; promo images are the primary content */
+/** Way in to the mission file (/cafe/hunt), shown under the Activities heading. */
+export interface CafeCaseEntry {
+  eyebrow?: string;
+  title: string;
+  detail?: string;
+  label: string;
+  href: string;
+}
+
 export interface CafeOperationsSection extends CafeSectionHead {
   intro?: string;
   groups: CafeOperationsGroup[];
+  /** Way in to the mission file; hidden with the missions. */
+  caseEntry?: CafeCaseEntry;
 }
 
 export interface CafeSignatureMenuSection extends CafeSectionHead {

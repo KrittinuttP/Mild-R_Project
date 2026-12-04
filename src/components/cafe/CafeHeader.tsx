@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Lock, Menu, X } from "lucide-react";
 
+import { KEYHOLE } from "@/components/cafe/board/brass";
 import { SherlockSweetieLogo } from "@/components/cafe/SherlockSweetieLogo";
 import { buttonVariants } from "@/components/ui/button";
 import { useNow } from "@/hooks/useNow";
@@ -45,6 +46,8 @@ export type CafeSealedNav = {
   menu: boolean;
   venue: boolean;
   activities: boolean;
+  /** Missions sealed: the mission file button is hidden. */
+  missions?: boolean;
   goods: boolean;
   story: boolean;
   any: boolean;
@@ -98,6 +101,29 @@ export function CafeHeader({
     link.kind === "section" && link.hash === "#menu" && !bookingOpen
       ? { ...link, label: "Menu" }
       : link
+  );
+
+  // Gold button to the mission file (/cafe/hunt): the way in to the four missions and the prize entry.
+  const showCaseFile = !sealed?.missions;
+  const onCaseFile = pathname?.startsWith("/cafe/hunt") ?? false;
+  // Below 640px the logo needs the width, so the button shows the keyhole only and the menu lists it by name.
+  const caseFileButton = (className: string, iconOnly = false) => (
+    <Link
+      href="/cafe/hunt"
+      onClick={() => setOpen(false)}
+      aria-current={onCaseFile ? "page" : undefined}
+      aria-label={iconOnly ? "แฟ้มภารกิจ" : undefined}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center gap-1.5 bg-[linear-gradient(180deg,#d6b25e,var(--color-cafe-gold)_55%,#b88f3a)] font-semibold whitespace-nowrap text-cafe-ink shadow-[0_6px_14px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,240,200,0.5)] transition hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream",
+        iconOnly ? "size-10 rounded-full" : "min-h-9 px-3 text-[13px]",
+        className
+      )}
+    >
+      <svg viewBox="0 10 64 112" className={cn("w-auto fill-cafe-ink", iconOnly ? "h-4" : "h-3.5")} aria-hidden>
+        <path d={KEYHOLE} />
+      </svg>
+      {iconOnly ? null : "แฟ้มภารกิจ"}
+    </Link>
   );
 
   const resolveHref = (link: CafeNavLink) => {
@@ -156,7 +182,7 @@ export function CafeHeader({
           <Link
             href="/cafe"
             aria-label={masthead}
-            className="flex min-w-0 text-[15px] sm:text-[17px]"
+            className="flex min-w-0 text-[15px] whitespace-nowrap sm:text-[17px]"
             onClick={(event) => {
               if (onCafeRoot) {
                 event.preventDefault();
@@ -182,7 +208,7 @@ export function CafeHeader({
         </div>
 
         <nav
-          className="hidden items-center gap-1 min-[1180px]:flex"
+          className="hidden items-center gap-1 min-[1280px]:flex"
           aria-label="Cafe"
         >
           {nav.map((link, index) => {
@@ -228,13 +254,17 @@ export function CafeHeader({
               </span>
             );
           })}
+          {showCaseFile ? caseFileButton("ml-3") : null}
         </nav>
 
+        {/* Under 380px even the keyhole would cover the logo: the menu keeps the link. */}
+        {showCaseFile ? caseFileButton("hidden min-[380px]:max-[639px]:inline-flex", true) : null}
+        {showCaseFile ? caseFileButton("hidden min-[640px]:max-[1279px]:inline-flex") : null}
         <button
           type="button"
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
-            "rounded-full text-cafe-cream min-[1180px]:hidden"
+            "rounded-full text-cafe-cream min-[1280px]:hidden"
           )}
           aria-expanded={open}
           aria-controls="cafe-mobile-nav"
@@ -248,7 +278,7 @@ export function CafeHeader({
       <div
         id="cafe-mobile-nav"
         className={cn(
-          "border-t border-cafe-gold/20 bg-cafe-ground/95 backdrop-blur-md min-[1180px]:hidden",
+          "border-t border-cafe-gold/20 bg-cafe-ground/95 backdrop-blur-md min-[1280px]:hidden",
           open ? "block" : "hidden"
         )}
       >
@@ -256,6 +286,19 @@ export function CafeHeader({
           className="mx-auto flex max-w-6xl flex-col gap-0.5 px-5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
           aria-label="Cafe mobile"
         >
+          {showCaseFile ? (
+            <Link
+              href="/cafe/hunt"
+              aria-current={onCaseFile ? "page" : undefined}
+              onClick={() => setOpen(false)}
+              className="mb-1 flex min-h-12 items-center gap-2.5 border border-cafe-gold/50 bg-cafe-gold/10 px-3 py-3 text-base font-semibold text-cafe-gold-soft transition hover:bg-cafe-gold/15 hover:text-cafe-cream"
+            >
+              <svg viewBox="0 10 64 112" className="h-4 w-auto fill-cafe-gold" aria-hidden>
+                <path d={KEYHOLE} />
+              </svg>
+              แฟ้มภารกิจ
+            </Link>
+          ) : null}
           {nav.map((link) => {
             const href = resolveHref(link);
             const active =

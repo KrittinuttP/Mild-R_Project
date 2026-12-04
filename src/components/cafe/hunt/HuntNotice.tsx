@@ -96,7 +96,7 @@ export function HuntNotice({ required, onClose }: HuntNoticeProps) {
         </button>
         {required ? (
           <p className="mt-3 text-center text-[13px] text-cafe-ink-muted">
-            อ่านคำเตือนนี้ซ้ำได้ที่หน้าแฟ้มคดี
+            อ่านคำเตือนนี้ซ้ำได้ที่หน้าแฟ้มภารกิจ
           </p>
         ) : null}
       </div>

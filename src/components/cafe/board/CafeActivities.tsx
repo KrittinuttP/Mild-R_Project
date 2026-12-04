@@ -11,7 +11,7 @@ import {
   THAI,
   TYPE,
 } from "@/components/cafe/board/pieces";
-import { GOLD_BUTTON } from "@/components/cafe/board/brass";
+import { GOLD_BUTTON, KEYHOLE } from "@/components/cafe/board/brass";
 import type { ImageLightboxItem } from "@/components/media/ImageLightbox";
 import { ProtectedImage } from "@/components/media/ProtectedImage";
 import { isCafeMission, isStandInCafeImage } from "@/lib/cafe-board";
@@ -23,6 +23,7 @@ import type {
   CafeOperationsItem,
   CafePage,
   CafeScheduleItem,
+  CafeCaseEntry,
 } from "@/types/vtuber";
 
 type OpenPlate = (items: ImageLightboxItem[], index: number, group: string) => void;
@@ -571,6 +572,48 @@ function TimeLogCard({ item, stampTilt }: { item: CafeScheduleItem; stampTilt: n
         <p className={cn(THAI, "text-lg font-semibold text-cafe-forest", item.title && "mt-1")}>{item.titleLocal}</p>
       ) : null}
       {item.detail ? <p className="mt-2 text-sm leading-relaxed text-cafe-ink-soft">{item.detail}</p> : null}
+      {item.link ? (
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 border-t border-dashed border-cafe-ink/30 pt-1.5">
+          {item.link.note ? (
+            <span className={cn(THAI, "text-sm font-semibold text-cafe-ink")}>{item.link.note}</span>
+          ) : null}
+          <Link
+            href={item.link.href}
+            className="inline-flex min-h-11 items-center text-sm font-bold text-cafe-wax underline underline-offset-4 transition hover:text-cafe-ink focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-wax"
+          >
+            {item.link.label}
+          </Link>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Way in to the mission file (/cafe/hunt), under the Activities heading. */
+function CaseEntryPlate({ entry }: { entry: CafeCaseEntry }) {
+  return (
+    <div className="mt-8 flex flex-col gap-4 border border-cafe-gold/55 bg-cafe-void p-4 shadow-[0_12px_22px_rgba(0,0,0,0.45)] outline outline-1 outline-offset-4 outline-cafe-gold/20 sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5">
+      <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center sm:gap-5">
+        <span
+          className="flex size-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-cafe-gold/75 bg-cafe-gold/8 sm:size-14"
+          aria-hidden
+        >
+          <svg viewBox="0 10 64 112" className="h-auto w-[30%] fill-cafe-gold">
+            <path d={KEYHOLE} />
+          </svg>
+        </span>
+        <div className="min-w-0">
+          {entry.eyebrow ? <p className={LABEL}>{entry.eyebrow}</p> : null}
+          <p className={cn(THAI, "mt-1 text-lg font-bold text-cafe-cream sm:text-xl")}>{entry.title}</p>
+          {entry.detail ? <p className="mt-1 text-sm leading-relaxed text-cafe-text sm:text-[15px]">{entry.detail}</p> : null}
+        </div>
+      </div>
+      <Link href={entry.href} className={cn(GOLD_BUTTON, "min-h-12 shrink-0 px-6 text-base sm:w-auto")}>
+        <svg viewBox="0 10 64 112" className="h-4 w-auto fill-cafe-ink" aria-hidden>
+          <path d={KEYHOLE} />
+        </svg>
+        {entry.label}
+      </Link>
     </div>
   );
 }
@@ -647,6 +690,7 @@ export function CafeActivities({
           stamp={schedule.stamp ?? `${schedule.items.length} Entries`}
         />
       ) : null}
+      {showMissions && cafe.operations?.caseEntry ? <CaseEntryPlate entry={cafe.operations.caseEntry} /> : null}
 
 
       {schedule && showSchedule ? (

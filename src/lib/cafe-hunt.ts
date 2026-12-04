@@ -48,7 +48,7 @@ export const cafeHunt = huntData as CafeHuntConfig;
 export const CAFE_HUNT_ITEM_COUNT = cafeHunt.items.length;
 
 /** Name of the hub page (/cafe/hunt); the evidence book keeps `cafeHunt.title`. */
-export const CAFE_CASE_TITLE = "แฟ้มคดี";
+export const CAFE_CASE_TITLE = "แฟ้มภารกิจ";
 
 /** Missions proven by a staff QR, in mission order (one code each). */
 export const cafeStaffMissions = cafeHunt.missions.filter(

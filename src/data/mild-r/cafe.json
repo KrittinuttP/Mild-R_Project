@@ -88,6 +88,11 @@
         "time": "16:00",
         "title": "Case Closed!",
         "stamp": "CASE CLOSED",
+        "link": {
+          "note": "ครบ 4 ภารกิจแล้ว ลงชื่อลุ้นที่แฟ้มภารกิจ",
+          "label": "เปิดแฟ้มภารกิจ",
+          "href": "/cafe/hunt"
+        },
         "titleLocal": "ประกาศผลรางวัลใหญ่",
         "detail": "ครบ 4 ภารกิจ ลุ้นรับ Acrylic Standee 16 cm 1 รางวัล · สุ่มในร้าน แล้วประกาศผลทางเพจ @Mild_Honeycomb อีกที ไม่จำเป็นต้องอยู่ที่ร้าน",
         "highlight": true
@@ -106,6 +111,13 @@
     "title": "Operations Briefing",
     "titleLocal": "ประกาศจากกองอำนวยการสืบสวน",
     "intro": "ภารกิจพิเศษถึงนักสืบ ทำสำเร็จ รับของทันที",
+    "caseEntry": {
+      "eyebrow": "Your Mission File",
+      "title": "แฟ้มภารกิจของนักสืบ",
+      "detail": "เช็กว่าทำภารกิจไหนแล้ว สแกน QR และลงชื่อลุ้นรางวัลใหญ่เมื่อครบ 4 ภารกิจ",
+      "label": "เปิดแฟ้มภารกิจ",
+      "href": "/cafe/hunt"
+    },
     "groups": [
       {
         "id": "special-missions",

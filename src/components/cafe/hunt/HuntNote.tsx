@@ -21,7 +21,7 @@ const NOTE: Record<
   },
   missionDone: {
     title: "ภารกิจนี้สำเร็จแล้ว",
-    body: "ตราภารกิจนี้อยู่ในแฟ้มคดีแล้ว",
+    body: "ตราภารกิจนี้อยู่ในแฟ้มภารกิจแล้ว",
     edge: "border-l-cafe-forest",
     titleColor: "text-cafe-forest",
   },
@@ -76,7 +76,7 @@ export function HuntNote({ variant, number, onClose, className }: HuntNoteProps)
             {variant === "already" && number
               ? `จุดหลักฐานที่ ${number} อยู่ในสมุดแล้ว ไปหาจุดอื่นต่อได้เลย`
               : variant === "missionDone" && number
-                ? `ตราภารกิจ ${String(number).padStart(2, "0")} อยู่ในแฟ้มคดีแล้ว`
+                ? `ตราภารกิจ ${String(number).padStart(2, "0")} อยู่ในแฟ้มภารกิจแล้ว`
                 : note.body}
           </p>
         </div>

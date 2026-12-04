@@ -340,19 +340,19 @@ export function CafeMenuSection({ cafe, show, showDispatch, showGifts, onOpen }:
               const price = visiblePrice(item.priceLabel);
               const priceParts = price?.match(/^([\d,.]+)\s*(.*)$/);
               const standIn = isStandInCafeImage(item.image, item.imageAlt);
-              // Rows alternate sides on wide screens; on phones the photo always comes first.
+              // Rows alternate sides (zigzag) on every screen, phones included.
               const flip = index % 2 === 1;
               return (
                 <article
                   key={item.id}
                   className={cn(
-                    "flex flex-col gap-5 md:items-center md:gap-12 lg:gap-14",
-                    flip ? "md:flex-row-reverse" : "md:flex-row"
+                    "flex items-center gap-4 sm:gap-8 md:gap-12 lg:gap-14",
+                    flip ? "flex-row-reverse" : "flex-row"
                   )}
                 >
                   {/* The whole photo shows: no crop, no tilt, nothing laid over it. */}
-                  <div className="w-full max-w-[260px] md:w-[34%] md:max-w-[360px] md:flex-none">
-                    <div className="bg-cafe-cream-light p-2 shadow-[0_18px_30px_rgba(0,0,0,0.5)] sm:p-3">
+                  <div className="w-[42%] max-w-[360px] flex-none md:w-[34%]">
+                    <div className="bg-cafe-cream-light p-1.5 shadow-[0_18px_30px_rgba(0,0,0,0.5)] sm:p-3">
                       {standIn ? (
                         <EmptyFrame pending className="aspect-square w-full" />
                       ) : (
@@ -368,31 +368,31 @@ export function CafeMenuSection({ cafe, show, showDispatch, showGifts, onOpen }:
                       )}
                     </div>
                   </div>
-                  <div className={cn("min-w-0 flex-1", flip && "md:text-right")}>
-                    <div className={cn("flex items-center gap-3", flip && "md:flex-row-reverse")}>
-                      <WaxSeal top="EXHIBIT" label={letter} turn={-12} className="size-14 sm:size-16" />
-                      <p className={cn(LABEL, "text-[10px] sm:text-[11px]")}>
+                  <div className={cn("min-w-0 flex-1", flip && "text-right")}>
+                    <div className={cn("flex items-center gap-2 sm:gap-3", flip && "flex-row-reverse")}>
+                      <WaxSeal top="EXHIBIT" label={letter} turn={-12} className="size-11 shrink-0 sm:size-16" />
+                      <p className={cn(LABEL, "text-[9px] tracking-[0.16em] sm:text-[11px] sm:tracking-[0.22em]")}>
                         Exhibit {letter} · Special menu
                       </p>
                     </div>
-                    <h3 className={cn(SERIF, "mt-3 text-3xl leading-tight font-bold text-cafe-cream sm:text-[2.6rem]")}>
+                    <h3 className={cn(SERIF, "mt-2 text-[1.45rem] leading-tight font-bold text-cafe-cream sm:mt-3 sm:text-[2rem] md:text-[2.6rem]")}>
                       {item.name}
                     </h3>
                     {item.nameLocal ? (
-                      <p className={cn(THAI, "mt-1.5 text-lg font-semibold text-cafe-gold sm:text-xl")}>
+                      <p className={cn(THAI, "mt-1 text-[15px] font-semibold text-cafe-gold sm:mt-1.5 sm:text-xl")}>
                         {item.nameLocal}
                       </p>
                     ) : null}
                     {price || item.description ? (
                       <div
                         className={cn(
-                          "mt-5 flex flex-wrap items-center gap-x-4 gap-y-2",
-                          flip && "md:justify-end"
+                          "mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mt-5 sm:gap-x-4",
+                          flip && "justify-end"
                         )}
                       >
                         {priceParts ? (
                           <p className="flex items-baseline gap-2">
-                            <span className={cn(SERIF, "text-4xl leading-none font-bold text-cafe-cream sm:text-5xl")}>
+                            <span className={cn(SERIF, "text-3xl leading-none font-bold text-cafe-cream sm:text-4xl md:text-5xl")}>
                               {priceParts[1]}
                             </span>
                             {priceParts[2] ? (
@@ -419,8 +419,9 @@ export function CafeMenuSection({ cafe, show, showDispatch, showGifts, onOpen }:
               );
             })}
             {menu.missionNote ? (
-              <p className="flex items-start gap-2.5 text-[15px] leading-relaxed text-cafe-text md:justify-center md:text-center">
-                <span aria-hidden className="mt-2.5 size-1.5 flex-none rotate-45 bg-cafe-gold" />
+              <p className="text-center text-[15px] leading-relaxed text-cafe-text">
+                {/* Inline, so the mark stays next to the first word when the centred line wraps. */}
+                <span aria-hidden className="mr-2.5 inline-block size-1.5 -translate-y-0.5 rotate-45 bg-cafe-gold" />
                 <span>
                   {menu.missionNote}
                   {menu.missionLink ? (

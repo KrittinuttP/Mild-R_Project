@@ -126,7 +126,7 @@ export function HuntBook({ arrival, items, missions, caseNo }: HuntBookProps) {
   return (
     <>
       <Link href={CASE_PATH} className={cn(WALL_LINK, "-mt-2 mb-1 gap-1.5")}>
-        <span aria-hidden>←</span> แฟ้มคดี
+        <span aria-hidden>←</span> แฟ้มภารกิจ
       </Link>
 
       <div className="flex items-end justify-between gap-3">
@@ -240,7 +240,7 @@ export function HuntBook({ arrival, items, missions, caseNo }: HuntBookProps) {
                 : `อีก ${total - count} จุด ภารกิจ ${missionNo} สำเร็จ`}
             </p>
             <p className="mt-0.5 text-[12.5px] leading-[1.6] text-cafe-muted">
-              ครบ {missions.length} ภารกิจ ลงชื่อลุ้นรับรางวัลได้ที่แฟ้มคดี
+              ครบ {missions.length} ภารกิจ ลงชื่อลุ้นรับรางวัลได้ที่แฟ้มภารกิจ
             </p>
           </div>
         </section>
@@ -253,7 +253,7 @@ export function HuntBook({ arrival, items, missions, caseNo }: HuntBookProps) {
             href={CASE_PATH}
             className={cn(GOLD_BUTTON, "min-h-[58px] text-lg font-bold")}
           >
-            {allDone && !entry ? "กรอกชื่อลุ้นรับรางวัล" : "กลับไปแฟ้มคดี"}
+            {allDone && !entry ? "กรอกชื่อลุ้นรับรางวัล" : "กลับไปแฟ้มภารกิจ"}
           </Link>
         ) : (
           <>
