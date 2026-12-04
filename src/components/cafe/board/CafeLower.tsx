@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { CafeFollowLinks } from "@/components/cafe/board/CafeFollowLinks";
-import { CafeVenueBook } from "@/components/cafe/board/CafeVenueBook";
 import {
   BoardSection,
   EmptyFrame,
@@ -316,29 +315,51 @@ export function CafeVenueBlock({
       : item.caption,
   }));
 
+  // Extra info, not a highlight of the event: one slim strip; each button opens that menu page in the lightbox.
   return (
-    <BoardSection id="venue-menu" className="mt-24">
-      <div>
-        {show ? (
-          <SectionHead
-            eyebrow={venue.eyebrow}
-            title={venue.title}
-            titleLocal={venue.titleLocal}
-            stamp={venue.stamp}
-          />
-        ) : (
-          <SealedZone />
-        )}
-        {venue.note && show ? (
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cafe-text">{venue.note}</p>
-        ) : null}
-        {show ? (
-          <CafeVenueBook
-            items={venue.items}
-            onZoom={(index) => onOpen(plates, index, venue.title)}
-          />
-        ) : null}
-      </div>
+    <BoardSection id="venue-menu" className="mt-20 scroll-mt-24">
+      {show ? (
+        <div className="flex flex-col gap-5 border border-cafe-gold/35 bg-cafe-void/55 px-5 py-5 sm:px-7 sm:py-6 md:flex-row md:items-center md:justify-between md:gap-8">
+          <div className="min-w-0">
+            {venue.eyebrow ? (
+              <p className={cn(LABEL, "flex items-center gap-2.5")}>
+                <span className="size-1.5 rotate-45 bg-cafe-gold" aria-hidden />
+                {venue.eyebrow}
+              </p>
+            ) : null}
+            <h2 className={cn(THAI, "mt-2 text-xl leading-snug font-bold text-cafe-cream sm:text-2xl")}>
+              {venue.titleLocal ?? venue.title}
+            </h2>
+            {venue.note ? <p className="mt-1.5 text-sm leading-relaxed text-cafe-text">{venue.note}</p> : null}
+          </div>
+          <div className="flex flex-wrap gap-3 md:flex-none">
+            {venue.items.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onOpen(plates, index, venue.title)}
+                aria-label={`ดู${item.captionLocal ?? item.caption ?? "เมนูร้าน"}`}
+                className="flex min-h-11 w-full items-center gap-3 border border-cafe-gold/50 bg-cafe-deep/60 py-2 pr-4 pl-2 text-left sm:w-auto transition-colors hover:border-cafe-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
+              >
+                <ProtectedImage
+                  src={item.image}
+                  alt=""
+                  wrapClassName="block size-12 shrink-0 overflow-hidden"
+                  className="size-12 object-cover"
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-cafe-cream">{item.captionLocal ?? item.caption}</span>
+                  {item.caption && item.captionLocal ? (
+                    <span className={cn(LABEL, "block text-[10px] sm:text-[10px]")}>{item.caption}</span>
+                  ) : null}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <SealedZone />
+      )}
     </BoardSection>
   );
 }

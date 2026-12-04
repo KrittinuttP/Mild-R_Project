@@ -139,15 +139,11 @@ export function CafePromo({ cafe, visibility, feeds }: CafePromoProps) {
         onOpenVenue={() => open(venuePlate, 0, "Venue")}
       />
       <PreorderTape cafe={cafe} />
-      {show.notices ? (
-        <CafeNoticeBoard notices={feeds?.notices ?? []} />
-      ) : null}
       {/* A section switched off in /cafe/settings is left out here and only
           counted in the Sealed Files stack above the closing note. */}
       {show.signatureMenu ? (
-        <CafeMenuSection cafe={cafe} show showDispatch={show.dispatch} showGifts={show.goods} />
+        <CafeMenuSection cafe={cafe} show showDispatch={show.dispatch} showGifts={show.goods} onOpen={open} />
       ) : null}
-      {show.venueMenu ? <CafeVenueBlock cafe={cafe} show onOpen={open} /> : null}
       {show.daySchedule || show.operations ? (
         <CafeActivities
           cafe={cafe}
@@ -157,6 +153,9 @@ export function CafePromo({ cafe, visibility, feeds }: CafePromoProps) {
         />
       ) : null}
       {show.goods ? <CafeGoodsBlock cafe={cafe} show onOpen={open} /> : null}
+      {/* Extras after the event's highlights: the house menu (a slim strip), then the news feed. */}
+      {show.venueMenu ? <CafeVenueBlock cafe={cafe} show onOpen={open} /> : null}
+      {show.notices ? <CafeNoticeBoard notices={feeds?.notices ?? []} /> : null}
       {show.tapes ? <CafeCaseTapes tapes={feeds?.tapes ?? []} /> : null}
       {cafeHasSealedFiles(show) ? <CafeSealedFiles /> : null}
       {show.closing ? <CafeClosingBlock cafe={cafe} /> : null}

@@ -21,6 +21,7 @@ import { ProtectedImage } from "@/components/media/ProtectedImage";
 import { isStandInCafeImage, setLetter, visiblePrice } from "@/lib/cafe-board";
 import { preorderIsListed } from "@/lib/cafe-visibility";
 import { cn } from "@/lib/utils";
+import type { ImageLightboxItem } from "@/components/media/ImageLightbox";
 import type { CafePage, CafePromoSetItem } from "@/types/vtuber";
 
 type GiftRow = { name: string; qty?: number };
@@ -256,6 +257,31 @@ function closingLine(endsAt?: string) {
   return `ปิดรับจอง ${CLOSE_DAY.format(ends)} ${CLOSE_TIME.format(ends)} น.`;
 }
 
+/** A menu photo, whole and square; tap to open it large. */
+function MenuPhoto({ src, alt, onZoom }: { src: string; alt: string; onZoom: (() => void) | null }) {
+  const photo = (
+    <ProtectedImage
+      src={src}
+      alt={alt}
+      width={1200}
+      height={1200}
+      wrapClassName="block aspect-square w-full overflow-hidden bg-cafe-cream"
+      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+    />
+  );
+  if (!onZoom) return photo;
+  return (
+    <button
+      type="button"
+      onClick={onZoom}
+      aria-label={`ดูรูป: ${alt}`}
+      className="group block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cafe-gold"
+    >
+      {photo}
+    </button>
+  );
+}
+
 type CafeMenuSectionProps = {
   cafe: CafePage;
   show: boolean;
@@ -263,10 +289,21 @@ type CafeMenuSectionProps = {
   showDispatch: boolean;
   /** Giveaways follow the goods (dossier) toggle, revealed after the menu. */
   showGifts: boolean;
+  /** Opens the page lightbox on a menu photo. */
+  onOpen?: (items: ImageLightboxItem[], index: number, group?: string) => void;
 };
 
-export function CafeMenuSection({ cafe, show, showDispatch, showGifts }: CafeMenuSectionProps) {
+export function CafeMenuSection({ cafe, show, showDispatch, showGifts, onOpen }: CafeMenuSectionProps) {
   const menu = cafe.signatureMenu;
+  // Menu photos the lightbox pages through (stand-ins left out).
+  const menuPlates: ImageLightboxItem[] = menu.items
+    .filter((item) => item.image && !isStandInCafeImage(item.image, item.imageAlt))
+    .map((item) => ({
+      id: item.id,
+      src: item.image as string,
+      alt: item.imageAlt ?? item.name,
+      caption: item.nameLocal ?? item.name,
+    }));
   const sets = cafe.promoSets;
   const preorder = cafe.preorder;
   const eventDay = thaiDay(cafe.dispatch.schedule.startsAt) ?? cafe.dispatch.schedule.label;
@@ -297,7 +334,7 @@ export function CafeMenuSection({ cafe, show, showDispatch, showGifts }: CafeMen
           {hidden ? (
             <SealedZone id="sets" />
           ) : (
-          <div className="mt-12 flex flex-col gap-14 sm:gap-16">
+          <div className="mx-auto mt-10 flex max-w-[880px] flex-col gap-9 sm:gap-10 md:gap-8">
             {menu.items.map((item, index) => {
               const letter = String.fromCharCode(65 + index);
               const price = visiblePrice(item.priceLabel);
@@ -314,18 +351,19 @@ export function CafeMenuSection({ cafe, show, showDispatch, showGifts }: CafeMen
                   )}
                 >
                   {/* The whole photo shows: no crop, no tilt, nothing laid over it. */}
-                  <div className="w-full md:w-[46%] md:max-w-[500px] md:flex-none">
+                  <div className="w-full max-w-[260px] md:w-[34%] md:max-w-[360px] md:flex-none">
                     <div className="bg-cafe-cream-light p-2 shadow-[0_18px_30px_rgba(0,0,0,0.5)] sm:p-3">
                       {standIn ? (
                         <EmptyFrame pending className="aspect-square w-full" />
                       ) : (
-                        <ProtectedImage
-                          src={item.image}
+                        <MenuPhoto
+                          src={item.image as string}
                           alt={item.imageAlt ?? item.name}
-                          width={1200}
-                          height={1200}
-                          wrapClassName="block aspect-square w-full overflow-hidden bg-cafe-cream"
-                          className="h-full w-full object-contain"
+                          onZoom={
+                            onOpen && menuPlates.some((plate) => plate.id === item.id)
+                              ? () => onOpen(menuPlates, menuPlates.findIndex((plate) => plate.id === item.id), menu.title)
+                              : null
+                          }
                         />
                       )}
                     </div>

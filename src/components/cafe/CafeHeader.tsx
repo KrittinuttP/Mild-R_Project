@@ -21,9 +21,9 @@ type CafeNavLink =
 const CAFE_NAV: CafeNavLink[] = [
   { kind: "section", hash: "#overview", label: "Overview" },
   { kind: "section", hash: "#menu", label: "Menu · Pre-order" },
-  { kind: "section", hash: "#venue-menu", label: "Venue Menu" },
   { kind: "section", hash: "#activities", label: "Activities" },
   { kind: "section", hash: "#goods", label: "Clue Dossier" },
+  { kind: "section", hash: "#venue-menu", label: "Venue Menu" },
 ];
 
 /** Only listed while the section is on and has something to show. */
