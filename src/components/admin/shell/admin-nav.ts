@@ -4,6 +4,7 @@ import {
   ChartLine,
   Coins,
   Eye,
+  Gift,
   House,
   Radio,
   Settings2,
@@ -71,6 +72,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "คาเฟ่ · Sherlock Sweetie",
     cafe: true,
     items: [
+      { href: "/admin/lucky-draw", label: "สุ่มรางวัล", description: "รายชื่อสมุดสะสมหลักฐาน · วงล้อ", icon: Gift },
       { href: "/cafe/settings", label: "ตั้งค่าคาเฟ่", description: "เปิด/ปิด section บนหน้า /cafe (ธีมคาเฟ่)", icon: Settings2 },
       { href: "/cafe/secret", label: "พรีวิวคาเฟ่เต็ม", description: "เปิดแท็บใหม่ ดูคาเฟ่แบบเปิดทุกส่วน", icon: Eye, newTab: true },
     ],

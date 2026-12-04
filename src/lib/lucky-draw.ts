@@ -105,3 +105,52 @@ export function validateLuckyDrawContact(input: {
     value: { contactName, contactChannel: input.contactChannel, contactHandle },
   };
 }
+
+/* ---------- Admin draw page: Bangkok date-time helpers (client-safe) ---------- */
+
+const BANGKOK_INPUT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+/** A `<input type="datetime-local">` value ("2026-12-06T15:30"), read as Bangkok time. */
+export function isBangkokInput(value: unknown): value is string {
+  return typeof value === "string" && BANGKOK_INPUT_RE.test(value) && !Number.isNaN(Date.parse(`${value}:00+07:00`));
+}
+
+/**
+ * "2026-12-06T15:30" (Bangkok) → ISO instant, or null when empty / invalid.
+ * `endOfMinute` makes an upper bound include the whole minute (15:30:59.999),
+ * so "to 15:30" keeps an entry sent at 15:30:20.
+ */
+export function bangkokInputToIso(value: string | null | undefined, endOfMinute = false): string | null {
+  if (!isBangkokInput(value)) return null;
+  return new Date(Date.parse(`${value}:00+07:00`) + (endOfMinute ? 59_999 : 0)).toISOString();
+}
+
+/** ISO instant → "2026-12-06T15:30" in Bangkok time. */
+export function isoToBangkokInput(iso: string): string {
+  return new Date(Date.parse(iso) + 7 * 3600_000).toISOString().slice(0, 16);
+}
+
+const BANGKOK_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Bangkok",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/** ISO instant → "Sun 6 Dec 15:30" (Bangkok). */
+export function formatBangkokTime(iso: string): string {
+  const parts = Object.fromEntries(BANGKOK_FORMAT.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
+  return `${parts.weekday} ${parts.day} ${parts.month} ${parts.hour}:${parts.minute}`;
+}
+
+/**
+ * Who gets a wheel number: every row that may be drawn, plus past winners who
+ * were voided later (they keep their number, so the wheel and the list still
+ * match after a redraw). Plain voids drop out before the list is locked.
+ */
+export function hasDrawNumber(entry: { status: string; drawnAt: string | null }): boolean {
+  return entry.status !== "void" || entry.drawnAt !== null;
+}
