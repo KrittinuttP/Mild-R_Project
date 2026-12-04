@@ -11,12 +11,15 @@ import { LABEL, SERIF, THAI } from "@/components/cafe/board/pieces";
 import {
   CAFE_CONTENT_SECTION_KEYS,
   CAFE_SECTION_META,
+  CAFE_SETTINGS_GROUPS,
   defaultCafeVisibility,
   KV_MODE_META,
   KV_MODES,
   kvModeOf,
   kvModeSwitches,
+  type CafeContentSectionKey,
   type CafeSectionKey,
+  type CafeSettingsGroup,
   type CafeSectionVisibilityMap,
   type KvMode,
 } from "@/lib/cafe-visibility";
@@ -308,12 +311,18 @@ export function CafeSettingsClient() {
   }
 
   const mainSiteVisible = visibility.mainSiteLink;
-  const contentSections: SectionRow[] = CAFE_CONTENT_SECTION_KEYS.map((key) => ({
+  const rowOf = (key: CafeContentSectionKey): SectionRow => ({
     key,
     visible: visibility[key],
     label: CAFE_SECTION_META[key].label,
     labelLocal: CAFE_SECTION_META[key].labelLocal,
-  }));
+  });
+  // A key missing from CAFE_SETTINGS_GROUPS still gets its switch, in a last group.
+  const grouped = new Set(CAFE_SETTINGS_GROUPS.flatMap((group) => group.rows.map((r) => r.key)));
+  const leftover = CAFE_CONTENT_SECTION_KEYS.filter((key) => !grouped.has(key));
+  const groups: CafeSettingsGroup[] = leftover.length
+    ? [...CAFE_SETTINGS_GROUPS, { title: "อื่น ๆ", rows: leftover.map((key) => ({ key })) }]
+    : CAFE_SETTINGS_GROUPS;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -390,70 +399,91 @@ export function CafeSettingsClient() {
         </div>
       </div>
 
-      <p className={cn(LABEL, "mt-10")}>Content sections ({contentSections.length})</p>
+      <p className={cn(LABEL, "mt-10")}>Content sections · ตามลำดับหน้า /cafe</p>
 
-      {/* Content section toggles */}
-      <ul className={cn(PAPER, "mt-3 divide-y divide-cafe-ink/12 px-4 sm:px-5")}>
-        {contentSections.map((section) =>
-          section.key === "heroCutout" ? (
-            <li
-              key={section.key}
-              className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-            >
-              <div className="min-w-0">
-                <p className={cn(SERIF, "text-base font-bold")}>{section.label}</p>
-                <p className={cn(THAI, "text-sm text-cafe-forest")}>{section.labelLocal}</p>
-              </div>
-              <div
-                role="radiogroup"
-                aria-label="Key Visual mode"
-                className="grid w-full shrink-0 grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:min-w-[23rem]"
+      {/* Content section toggles, grouped like the /cafe page and its header nav */}
+      {groups.map((group) => (
+        <section key={group.title} aria-label={group.title} className="mt-8 first-of-type:mt-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className={cn(SERIF, "text-lg font-bold text-cafe-cream sm:text-xl")}>{group.title}</h2>
+            {group.href ? (
+              <a
+                href={group.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold whitespace-nowrap text-cafe-gold-soft underline underline-offset-4 transition hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
               >
-                {KV_MODES.map((mode) => {
-                  const active = kvModeOf(visibility) === mode;
-                  return (
+                ดูบนหน้า ↗
+              </a>
+            ) : null}
+          </div>
+          {group.note ? <p className={cn(THAI, "text-sm text-cafe-text")}>{group.note}</p> : null}
+          <ul className={cn(PAPER, "mt-2.5 divide-y divide-cafe-ink/12 px-4 sm:px-5")}>
+            {group.rows.map(({ key, sub }) => {
+              const section = rowOf(key);
+              return section.key === "heroCutout" ? (
+                <li
+                  key={section.key}
+                  className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
+                  <div className="min-w-0">
+                    <p className={cn(SERIF, "text-base font-bold")}>{section.label}</p>
+                    <p className={cn(THAI, "text-sm text-cafe-forest")}>{section.labelLocal}</p>
+                  </div>
+                  <div
+                    role="radiogroup"
+                    aria-label="Key Visual mode"
+                    className="grid w-full shrink-0 grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:min-w-[23rem]"
+                  >
+                    {KV_MODES.map((mode) => {
+                      const active = kvModeOf(visibility) === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          disabled={loadingSections || savingKey === "heroCutout"}
+                          onClick={() => onKvMode(mode)}
+                          className={cn(kvStepClass(active, mode), "min-h-10")}
+                        >
+                          {KV_MODE_META[mode].label}
+                          <span className={cn(THAI, "mt-0.5 block text-[11px] tracking-normal normal-case")}>
+                            {KV_MODE_META[mode].labelLocal}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </li>
+              ) : (
+                <li key={section.key} className={cn(sub && "border-l-[3px] border-cafe-gold/60 pl-4 sm:pl-5")}>
+                  <div className="flex items-center justify-between gap-4 py-3.5">
+                    <div className="min-w-0">
+                      <p className={cn(SERIF, "text-base font-bold")}>{section.label}</p>
+                      <p className={cn(THAI, "text-sm text-cafe-forest")}>{section.labelLocal}</p>
+                    </div>
                     <button
-                      key={mode}
                       type="button"
-                      role="radio"
-                      aria-checked={active}
-                      disabled={loadingSections || savingKey === "heroCutout"}
-                      onClick={() => onKvMode(mode)}
-                      className={cn(kvStepClass(active, mode), "min-h-10")}
+                      role="switch"
+                      aria-checked={section.visible}
+                      disabled={loadingSections || savingKey === section.key}
+                      onClick={() => onToggle(section.key)}
+                      className={cn(switchClass(section.visible), "min-h-10 min-w-[8.5rem]")}
                     >
-                      {KV_MODE_META[mode].label}
-                      <span className={cn(THAI, "mt-0.5 block text-[11px] tracking-normal normal-case")}>
-                        {KV_MODE_META[mode].labelLocal}
-                      </span>
+                      {savingKey === section.key
+                        ? "กำลังบันทึก…"
+                        : section.visible
+                          ? "Declassified"
+                          : "Top Secret"}
                     </button>
-                  );
-                })}
-              </div>
-            </li>
-          ) : (
-          <li key={section.key} className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <p className={cn(SERIF, "text-base font-bold")}>{section.label}</p>
-              <p className={cn(THAI, "text-sm text-cafe-forest")}>{section.labelLocal}</p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={section.visible}
-              disabled={loadingSections || savingKey === section.key}
-              onClick={() => onToggle(section.key)}
-              className={cn(switchClass(section.visible), "min-h-10 min-w-[8.5rem]")}
-            >
-              {savingKey === section.key
-                ? "กำลังบันทึก…"
-                : section.visible
-                  ? "Declassified"
-                  : "Top Secret"}
-            </button>
-          </li>
-          )
-        )}
-      </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
 
       {error ? (
         <p

@@ -29,6 +29,54 @@ export const CAFE_CONTENT_SECTION_KEYS = CAFE_SECTION_KEYS.filter(
   (key) => key !== "mainSiteLink" && key !== "kvSpoil" && key !== "kvMotion"
 ) as Exclude<CafeSectionKey, "mainSiteLink" | "kvSpoil" | "kvMotion">[];
 
+export type CafeContentSectionKey = (typeof CAFE_CONTENT_SECTION_KEYS)[number];
+
+/**
+ * How /cafe/settings lists the switches: one group per part of the /cafe page,
+ * in page order and named like the header nav, so staff can tell which switch
+ * runs which part. `href` opens that part of the public page (what visitors
+ * see); `sub` rows depend on the row above them. Every content key must sit in
+ * exactly one group (the settings page lists any key left out at the end).
+ */
+export type CafeSettingsGroup = {
+  title: string;
+  note?: string;
+  href?: string;
+  rows: { key: CafeContentSectionKey; sub?: boolean }[];
+};
+
+export const CAFE_SETTINGS_GROUPS: CafeSettingsGroup[] = [
+  {
+    title: "Overview",
+    note: "หัวหน้า: KV ชื่องาน วันเวลา สถานที่",
+    href: "/cafe#overview",
+    rows: [{ key: "heroCutout" }, { key: "dispatch" }],
+  },
+  {
+    title: "Menu",
+    note: "เสบียงนักสืบ 2 เมนู",
+    href: "/cafe#menu",
+    rows: [{ key: "signatureMenu" }, { key: "preorder", sub: true }],
+  },
+  {
+    title: "Activities",
+    note: "ไทม์ไลน์ของวันและภารกิจ 01–04",
+    href: "/cafe#activities",
+    rows: [{ key: "daySchedule" }, { key: "operations" }],
+  },
+  { title: "Clue Dossier", href: "/cafe#goods", rows: [{ key: "goods" }] },
+  { title: "Venue Menu", href: "/cafe#venue-menu", rows: [{ key: "venueMenu" }] },
+  {
+    title: "News & Videos",
+    note: "เลือกโพสต์และคลิปที่จะแสดงได้ที่ Feeds ด้านล่าง",
+    href: "/cafe#notices",
+    rows: [{ key: "notices" }, { key: "tapes" }],
+  },
+  { title: "ท้ายหน้า", rows: [{ key: "closing" }] },
+  { title: "หน้าอื่น", href: "/cafe/event", rows: [{ key: "caseFile" }] },
+];
+
+
 /**
  * Key Visual on the cafe board, from most to least hidden:
  * `hidden` blacked-out silhouette · `spoil` partly revealed · `full` the KV ·
@@ -103,7 +151,7 @@ export const CAFE_SECTION_META: Record<
   },
   heroCutout: {
     label: "Key Visual",
-    labelLocal: "รูป KV คาเฟ่ · ถมดำ / สปอย / KV เต็ม",
+    labelLocal: "รูป KV คาเฟ่ · ถมดำ / สปอย / KV เต็ม / ขยับได้",
   },
   kvSpoil: {
     label: "Key Visual · Spoil",
@@ -115,47 +163,47 @@ export const CAFE_SECTION_META: Record<
   },
   dispatch: {
     label: "Crime Scene Details",
-    labelLocal: "ข้อมูลสถานที่และเวลาเกิดเหตุ",
+    labelLocal: "สถานที่และเวลาของงาน",
   },
   notices: {
     label: "Notice Board",
-    labelLocal: "ประกาศจาก X @Mild_Honeycomb · ไม่มีโพสต์ที่แสดง = ซ่อนทั้งหมวดเอง",
+    labelLocal: "ประกาศจาก X @Mild_Honeycomb · ไม่มีโพสต์ที่แสดง = ซ่อนเอง",
   },
   daySchedule: {
     label: "Case Incident Log",
-    labelLocal: "บันทึกลำดับเหตุการณ์",
+    labelLocal: "ไทม์ไลน์ 09:00 → 17:00 และกล่องภารกิจบนเส้น",
   },
   operations: {
     label: "Operations Briefing",
-    labelLocal: "ประกาศจากกองอำนวยการสืบสวน",
+    labelLocal: "การ์ดรายละเอียดภารกิจ 01–04 · ปิดแล้วกล่องภารกิจในไทม์ไลน์จะกดไม่ได้",
   },
   signatureMenu: {
     label: "Investigator's Provisions",
-    labelLocal: "แฟ้มรายการเสบียงนักสืบ",
+    labelLocal: "เสบียงนักสืบ: คุกกี้ Mild & Honey และชีสพาย Sherlock Berry",
   },
   preorder: {
     label: "Pre-order",
-    labelLocal: "เทปเหลือง ตั๋วจอง และปุ่มจอง · ต้องเปิดเมนูด้วย · โชว์เองตามช่วงจองใน cafe.json (startsAt ถึง endsAt). 2026",
+    labelLocal: "ตั๋วจองและปุ่มจอง · ต้องเปิดเสบียงด้วย · ขึ้นเฉพาะช่วงจองที่ตั้งไว้ใน cafe.json",
   },
   venueMenu: {
     label: "Venue Menu",
-    labelLocal: "เมนูร้าน",
+    labelLocal: "แถบเมนูร้าน (เครื่องดื่ม · อาหาร) กดดูรูปเต็ม",
   },
   goods: {
     label: "The Clue Dossier",
-    labelLocal: "ของแถม · แฟ้มรวบรวมเบาะแส และรายการของแถมในการ์ดเซต",
+    labelLocal: "ของที่ได้จากภารกิจ",
   },
   caseFile: {
     label: "Case File",
-    labelLocal: "แฟ้มคดี · เว็บตูน /cafe/event (ปิด = เข้าไม่ได้)",
+    labelLocal: "แฟ้มคดี · เว็บตูน /cafe/event (ปิด = เข้าหน้านั้นไม่ได้)",
   },
   tapes: {
     label: "Case Tapes",
-    labelLocal: "คลิปจากช่อง YouTube ของคาเฟ่ · ไม่มีคลิปที่แสดง = ซ่อนทั้งหมวดเอง",
+    labelLocal: "คลิปจาก YouTube ของคาเฟ่ · ไม่มีคลิปที่แสดง = ซ่อนเอง",
   },
   closing: {
     label: "See You at the Scene",
-    labelLocal: "ข้อความชวนมาคาเฟ่ท้ายหน้า (เดิม Closing Note)",
+    labelLocal: "ข้อความชวนมาคาเฟ่ท้ายหน้า",
   },
 };
 
