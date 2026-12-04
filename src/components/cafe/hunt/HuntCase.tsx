@@ -120,7 +120,7 @@ export function HuntCase({
   const evidenceCount = items.filter((item) => current.stamps[item.id]).length;
 
   const heading = entry
-    ? "ได้สิทธิ์ลุ้นรับรางวัลแล้ว"
+    ? "ลงชื่อเรียบร้อยแล้ว"
     : allDone
       ? "Case Closed!"
       : "แฟ้มภารกิจ";
@@ -137,7 +137,7 @@ export function HuntCase({
             {entry
               ? "ขอบคุณที่ช่วยทำภารกิจจนครบ นักสืบฮันนี่"
               : allDone
-                ? "กรอกข้อมูลด้านล่างเพื่อรับสิทธิ์ลุ้นรับรางวัล"
+                ? "ลงชื่อด้านล่างเพื่อร่วมลุ้นรางวัล"
                 : "ทำภารกิจไหนก่อนก็ได้"}
           </p>
         </div>
@@ -313,7 +313,7 @@ export function HuntCase({
           index={arrivalMission}
           doneIds={doneIds}
           missionIds={missions.map((mission) => mission.id)}
-          primaryLabel={allDone ? "กรอกชื่อลุ้นรับรางวัล" : "ดูแฟ้มภารกิจ"}
+          primaryLabel={allDone ? "ลงชื่อลุ้นรางวัล" : "ดูแฟ้มภารกิจ"}
           onPrimary={() => {
             setArrivalMission(null);
             if (allDone) window.scrollTo({ top: 0 });

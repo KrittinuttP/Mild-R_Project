@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 
-import { LABEL, SERIF } from "@/components/cafe/board/pieces";
+import { SERIF } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, KeyholePlate } from "@/components/cafe/hunt/HuntFrame";
 import { updateHuntState } from "@/lib/cafe-hunt-storage";
 import {
@@ -77,7 +77,7 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
       return;
     }
     if (!consent) {
-      setError("กรุณาติ๊กยินยอมให้ใช้ข้อมูลติดต่อ");
+      setError("กรุณาติ๊กยินยอมก่อนส่ง");
       return;
     }
 
@@ -98,7 +98,7 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
       } | null;
 
       if (!response.ok) {
-        setError(data?.error ?? "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง");
+        setError(data?.error ?? "ส่งไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
         return;
       }
 
@@ -108,7 +108,7 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
         entry: { ...contact.value, at: new Date().toISOString() },
       }));
     } catch {
-      setError("เครือข่ายมีปัญหา กรุณาลองอีกครั้ง");
+      setError("การเชื่อมต่อขัดข้อง กรุณาลองใหม่อีกครั้ง");
     } finally {
       setSending(false);
     }
@@ -122,16 +122,13 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
       className="relative bg-cafe-cream px-[18px] pt-6 pb-[22px] text-cafe-ink shadow-[0_14px_28px_rgba(0,0,0,0.45)]"
     >
       <KeyholePlate className="-top-3 left-[22px]" />
-      <p className={cn(LABEL, "pl-[34px] text-[10.5px] text-cafe-gold-deep sm:text-[10.5px]")}>
-        Form LD-01 · Prize Draw Entry
-      </p>
-      <h2 className="mt-1 pl-[34px] text-[22px] leading-[1.25] font-bold">
-        ใบลงชื่อลุ้นรับรางวัล
+      <h2 className="pl-[34px] text-[22px] leading-[1.25] font-bold">
+        ลงชื่อลุ้นรางวัล
       </h2>
 
       <div className="mt-5">
         <label htmlFor={nameId} className={FIELD_LABEL}>
-          ชื่อผู้ติดต่อ
+          ชื่อสำหรับประกาศผล
         </label>
         <input
           id={nameId}
@@ -144,10 +141,6 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
           onChange={(event) => setContactName(event.target.value)}
           className={FIELD}
         />
-        <p className={HELP}>
-          ชื่อที่ทีมงานจะใช้เรียกและประกาศเมื่อคุณได้รางวัล
-          ใช้ชื่อเล่นหรือชื่อในโซเชียลได้ ไม่ต้องเป็นชื่อจริง
-        </p>
       </div>
 
       <fieldset className="mt-5 min-w-0">
@@ -201,7 +194,7 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
           className={cn(FIELD, SERIF, "text-[15px]")}
         />
         <p className={HELP}>
-          ทีมงานจะทักไปที่บัญชีนี้ถ้าคุณได้รางวัล ตรวจตัวสะกดให้ถูก
+          ใช้สำหรับติดต่อผู้ได้รับรางวัล
         </p>
       </div>
 
@@ -214,8 +207,7 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
           className="mt-px size-[22px] shrink-0 accent-cafe-gold-deep"
         />
         <span>
-          ยินยอมให้เก็บชื่อและช่องทางติดต่อนี้
-          เพื่อใช้สุ่มรางวัลและติดต่อผู้ได้รางวัลเท่านั้น
+          ยินยอมให้ใช้ข้อมูลนี้เพื่อสุ่มและติดต่อผู้ได้รับรางวัลเท่านั้น
         </span>
       </label>
 
@@ -234,10 +226,10 @@ export function HuntEntryForm({ tokens, missionTokens }: HuntEntryFormProps) {
         disabled={sending}
         className={cn(GOLD_BUTTON, "mt-[22px] min-h-14 text-lg font-bold shadow-[0_8px_18px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,240,200,0.5)] focus-visible:outline-cafe-ink disabled:opacity-70")}
       >
-        {sending ? "กำลังส่ง…" : "ส่งชื่อลุ้นรับรางวัล"}
+        {sending ? "กำลังส่ง…" : "ลงชื่อลุ้นรางวัล"}
       </button>
       <p className="mt-3 text-center text-[13px] leading-[1.6] text-cafe-ink-muted">
-        1 บัญชีลุ้นได้ 1 สิทธิ์ ส่งแล้วแก้ไขไม่ได้
+        จำกัด 1 สิทธิ์ต่อบัญชี ไม่สามารถแก้ไขภายหลังได้
       </p>
     </form>
   );
