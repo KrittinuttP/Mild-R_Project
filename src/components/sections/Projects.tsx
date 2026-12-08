@@ -25,7 +25,7 @@ const CATEGORY: Record<string, { label: string; icon: LucideIcon }> = {
   fansong: { label: "Fansong", icon: Music2 },
   mv: { label: "Fansong", icon: Music2 },
   game: { label: "เกม", icon: Gamepad2 },
-  webtoon: { label: "Webtoon", icon: BookOpen },
+  webtoon: { label: "การ์ตูน", icon: BookOpen },
 };
 export const categoryOf = (project: ProjectItem) =>
   CATEGORY[project.category.toLowerCase()] ?? { label: project.category, icon: Music2 };

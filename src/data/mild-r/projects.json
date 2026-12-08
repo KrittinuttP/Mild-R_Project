@@ -116,17 +116,21 @@
   {
     "id": "webtoon",
     "slug": "webtoon",
-    "title": "Webtoon",
-    "summary": "เว็บตูนที่แฟนคลับ|ทำให้มายด์อาร์",
+    "title": "มายด์กับจอมปราชญ์ไร้\u2060เสียง",
+    "summary": "การ์ตูนที่แฟนคลับ|ทำให้มายด์อาร์",
     "status": "ended",
     "year": 2025,
     "category": "webtoon",
     "body": [],
-    "cardAction": "ดูรายละเอียด",
+    "cta": {
+      "label": "อ่านเรื่องนี้",
+      "url": "#full"
+    },
+    "cardAction": "อ่านเรื่องนี้",
     "facts": [
       {
         "label": "ประเภท",
-        "value": "Webtoon"
+        "value": "การ์ตูน"
       },
       {
         "label": "จำนวนตอน",
@@ -138,10 +142,16 @@
       }
     ],
     "full": {
-      "title": "อ่าน Webtoon เต็มเรื่อง",
-      "sub": "ตอนเดียวจบ · เปิดในแท็บใหม่",
-      "actions": []
-    }
+      "title": "อ่านเต็มเรื่อง",
+      "sub": "ตอนเดียวจบ · hbd2025.mildhoneycomb.com · เปิดในแท็บใหม่",
+      "actions": [
+        {
+          "label": "อ่านเรื่องนี้",
+          "url": "https://hbd2025.mildhoneycomb.com"
+        }
+      ]
+    },
+    "cover": "/assets/projects/webtoon-2025-cover.jpg"
   },
   {
     "id": "mys-mild",

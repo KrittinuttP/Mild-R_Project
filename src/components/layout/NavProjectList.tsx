@@ -27,7 +27,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   fansong: "Fansong",
   mv: "Fansong",
   game: "เกม",
-  webtoon: "Webtoon",
+  webtoon: "การ์ตูน",
 };
 
 /** Placeholder icon when a project has no cover yet. */

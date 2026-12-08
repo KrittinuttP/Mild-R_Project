@@ -42,7 +42,8 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${project.title} | Mild-R Projects`,
+    // Titles may hold U+2060 (word joiner) to keep Thai words together on the page; the browser tab shows it as a gap.
+    title: `${project.title.replace(/\u2060/g, "")} | Mild-R Projects`,
     description: stripThaiBreaks(project.summary),
   };
 }

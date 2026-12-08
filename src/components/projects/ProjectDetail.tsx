@@ -25,7 +25,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   hbd: "Birthday",
   mv: "Fansong",
   game: "Game",
-  webtoon: "Webtoon",
+  webtoon: "การ์ตูน",
 };
 
 /** Copy with `|` markers wraps only at those (see `ThaiPhrases`); plain copy renders as is. */
