@@ -21,7 +21,6 @@ import {
   Download,
   Heart,
   ImageIcon,
-  ListChecks,
   Pencil,
   PenLine,
   Trash2,
@@ -251,7 +250,7 @@ function HowMethod({
   tags: ReadonlyArray<string>;
 }) {
   return (
-    <div className="flex flex-col gap-3.5 rounded-[18px] bg-black/[0.22] p-4 ring-1 ring-white/10 ring-inset sm:row-span-4 sm:grid sm:grid-rows-subgrid sm:gap-3.5">
+    <div className="flex flex-col gap-3.5 rounded-[18px] bg-black/[0.22] p-4 ring-1 ring-white/10 ring-inset @xl/how:row-span-4 @xl/how:grid @xl/how:grid-cols-1 @xl/how:grid-rows-subgrid @xl/how:gap-3.5">
       <div className="flex items-center gap-2.5">
         <span className="flex size-9 flex-none items-center justify-center rounded-full bg-r-pri/14 text-r-pri">{icon}</span>
         <h3 className="min-w-0 flex-1 text-[1.0625rem] font-normal text-r-text">{title}</h3>
@@ -322,7 +321,8 @@ function StepTitle({
         >
           {n}
         </span>
-        <span>
+        {/* nowrap: keeps the "*" next to the title beside the template button on 320 px phones. */}
+        <span className="whitespace-nowrap">
           {children}
           {required ? <span className="text-r-pri"> *</span> : null}
         </span>
@@ -357,19 +357,27 @@ function ErrorBox({ children }: { children: ReactNode }) {
 type HbdUploadClientProps = {
   /** /upload/hbd/send: no way back to the site, only "send another card". */
   standalone?: boolean;
-  /** Cards sent so far (pending + approved), shown on the sent-list button. */
-  sentCount?: number;
 };
 
-/** Pill to the sent list (same look as the one on /upload/hbd). */
-const SENT_PILL = cn(
-  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[13.5px] text-r-text-2 ring-1 ring-r-text-2/35 transition-colors ring-inset hover:text-r-text hover:ring-r-pri/50",
-  FOCUS
-);
+/**
+ * "SAMPLE" across a template picture shown on the page. Only the picture on
+ * screen: the Download template file stays clean for fans to draw on.
+ */
+function SampleMark({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative [container-type:inline-size]">
+      {children}
+      <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center select-none">
+        <span className="-rotate-[18deg] text-[19cqw] leading-none font-black tracking-[0.06em] text-white/60 [-webkit-text-stroke:0.4cqw_rgba(217,70,122,0.7)]">
+          SAMPLE
+        </span>
+      </span>
+    </div>
+  );
+}
 
-export function HbdUploadClient({ standalone = false, sentCount = 0 }: HbdUploadClientProps) {
-  // Standalone (/upload/hbd/send) links stay inside /upload/hbd: no way into the main site.
-  const sentHref = standalone ? "/upload/hbd/sent" : "/hbd/2026/sent";
+// The sent list and its count are hidden (8 Dec): nobody sees how many cards came in.
+export function HbdUploadClient({ standalone = false }: HbdUploadClientProps) {
   const ids = useId();
   const [phase, setPhase] = useState<Phase>("intro");
   const [loading, setLoading] = useState(false);
@@ -792,7 +800,7 @@ export function HbdUploadClient({ standalone = false, sentCount = 0 }: HbdUpload
       href={HBD_CARD_TEMPLATE.path}
       download={HBD_CARD_TEMPLATE.filename}
       className={cn(
-        "inline-flex min-h-8 flex-none items-center gap-1.5 rounded-md text-[13.5px] text-r-text-2 hover:text-r-text lg:hidden",
+        "inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full bg-r-pri/14 px-3 text-[13.5px] font-semibold text-r-pri ring-1 ring-r-pri/60 transition-colors ring-inset hover:bg-r-pri/24 active:bg-r-pri/30 lg:hidden",
         FOCUS
       )}
     >
@@ -878,26 +886,16 @@ export function HbdUploadClient({ standalone = false, sentCount = 0 }: HbdUpload
           );
         })}
       </nav>
-      <Link href={sentHref} prefetch={false} className={cn(SENT_PILL, "max-lg:mt-4")}>
-        <ListChecks className="size-4 flex-none" aria-hidden />
-        <span>
-          ฮันนี่ที่ส่งการ์ดแล้ว
-          {sentCount > 0 ? (
-            <>
-              {" · "}
-              <span className="font-semibold text-[#ff6b9a] tabular-nums">{sentCount}</span> คน
-            </>
-          ) : null}
-        </span>
-      </Link>
       {phase === "form" ? (
         <div className={cn(R_CARD_CLASS, "hidden p-4 lg:block")}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={HBD_CARD_TEMPLATE.path}
-            alt="ตัวอย่างเทมเพลตการ์ดอวยพร"
-            className="h-auto w-full rounded-xl shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-white/10"
-          />
+          <SampleMark>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={HBD_CARD_TEMPLATE.path}
+              alt="ตัวอย่างเทมเพลตการ์ดอวยพร"
+              className="h-auto w-full rounded-xl shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-white/10"
+            />
+          </SampleMark>
           <a
             href={HBD_CARD_TEMPLATE.path}
             download={HBD_CARD_TEMPLATE.filename}
@@ -913,14 +911,15 @@ export function HbdUploadClient({ standalone = false, sentCount = 0 }: HbdUpload
 
   const intro = (
     <div className="space-y-3.5 lg:space-y-4">
-      <section className={CARD} aria-labelledby={`${ids}-how`}>
+      <section className={cn(CARD, "@container/how")} aria-labelledby={`${ids}-how`}>
         <h2 id={`${ids}-how`} className={cn(DISPLAY, "text-xl font-normal text-r-text sm:text-[1.375rem]")}>
           ส่งการ์ดได้ 2 แบบ
         </h2>
         <p className={cn(HINT, "mt-1.5")}>เลือกแบบที่ถนัดได้ตอนกรอกฟอร์ม · ทุกการ์ดใช้ Template เดียวกัน</p>
 
-        {/* Same frame for both: this explains the two ways, it is not a picker. */}
-        <div className="mt-5 grid gap-3.5 sm:grid-cols-2 sm:grid-rows-[auto_auto_auto_1fr]">
+        {/* Same frame for both: this explains the two ways, it is not a picker.
+            Side by side only when the box has room (container query), else stacked. */}
+        <div className="mt-5 grid gap-3.5 @xl/how:grid-cols-2 @xl/how:grid-rows-[auto_auto_auto_1fr]">
           <HowMethod
             icon={<PenLine className="size-[18px]" aria-hidden />}
             title="เขียนอวยพรบนเว็บ"
@@ -937,12 +936,14 @@ export function HbdUploadClient({ standalone = false, sentCount = 0 }: HbdUpload
             frameLabel="Card template"
             preview={
               <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={HBD_CARD_TEMPLATE.path}
-                  alt="Template การ์ดอวยพร"
-                  className="h-auto w-full rounded-lg ring-1 ring-white/10"
-                />
+                <SampleMark>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={HBD_CARD_TEMPLATE.path}
+                    alt="Template การ์ดอวยพร"
+                    className="h-auto w-full rounded-lg ring-1 ring-white/10"
+                  />
+                </SampleMark>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-white/[0.04] px-2.5 text-[12px] text-r-text-2">
                   <span className="min-w-0 flex-1 truncate">{HBD_CARD_TEMPLATE.filename}</span>
                   <span className="text-r-text-3">PNG</span>
@@ -1479,10 +1480,6 @@ export function HbdUploadClient({ standalone = false, sentCount = 0 }: HbdUpload
               </button>
             </>
           )}
-          <Link href={sentHref} prefetch={false} className={cn(SENT_PILL, "w-full justify-center")}>
-            <ListChecks className="size-4" aria-hidden />
-            ฮันนี่ที่ส่งการ์ดแล้ว
-          </Link>
         </div>
       </section>
     </div>

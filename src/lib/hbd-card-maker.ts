@@ -7,7 +7,8 @@
  * (falls back to per-character breaks where it is missing).
  *
  * Text sits on the cream paper of the template:
- * left 41% · top 27% · width 51% · height 47% of the image.
+ * left 41% · top 27% · width 51% · height 39% of the image
+ * (ends above the bear and cake of the 2026 template, 8 Dec).
  */
 import { HBD_CARD_TEMPLATE, HBD_IMAGE_SIZES, HBD_TEXT_LIMITS, clampText } from "@/lib/hbd-upload";
 import { thaiWordPieces } from "@/lib/thai-wrap";
@@ -36,7 +37,7 @@ export function normalizeCardMessage(text: string): string {
 /** Template aspect ratio (2840 × 2015). */
 export const HBD_CARD_RATIO = 2015 / 2840;
 
-const PAPER = { left: 0.41, top: 0.27, width: 0.51, height: 0.47 } as const;
+const PAPER = { left: 0.41, top: 0.27, width: 0.51, height: 0.39 } as const;
 const LINE_HEIGHT = 1.45;
 const SIGN_SCALE = 0.82;
 const MIN_FONT = 0.016;
