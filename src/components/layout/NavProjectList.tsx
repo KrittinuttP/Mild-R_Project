@@ -3,7 +3,9 @@
 import type { MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Music2 } from "lucide-react";
+import { BookOpen, Gamepad2, Music2 } from "lucide-react";
+
+import { ProtectedImage } from "@/components/media/ProtectedImage";
 
 import { CafeLensMark } from "@/components/projects/CafeLensMark";
 import { cn } from "@/lib/utils";
@@ -24,7 +26,12 @@ const CATEGORY_LABEL: Record<string, string> = {
   cafe: "คาเฟ่",
   fansong: "Fansong",
   mv: "Fansong",
+  game: "เกม",
+  webtoon: "Webtoon",
 };
+
+/** Placeholder icon when a project has no cover yet. */
+const CATEGORY_ICON = { game: Gamepad2, webtoon: BookOpen } as const;
 
 /** HBD: the whole card, landscape (25 Nov · was a square crop on the character). */
 const HBD_THUMB = "/assets/hbd/template/hbd-card-cover.jpg";
@@ -91,6 +98,7 @@ function Thumb({ project, size }: { project: ProjectItem; size: number }) {
   // HBD: the whole card. Cafe: the gold heart lens on the cafe's green (the wordmark is too small here).
   const isHbd = category === "hbd";
   const isCafe = category === "cafe";
+  const Icon = CATEGORY_ICON[category as keyof typeof CATEGORY_ICON] ?? Music2;
   return (
     <span className="flex shrink-0 items-center justify-center" style={{ width: slot }} aria-hidden>
       {isHbd ? (
@@ -107,6 +115,9 @@ function Thumb({ project, size }: { project: ProjectItem; size: number }) {
         >
           {isCafe ? (
             <CafeLensMark />
+          ) : project.cover?.startsWith("http") ? (
+            // External cover (YouTube thumbnail): plain img — next/image has no remotePatterns set up.
+            <ProtectedImage src={project.cover} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
           ) : project.cover ? (
             <Image
               src={project.cover}
@@ -119,7 +130,7 @@ function Thumb({ project, size }: { project: ProjectItem; size: number }) {
             />
           ) : (
             <span className="absolute inset-0 flex items-center justify-center text-r-text-2/60">
-              <Music2 className="size-[42%]" />
+              <Icon className="size-[42%]" />
             </span>
           )}
         </span>

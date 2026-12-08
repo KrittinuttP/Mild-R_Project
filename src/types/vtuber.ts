@@ -246,6 +246,74 @@ export interface ProjectItem {
   ctas?: ProjectCta[];
   /** Optional YouTube watch URL (e.g. MV pages) */
   youtubeUrl?: string;
+  /** Last line of the project card: what opening it gives (ดูคลิป · ดาวน์โหลดเกม …). */
+  cardAction?: string;
+  /** Labelled facts under the hero (แนวเกม · ความยาว · รองรับ …). */
+  facts?: ProjectFact[];
+  /** Title of the story teaser box over `body` (e.g. "เรื่องย่อ"); default "เกี่ยวกับโปรเจกต์". */
+  bodyTitle?: string;
+  /** One mint note under the story teaser (e.g. a content note). */
+  notice?: string;
+  /** Characters teaser (name + role; no pictures yet). */
+  cast?: ProjectCastMember[];
+  /** Teaser cards (e.g. what is in the cafe): title, one line, small tag. */
+  teaserCards?: ProjectTeaserCard[];
+  /** Title of the teaser cards box (default "ไฮไลต์"). */
+  teaserCardsTitle?: string;
+  /** Small note on the right of the teaser cards box. */
+  teaserCardsNote?: string;
+  /** Credits list (role → names); the page lists all of them in a scrolling box. */
+  credits?: ProjectCredit[];
+  /** "ดูแบบเต็ม" box: where the full thing is. No actions = shows "เร็ว ๆ นี้". */
+  full?: ProjectFull;
+  /** Other versions of the main clip (e.g. Instrumental): tabs under the player. */
+  moreVideos?: ProjectVideo[];
+  /** Song lyrics: one string, lines split by "\n", verses by a blank line. Shown only when set. */
+  lyrics?: string;
+}
+
+/** One labelled fact on a project page. */
+export interface ProjectFact {
+  label: string;
+  value: string;
+}
+
+/** One character in a project's teaser. */
+export interface ProjectCastMember {
+  name: string;
+  role?: string;
+  /** Square portrait (head + shoulders, transparent background). None = icon placeholder. */
+  image?: string;
+}
+
+/** One teaser card: title, one line of text, small tag. */
+export interface ProjectTeaserCard {
+  title: string;
+  text: string;
+  tag?: string;
+}
+
+/** The "ดูแบบเต็ม" box: 1st action = main button, 2nd = outline, rest = text links. */
+export interface ProjectFull {
+  /** Small line above the title (default "ดูแบบเต็ม"). */
+  eyebrow?: string;
+  title: string;
+  sub?: string;
+  actions: ProjectCta[];
+}
+
+/** Another YouTube clip of the project. */
+export interface ProjectVideo {
+  label: string;
+  url: string;
+  /** "15 Dec 2024" (English dates). */
+  date?: string;
+}
+
+/** One credit row: role → names. */
+export interface ProjectCredit {
+  role: string;
+  names: string;
 }
 
 /** Fan-facing calendar event (collab, cafe, stage, …) */

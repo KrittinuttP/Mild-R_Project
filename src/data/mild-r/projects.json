@@ -8,25 +8,65 @@
     "status": "upcoming",
     "year": 2026,
     "category": "cafe",
-    "highlights": [
-      "Caution Tape · เทปเตือนภัยรอบเขตหวงห้าม",
-      "Evidence Board · กระดานเบาะแสเชื่อมโยงคดี",
-      "Secret Case File · แฟ้มคดีลับแจกนักสืบฮันนี่"
-    ],
-    "body": [
-      "Mild-R: Sherlock Sweetie เป็นโปรเจกต์คาเฟ่ที่แฟนคลับจัดทำเองภายใต้ธีมสถานที่เกิดเหตุลึกลับ — ไม่ใช่โครงการทางการ",
-      "ดูโปรโมทเต็มที่หน้า Cafe และติดตามข่าวคาเฟ่ได้ที่ @Mild_Honeycomb บน X"
-    ],
+    "body": [],
     "cta": {
-      "label": "ดูหน้าโปรโมท Cafe",
+      "label": "ไปหน้าคาเฟ่",
       "url": "/cafe"
     },
-    "ctas": [
+    "cardAction": "ดูหน้าคาเฟ่",
+    "cover": "/assets/projects/cafe-cover.jpg",
+    "facts": [
       {
-        "label": "ติดตามข่าวคาเฟ่บน X",
-        "url": "https://x.com/Mild_Honeycomb"
+        "label": "วันจัดงาน",
+        "value": "Sun 6 Dec 2026"
+      },
+      {
+        "label": "เวลา",
+        "value": "09:00–17:00"
+      },
+      {
+        "label": "สถานที่",
+        "value": "Sociefee x Chouxstory (MRT หัวลำโพง)"
       }
-    ]
+    ],
+    "teaserCardsTitle": "ในคาเฟ่มีอะไรบ้าง",
+    "teaserCardsNote": "รายละเอียดเต็มอยู่ที่หน้าคาเฟ่",
+    "teaserCards": [
+      {
+        "title": "เสบียงนักสืบ",
+        "text": "คุกกี้ Mild & Honey · ชีสพาย Sherlock Berry",
+        "tag": "จำนวนจำกัด"
+      },
+      {
+        "title": "ภารกิจพิเศษ 4 ภารกิจ",
+        "text": "เติมพลังนักสืบ · รายงานจากที่เกิดเหตุ · ฝากคำอวยพรถึงมายด์ · ไขปริศนาประจำคดี",
+        "tag": "ทำสำเร็จ รับของทันที"
+      },
+      {
+        "title": "แฟ้มคดี",
+        "text": "ตามหา QR หลักฐาน 5 จุดที่ซ่อนอยู่ในคาเฟ่ แล้วสแกนเก็บให้ครบบนเว็บ",
+        "tag": "ภารกิจ 04"
+      },
+      {
+        "title": "Case Closed!",
+        "text": "ครบ 4 ภารกิจ ลุ้นรับรางวัลใหญ่",
+        "tag": "ประกาศผล 16:00"
+      }
+    ],
+    "full": {
+      "title": "ดูหน้าคาเฟ่แบบเต็ม",
+      "sub": "เมนู ภารกิจ ประกาศ และคลิปของคาเฟ่",
+      "actions": [
+        {
+          "label": "ไปหน้าคาเฟ่",
+          "url": "/cafe"
+        },
+        {
+          "label": "ติดตามข่าวคาเฟ่บน X",
+          "url": "https://x.com/Mild_Honeycomb"
+        }
+      ]
+    }
   },
   {
     "id": "fansong",
@@ -39,7 +79,8 @@
     "category": "fansong",
     "body": [
       "พื้นที่สำหรับเพลง|จากแฟนคลับ ลิงก์รับชม|และเบื้องหลัง|จะตามมาเร็ว ๆ นี้"
-    ]
+    ],
+    "cardAction": "ดูรายละเอียด"
   },
   {
     "id": "hbd",
@@ -69,6 +110,174 @@
         "label": "ส่งการ์ดอวยพร",
         "url": "/hbd/2026/upload"
       }
+    ],
+    "cardAction": "อ่านคำอวยพร"
+  },
+  {
+    "id": "webtoon",
+    "slug": "webtoon",
+    "title": "Webtoon",
+    "summary": "เว็บตูนที่แฟนคลับ|ทำให้มายด์อาร์",
+    "status": "ended",
+    "year": 2025,
+    "category": "webtoon",
+    "body": [],
+    "cardAction": "ดูรายละเอียด",
+    "facts": [
+      {
+        "label": "ประเภท",
+        "value": "Webtoon"
+      },
+      {
+        "label": "จำนวนตอน",
+        "value": "ตอนเดียวจบ"
+      },
+      {
+        "label": "ปี",
+        "value": "2025"
+      }
+    ],
+    "full": {
+      "title": "อ่าน Webtoon เต็มเรื่อง",
+      "sub": "ตอนเดียวจบ · เปิดในแท็บใหม่",
+      "actions": []
+    }
+  },
+  {
+    "id": "mys-mild",
+    "slug": "mys-mild",
+    "title": "My's Mild",
+    "titleLocal": "มายด์ของฉัน",
+    "summary": "Fansong วันเกิด|ที่แฟนคลับทำเป็นของขวัญ|ให้มายด์อาร์ ใน Mild-R Birthday Project 2024",
+    "cover": "https://i.ytimg.com/vi/mBOyUbs5rLo/maxresdefault.jpg",
+    "status": "ended",
+    "year": 2024,
+    "category": "fansong",
+    "body": [],
+    "youtubeUrl": "https://www.youtube.com/watch?v=mBOyUbs5rLo",
+    "cardAction": "ดูคลิป",
+    "facts": [
+      {
+        "label": "ปล่อยคลิป",
+        "value": "12 Dec 2024"
+      },
+      {
+        "label": "ช่อง",
+        "value": "KiwaPawari Ch."
+      },
+      {
+        "label": "เวอร์ชัน",
+        "value": "Fansong · Instrumental"
+      }
+    ],
+    "credits": [
+      {
+        "role": "Vocals",
+        "names": "Kiwaawa, Haruki, TelTriNo, KornDva, Kochujang, Mr.GameFamer"
+      },
+      {
+        "role": "Music · Lyrics · Arrangement · Harmony guide",
+        "names": "SKYLERcvc"
+      },
+      {
+        "role": "Mix & Mastering",
+        "names": "P.S.Mark"
+      },
+      {
+        "role": "Illustration",
+        "names": "Y4_YII, JUST ART"
+      },
+      {
+        "role": "Movie",
+        "names": "Meow Shorthair"
+      },
+      {
+        "role": "Project members",
+        "names": "KornDva, Kochujang, Kiwaawa, Haruki, Mr.GameFamer, Chokobo, chinno121, TelTriNo"
+      }
+    ],
+    "lyrics": "[Verse1]\nช่วงเวลาพลบค่ำกำลังมา\nเป็นเวลาที่ฉันมักจะเฝ้าพรรณนาถึงเธอ โอ้มาย\nฉันคิดถึงทุกท่าทางแววตา ฉันจะหาใครที่มันเหมือนกับเธอ ไม่มี อีกแล้ว\n\nI'm a honey ฉันคนนี้ ถึงไม่มีอะไรพิเศษ ไม่มีเวทย์มนตร์จะเสก\nแต่อยากให้ลองรัก ถึงไม่มากมายนักแต่ฉันจะมอบให้เธอทั้งใจ\nu yeh e คิดถึงเธอ Everyday i just wanna say \nว่า Love you ได้ไหมเธอ\n\n[Pre-Chorus]\nOh มาย Only you แค่อยากให้เธอได้รู้ว่า มุมุ นะเธอ อย่าปล่อยเบลอให้คิดไปไกล\nมันจะดีต่อใจหากเธอรับรักนี้ ฉันเองมีวิธีที่จะดูแลหัวใจของเธอให้ปลอดภัย\n\n[Chorus]\nOh มาย my mind ทุกห้องของหัวใจมันมีแค่เธออ่ะรู้บ้างไหม\nมาย my mind คิดถึงเธอทีไรก็ใจเต้นแรงทุกที\nให้เธอลองดู ให้ฉันเป็น your honey และเธอก็เป็น my boo\nวันนั้นเธอจะได้รู้ว่าฉันรักแค่ you จะรู้ตัวเองบ้างไหม\nตรงนี้มีใครที่คอยเทคแคร์ และแอบรักเธอห่างๆ\n\n[Verse2]\noh yeah ฉันจะมองทางไปซ้ายทางขวาจะหันหน้าไปทางไหน\nฉันไม่ได้หาใคร ฉันแค่มองหาคนดี ที่จะเป็นคนนี้ของหัวใจ that right\nจะไม่สนใครจะว่ายังไง ความในใจมันกำลังที่จะลุกเป็นไฟ\nหมดทุกห้องหัวใจพร้อมเปิดรับให้เธอเข้ามา\n\n[Pre-Chorus]\nOh มาย Only you แค่อยากให้เธอได้รู้ว่า มุมุ นะเธอ อย่าปล่อยเบลอให้คิดไปไกล\nมันจะดีต่อใจหากเธอรับรักนี้ ฉันเองมีวิธีที่จะดูแลหัวใจของเธอให้ปลอดภัย\n\n[Chorus]\nOh มาย my mind ทุกห้องของหัวใจมันมีแค่เธออ่ะรู้บ้างไหม\nมาย my mind คิดถึงเธอทีไรก็ใจเต้นแรงทุกที\nให้เธอลองดู ให้ฉันเป็น your honey และเธอก็เป็น my boo\nวันนั้นเธอจะได้รู้ว่าฉันรักแค่ you จะรู้ตัวเองบ้างไหม\nตรงนี้มีใครที่คอยเทคแคร์ และแอบรักเธอห่างๆ",
+    "moreVideos": [
+      {
+        "label": "Instrumental",
+        "url": "https://www.youtube.com/watch?v=0vywMzOWgZ8",
+        "date": "15 Dec 2024"
+      }
     ]
+  },
+  {
+    "id": "honey-reverse",
+    "slug": "honey-reverse",
+    "title": "HoneyReverse",
+    "titleLocal": "เกม Visual Novel",
+    "summary": "รับบทผู้จัดการ|ร้านคาเฟ่โรลเพลย์ ที่ได้พบกับมายด์อาร์|และรับเข้ามาเป็นพนักงาน",
+    "status": "ended",
+    "year": 2024,
+    "category": "game",
+    "body": [
+      "ผู้เล่น|จะได้รับบทเป็น “ผู้จัดการ|ร้านคาเฟ่|โรลเพลย์” ซึ่งมี|พนักงาน|ในร้าน|อีก 2 คน คือ|ซึรุรุ|และ|เดบิรุน ตอนนี้|ในร้าน|พนักงาน|ที่มีอยู่เดิม|ไม่เพียงพอ จึงต้องการ|พนักงาน|เพิ่ม จนกระทั่ง|เรา|ได้พบกับ “มายด์อาร์” และ|ได้รับ|มาเป็น|พนักงาน เรื่องราว|ต่อจากนี้|จะเป็น|ยังไง|ต่อไป",
+      "เรื่องราว|หลังจากนั้น|จะดำเนิน|ภายในร้าน|เป็นหลัก แต่จะ|มีไป|สถานที่|อื่นบ้าง อาทิ สวนสัตว์ ออนเซน"
+    ],
+    "cta": {
+      "label": "ดาวน์โหลดเกม",
+      "url": "#full"
+    },
+    "cardAction": "ดาวน์โหลดเกม",
+    "facts": [
+      {
+        "label": "แนวเกม",
+        "value": "Visual Novel · Comedy · Romance"
+      },
+      {
+        "label": "ความยาว",
+        "value": "ประมาณ 3 ชั่วโมง"
+      },
+      {
+        "label": "รองรับ",
+        "value": "Windows"
+      }
+    ],
+    "bodyTitle": "เรื่องย่อ",
+    "notice": "ในตัวเกมไม่มีส่วนของสัตว์ประเภทงู",
+    "cast": [
+      {
+        "name": "ฮันนี่",
+        "role": "ผู้จัดการร้าน · ตัวผู้เล่น"
+      },
+      {
+        "name": "มายด์",
+        "role": "พนักงานใหม่",
+        "image": "/assets/projects/honey-reverse/mild.webp"
+      },
+      {
+        "name": "เดบิรุน",
+        "role": "พนักงานในร้าน",
+        "image": "/assets/projects/honey-reverse/debirun.webp"
+      },
+      {
+        "name": "ซึรุ",
+        "role": "พนักงานในร้าน",
+        "image": "/assets/projects/honey-reverse/tsuru.webp"
+      }
+    ],
+    "full": {
+      "title": "ดาวน์โหลดไปเล่นเต็มเรื่อง",
+      "sub": "ประมาณ 3 ชั่วโมง · Windows · มีคู่มือติดตั้ง 8 หน้า (PDF)",
+      "actions": [
+        {
+          "label": "ดาวน์โหลด (ZIP) · v1.69",
+          "url": "https://drive.google.com/file/d/1QEfrp9qfa-SJmCzU84suoHXGNTyN4nrY/view"
+        },
+        {
+          "label": "ตัวติดตั้ง (.exe)",
+          "url": "https://drive.google.com/file/d/1RUEhv37lbJ7ZOnin51-VuVbyJNTr-NCP/view"
+        },
+        {
+          "label": "คู่มือติดตั้ง (PDF)",
+          "url": "https://drive.google.com/file/d/1UmPORdZgySD8mJe1wT4yL-K7hSYh0DjC/view"
+        }
+      ]
+    },
+    "cover": "/assets/projects/honey-reverse-cover.jpg"
   }
 ]

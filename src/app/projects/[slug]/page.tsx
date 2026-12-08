@@ -69,7 +69,7 @@ export default async function ProjectSlugPage({ params }: ProjectPageProps) {
         ) : (
           <>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[22rem] bg-[radial-gradient(ellipse_at_70%_0%,rgba(242,67,125,0.14),transparent_50%)]" />
-            <ProjectDetail project={project} />
+            <ProjectDetail project={project} data={mildRData} />
           </>
         )}
       </main>
