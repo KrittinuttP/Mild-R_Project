@@ -5,7 +5,7 @@
     "title": "Mild-R: Sherlock Sweetie",
     "titleLocal": "คาเฟ่วันเกิดของนักสืบ Mild-R",
     "summary": "คาเฟ่ธีมสถานที่เกิดเหตุลึกลับที่แฟนคลับ Honeycomb จัดทำเอง — ไขปริศนาจากเมนู เก็บกู้เบาะแส และโซนถ่ายรูป",
-    "status": "upcoming",
+    "status": "ended",
     "year": 2026,
     "category": "cafe",
     "body": [],
@@ -85,7 +85,7 @@
   {
     "id": "hbd",
     "slug": "hbd",
-    "title": "คำอวยพรวันเกิด",
+    "title": "HBD Card 2026",
     "titleLocal": "สุขสันต์วันเกิด Mild-R",
     "summary": "รวมคำอวยพรวันเกิดจากฮันนี่ถึง Mild-R ในโอกาส 12\u00a0Dec\u00a02026",
     "cover": "/assets/hbd/template/hbd-card-template.png",
