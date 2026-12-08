@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Heart } from "lucide-react";
 
 import { GATE_SPARKLES, Sparkles } from "@/components/hbd/HbdScroll";
-import { HbdStandaloneBar } from "@/components/hbd/HbdStandaloneBar";
 import { mildRData } from "@/data/vtuber-data";
 import { heroNameFont } from "@/lib/hero-fonts";
 import { cn } from "@/lib/utils";
@@ -20,14 +19,14 @@ const FOCUS =
 /**
  * Standalone entry (the link shared with fans): same gate look as /hbd/2026
  * and one way on: send a card. No count and no sent list (closed 8 Dec). No link to the main site.
+ * No logo bar (8 Dec): the big "Happy Birthday · สุขสันต์วันเกิด Mild-R" already names the page.
  */
 export default function StandaloneHbdChooserPage() {
   const { hbd } = mildRData;
 
   return (
     <>
-      <HbdStandaloneBar />
-      <section className="relative flex min-h-[calc(100dvh-3.5rem)] flex-col items-center justify-center overflow-hidden px-4 py-16 text-center text-r-text sm:min-h-[calc(100dvh-4rem)] sm:px-10">
+      <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-16 text-center text-r-text sm:px-10">
         <div
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_42%,rgba(242,67,125,0.24),transparent_70%)]"
           aria-hidden
