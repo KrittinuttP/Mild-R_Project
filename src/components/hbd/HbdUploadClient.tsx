@@ -359,23 +359,6 @@ type HbdUploadClientProps = {
   standalone?: boolean;
 };
 
-/**
- * "SAMPLE" across a template picture shown on the page. Only the picture on
- * screen: the Download template file stays clean for fans to draw on.
- */
-function SampleMark({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative [container-type:inline-size]">
-      {children}
-      <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center select-none">
-        <span className="-rotate-[18deg] text-[19cqw] leading-none font-black tracking-[0.06em] text-white/60 [-webkit-text-stroke:0.4cqw_rgba(217,70,122,0.7)]">
-          SAMPLE
-        </span>
-      </span>
-    </div>
-  );
-}
-
 // The sent list and its count are hidden (8 Dec): nobody sees how many cards came in.
 export function HbdUploadClient({ standalone = false }: HbdUploadClientProps) {
   const ids = useId();
@@ -888,14 +871,14 @@ export function HbdUploadClient({ standalone = false }: HbdUploadClientProps) {
       </nav>
       {phase === "form" ? (
         <div className={cn(R_CARD_CLASS, "hidden p-4 lg:block")}>
-          <SampleMark>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={HBD_CARD_TEMPLATE.path}
-              alt="ตัวอย่างเทมเพลตการ์ดอวยพร"
-              className="h-auto w-full rounded-xl shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-white/10"
-            />
-          </SampleMark>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={HBD_CARD_TEMPLATE.samplePath}
+            alt="ตัวอย่างเทมเพลตการ์ดอวยพร"
+            width={1400}
+            height={993}
+            className="h-auto w-full rounded-xl shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-white/10"
+          />
           <a
             href={HBD_CARD_TEMPLATE.path}
             download={HBD_CARD_TEMPLATE.filename}
@@ -936,14 +919,14 @@ export function HbdUploadClient({ standalone = false }: HbdUploadClientProps) {
             frameLabel="Card template"
             preview={
               <>
-                <SampleMark>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={HBD_CARD_TEMPLATE.path}
-                    alt="Template การ์ดอวยพร"
-                    className="h-auto w-full rounded-lg ring-1 ring-white/10"
-                  />
-                </SampleMark>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={HBD_CARD_TEMPLATE.samplePath}
+                  alt="Template การ์ดอวยพร"
+                  width={1400}
+                  height={993}
+                  className="h-auto w-full rounded-lg ring-1 ring-white/10"
+                />
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-white/[0.04] px-2.5 text-[12px] text-r-text-2">
                   <span className="min-w-0 flex-1 truncate">{HBD_CARD_TEMPLATE.filename}</span>
                   <span className="text-r-text-3">PNG</span>

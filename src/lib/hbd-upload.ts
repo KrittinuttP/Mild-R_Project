@@ -2,6 +2,11 @@
 export const HBD_CARD_TEMPLATE = {
   path: "/assets/hbd/template/hbd-card-template.png",
   filename: "mild-r-hbd-card-template.png",
+  /**
+   * Picture shown on the page: the template with "SAMPLE" baked into the file
+   * (1400 px JPEG), so a saved picture still says SAMPLE. Download uses `path`.
+   */
+  samplePath: "/assets/hbd/template/hbd-card-sample.jpg",
   /** Suggested art size for the downloadable template (not enforced on upload) */
   suggestedWidth: 1080,
   suggestedHeight: 1350,
