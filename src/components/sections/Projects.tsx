@@ -40,8 +40,9 @@ export function whenLine(project: ProjectItem, data: VtuberProfile): string | nu
   const year = project.year ? String(project.year) : null;
   switch (project.category.toLowerCase()) {
     case "cafe": {
-      const open = enDate(data.cafe.dispatch?.schedule?.startsAt, false);
-      return open ? `เปิด ${open}` : year;
+      // The day the cafe opened, with the year (it is over now — no "เปิด").
+      const day = enDate(data.cafe.dispatch?.schedule?.startsAt, true);
+      return day ?? year;
     }
     case "hbd":
       return data.basic.birthdayLabel ?? year;

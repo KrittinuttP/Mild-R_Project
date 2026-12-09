@@ -45,11 +45,11 @@ function navProject(project: ProjectItem, data: VtuberProfile): NavProject {
   let meta = kind;
   let dot: NavProject["dot"] = null;
   if (open) {
-    meta = category === "hbd" ? "เปิดรับการ์ดอวยพร" : "เปิดรับอยู่";
+    meta = category === "hbd" ? "เปิดรับการ์ดอวยพร" : "เปิดรับแล้ว";
     dot = "open";
   } else if (project.status === "upcoming") {
     const date = category === "cafe" ? shortDate(data.cafe.dispatch?.schedule?.startsAt) : null;
-    meta = date ? `เร็วๆ นี้ · ${date}` : "เร็วๆ นี้";
+    meta = date ? `เร็ว ๆ นี้ · ${date}` : "เร็ว ๆ นี้";
     dot = "soon";
   }
 

@@ -285,7 +285,7 @@ export function ProjectDetail({ project, data }: ProjectDetailProps) {
               {teaserCards.map((card) => (
                 <li key={card.title} className="r-card flex flex-col rounded-2xl p-5">
                   <h3 className="text-base font-medium text-r-text">{card.title}</h3>
-                  <p className="mt-2 flex-1 text-[0.875rem] leading-relaxed text-r-text-2">{card.text}</p>
+                  <p className="mt-2 flex-1 text-[0.875rem] leading-relaxed text-r-text-2">{phrased(card.text)}</p>
                   {card.tag ? (
                     <span className="mt-4 inline-flex h-6 self-start items-center rounded-full bg-r-acc/12 px-2.5 text-xs text-r-acc ring-1 ring-r-acc/30 ring-inset">
                       {card.tag}

@@ -23,7 +23,7 @@ export const metadata: Metadata = PROJECTS_COMING_SOON
     }
   : {
       title: `${PROJECTS_TITLE} | Mild-R Fanclub`,
-      description: "โปรเจกต์ที่ฮันนี่จัดทำเพื่อ Mild-R เช่น Cafe และ Fansong",
+      description: "โปรเจกต์ที่ฮันนี่ทำให้ Mild-R",
     };
 
 export default function ProjectsPage() {
