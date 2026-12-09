@@ -117,6 +117,8 @@ export function ProjectDetail({ project, data }: ProjectDetailProps) {
         }
       : undefined);
   const fullActions = full?.actions ?? [];
+  // Button rule: the hero button is what a fan can do now (or a jump to the "full" card that holds it);
+  // the "full" card never repeats the hero's destination, it is the other path (e.g. cafe → follow on X).
   const heroCta: ProjectCta | undefined =
     project.cta ?? (isSong && tracks.length > 0 ? { label: "ฟังเพลง", url: "#full" } : undefined);
   const others = relatedProjects(project, data.projects);
@@ -261,7 +263,8 @@ export function ProjectDetail({ project, data }: ProjectDetailProps) {
         ) : null}
 
         {boxes.length > 0 ? (
-          <div className={cn("mt-6 grid gap-4 sm:gap-5", boxes.length > 1 && "md:grid-cols-2")}>{boxes}</div>
+          // 40px under the fact strip, the same step as the other sections of the page
+          <div className={cn("mt-10 grid gap-4 sm:gap-5", boxes.length > 1 && "md:grid-cols-2")}>{boxes}</div>
         ) : null}
 
         {teaserCards.length > 0 ? (
