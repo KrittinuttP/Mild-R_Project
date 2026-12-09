@@ -32,7 +32,7 @@ export function shortDate(iso: string | undefined) {
  */
 function isOpenForSubmissions(project: ProjectItem) {
   if (project.status !== "active") return false;
-  return Boolean(project.ctas?.some((c) => c.url.startsWith("/") && c.url.includes("upload")));
+  return [project.cta, ...(project.ctas ?? [])].some((c) => c?.url.startsWith("/") && c.url.includes("upload"));
 }
 
 function navProject(project: ProjectItem, data: VtuberProfile): NavProject {

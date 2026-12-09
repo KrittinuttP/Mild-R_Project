@@ -6,7 +6,6 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MediaProtection } from "@/components/media/MediaProtection";
 import { stripThaiBreaks } from "@/components/common/ThaiPhrases";
-import { HbdProjectDetail } from "@/components/projects/HbdProjectDetail";
 import { ProjectDetail } from "@/components/projects/ProjectDetail";
 import {
   PROJECTS_DESCRIPTION,
@@ -56,8 +55,6 @@ export default async function ProjectSlugPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  const isHbd =
-    project.slug === "hbd" || project.category.toLowerCase() === "hbd";
   return (
     <>
       <MediaProtection />
@@ -65,9 +62,8 @@ export default async function ProjectSlugPage({ params }: ProjectPageProps) {
       <main className="relative flex-1 bg-r-bg text-r-text">
         {PROJECTS_COMING_SOON ? (
           <ProjectsComingSoonPage />
-        ) : isHbd ? (
-          <HbdProjectDetail project={project} />
         ) : (
+          // 9 Dec: HBD uses the same project page as the rest (HbdProjectDetail is no longer used).
           <>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[22rem] bg-[radial-gradient(ellipse_at_70%_0%,rgba(242,67,125,0.14),transparent_50%)]" />
             <ProjectDetail project={project} data={mildRData} />

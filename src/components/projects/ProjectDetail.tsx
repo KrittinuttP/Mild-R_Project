@@ -254,7 +254,7 @@ export function ProjectDetail({ project, data }: ProjectDetailProps) {
                 )}
               >
                 <dt className="text-[0.8125rem] text-r-text-3">{fact.label}</dt>
-                <dd className="mt-1 text-[0.9375rem] text-r-text sm:text-base">{fact.value}</dd>
+                <dd className="mt-1 text-[0.9375rem] text-r-text sm:text-base">{phrased(fact.value)}</dd>
               </div>
             ))}
           </dl>
@@ -272,7 +272,13 @@ export function ProjectDetail({ project, data }: ProjectDetailProps) {
               </h2>
               {project.teaserCardsNote ? <p className="text-sm text-r-text-3">{project.teaserCardsNote}</p> : null}
             </div>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            <ul
+              className={cn(
+                "mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4",
+                // 4 cards (cafe) → 4 across; 3 → 3; 2 (HBD) → 2 across, so the row is never half empty.
+                teaserCards.length >= 4 ? "lg:grid-cols-4" : teaserCards.length === 3 && "lg:grid-cols-3"
+              )}
+            >
               {teaserCards.map((card) => (
                 <li key={card.title} className="r-card flex flex-col rounded-2xl p-5">
                   <h3 className="text-base font-medium text-r-text">{card.title}</h3>
