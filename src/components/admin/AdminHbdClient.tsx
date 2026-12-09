@@ -37,6 +37,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { HbdSubmissionRow } from "@/lib/hbd-submissions-store";
+import { HBD_AVATAR_DEFAULT } from "@/lib/hbd-upload";
 import { R_CTA_OUTLINE_CLASS, R_CTA_PRIMARY_CLASS, R_EYEBROW_CLASS } from "@/lib/site-ui";
 import { cn } from "@/lib/utils";
 
@@ -494,7 +495,7 @@ export function AdminHbdClient() {
                     <div className="flex items-center gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={item.avatar_url || "/assets/hbd/default-avatar.png"}
+                        src={item.avatar_url || HBD_AVATAR_DEFAULT}
                         alt=""
                         className="size-11 rounded-full border border-r-pri/40 object-cover shadow-sm"
                       />
@@ -682,7 +683,7 @@ export function AdminHbdClient() {
                 <div className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={row.avatar_url || "/assets/hbd/default-avatar.png"}
+                    src={row.avatar_url || HBD_AVATAR_DEFAULT}
                     alt=""
                     className="size-11 rounded-full object-cover ring-1 ring-r-pri/40"
                   />

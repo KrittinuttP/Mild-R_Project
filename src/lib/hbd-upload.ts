@@ -21,7 +21,8 @@ export const HBD_CARD_TEMPLATE = {
   accept: "image/jpeg,image/png,image/webp",
 } as const;
 
-export const HBD_AVATAR_DEFAULT = "/assets/hbd/default-avatar.png";
+/** Picture for a fan (ฮันนี่) who sends a card without a profile picture: the bandaged bear. */
+export const HBD_AVATAR_DEFAULT = "/assets/hbd/default-avatar-bear.jpg";
 
 export const HBD_AVATAR_LIMITS = {
   maxSourceBytes: 10 * 1024 * 1024,
