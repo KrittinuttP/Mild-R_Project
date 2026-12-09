@@ -19,15 +19,6 @@ import { getYoutubeVideoId } from "@/lib/youtube";
 import { cn } from "@/lib/utils";
 import type { ProjectCta, ProjectFull, ProjectItem, VtuberProfile } from "@/types/vtuber";
 
-const CATEGORY_LABEL: Record<string, string> = {
-  cafe: "Cafe",
-  fansong: "Fansong",
-  hbd: "Birthday",
-  mv: "Fansong",
-  game: "Game",
-  webtoon: "การ์ตูน",
-};
-
 /** Copy with `|` markers wraps only at those (see `ThaiPhrases`); plain copy renders as is. */
 function phrased(text: string) {
   return text.includes(THAI_BREAK) ? <ThaiPhrases text={text} /> : text;
@@ -90,8 +81,8 @@ type ProjectDetailProps = {
  */
 export function ProjectDetail({ project, data }: ProjectDetailProps) {
   const categoryKey = project.category.toLowerCase();
-  const categoryLabel = CATEGORY_LABEL[categoryKey] ?? project.category;
-  const { icon: CategoryIcon } = categoryOf(project);
+  // Same English tag as the cards and the header menu (ProjectCover · 9 Dec).
+  const { label: categoryLabel, icon: CategoryIcon } = categoryOf(project);
 
   const mainVideoId = getYoutubeVideoId(project.youtubeUrl);
   const moreVideos = project.moreVideos ?? [];

@@ -4,13 +4,14 @@ import { ProtectedImage } from "@/components/media/ProtectedImage";
 import { cn } from "@/lib/utils";
 import type { ProjectItem } from "@/types/vtuber";
 
+/** Category tags in English everywhere (9 Dec): cards, header menu, project pages. */
 const CATEGORY: Record<string, { label: string; icon: LucideIcon }> = {
-  hbd: { label: "วันเกิด", icon: Cake },
-  cafe: { label: "คาเฟ่", icon: Coffee },
+  hbd: { label: "Birthday", icon: Cake },
+  cafe: { label: "Cafe", icon: Coffee },
   fansong: { label: "Fansong", icon: Music2 },
   mv: { label: "Fansong", icon: Music2 },
-  game: { label: "เกม", icon: Gamepad2 },
-  webtoon: { label: "การ์ตูน", icon: BookOpen },
+  game: { label: "Game", icon: Gamepad2 },
+  webtoon: { label: "Comic", icon: BookOpen },
 };
 export const categoryOf = (project: ProjectItem) =>
   CATEGORY[project.category.toLowerCase()] ?? { label: project.category, icon: Music2 };
