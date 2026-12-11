@@ -639,6 +639,37 @@ function CaseEntryPlate({ entry }: { entry: CafeCaseEntry }) {
   );
 }
 
+/** Way in to the online case file (/cafe/hunt/online): find the 5 Mild-R stickers in the cafe-day photos. */
+function OnlineCasePlate() {
+  return (
+    <div className="mt-8 flex flex-col gap-4 border border-cafe-gold/55 bg-cafe-void p-4 shadow-[0_12px_22px_rgba(0,0,0,0.45)] outline outline-1 outline-offset-4 outline-cafe-gold/20 sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5">
+      <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center sm:gap-5">
+        <span
+          className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-cafe-gold/75 bg-cafe-cream sm:size-14"
+          aria-hidden
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/cafe/online/clue-sticker.webp" alt="" width={30} height={48} className="mt-1.5 h-[115%] w-auto" />
+        </span>
+        <div className="min-w-0">
+          <p className={LABEL}>Case File · Online</p>
+          <p className={cn(THAI, "mt-1 text-lg font-bold text-cafe-cream sm:text-xl")}>แฟ้มภารกิจของนักสืบ online</p>
+          <p className="mt-1 text-sm leading-relaxed text-cafe-text sm:text-[15px]">
+            ตามหามายด์ทั้ง 5 ตัวที่ซ่อนอยู่ในคาเฟ่
+          </p>
+        </div>
+      </div>
+      <Link href="/cafe/hunt/online" className={cn(GOLD_BUTTON, "min-h-12 shrink-0 px-6 text-base sm:w-auto")}>
+        <svg viewBox="0 10 64 112" className="h-4 w-auto fill-cafe-ink" aria-hidden>
+          <path d={KEYHOLE} />
+        </svg>
+        เข้าแฟ้มคดี
+        <ChevronRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
+      </Link>
+    </div>
+  );
+}
+
 /** Timeline entry for a mission: the green, gold-framed box of the mission panels; the whole box opens its mission card. */
 function MissionLogCard({ item, title, number }: { item: CafeScheduleItem; title: string; number?: string }) {
   const body = (
@@ -711,6 +742,7 @@ export function CafeActivities({
           stamp={schedule.stamp ?? `${schedule.items.length} Entries`}
         />
       ) : null}
+      <OnlineCasePlate />
       {showMissions && cafe.operations?.caseEntry ? <CaseEntryPlate entry={cafe.operations.caseEntry} /> : null}
 
 

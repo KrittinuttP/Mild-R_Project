@@ -50,7 +50,7 @@ export type CafeSealedNav = {
   menu: boolean;
   venue: boolean;
   activities: boolean;
-  /** Missions sealed: the mission file button is hidden. */
+  /** Missions sealed. The gold header button now goes to the online case file and no longer reads this. */
   missions?: boolean;
   goods: boolean;
   story: boolean;
@@ -107,12 +107,13 @@ export function CafeHeader({
       : link
   );
 
-  // Gold button to the mission file (/cafe/hunt): the way in to the four missions and the prize entry.
-  const showCaseFile = !sealed?.missions;
-  const onCaseFile = pathname?.startsWith("/cafe/hunt") ?? false;
+  // Gold button to the online case file (/cafe/hunt/online): the event day is over, so the way in now
+  // goes to the online game (always open), not the on-site missions.
+  const showCaseFile = true;
+  const onCaseFile = pathname?.startsWith("/cafe/hunt/online") ?? false;
   const caseFileButton = (className: string) => (
     <Link
-      href="/cafe/hunt"
+      href="/cafe/hunt/online"
       onClick={() => setOpen(false)}
       aria-current={onCaseFile ? "page" : undefined}
       className={cn(
@@ -124,7 +125,7 @@ export function CafeHeader({
       <svg viewBox="0 10 64 112" className="h-3.5 w-auto fill-cafe-ink" aria-hidden>
         <path d={KEYHOLE} />
       </svg>
-      แฟ้มภารกิจ
+      แฟ้มคดีออนไลน์
     </Link>
   );
 
@@ -290,7 +291,7 @@ export function CafeHeader({
         >
           {showCaseFile ? (
             <Link
-              href="/cafe/hunt"
+              href="/cafe/hunt/online"
               aria-current={onCaseFile ? "page" : undefined}
               onClick={() => setOpen(false)}
               className="flex min-h-[52px] items-center justify-center gap-2.5 bg-[linear-gradient(180deg,#d6b25e,var(--color-cafe-gold)_55%,#b88f3a)] px-4 text-cafe-ink shadow-[0_10px_22px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,240,200,0.5)] transition hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
@@ -298,8 +299,8 @@ export function CafeHeader({
               <svg viewBox="0 10 64 112" className="h-4 w-auto fill-cafe-ink" aria-hidden>
                 <path d={KEYHOLE} />
               </svg>
-              <span className={cn(THAI, "text-[17px] font-bold")}>แฟ้มภารกิจ</span>
-              <span className={cn(THAI, "text-[13px] font-medium opacity-80")}>· เช็กภารกิจ ลงชื่อลุ้นรางวัล</span>
+              <span className={cn(THAI, "text-[17px] font-bold")}>แฟ้มคดีออนไลน์</span>
+              <span className={cn(THAI, "text-[13px] font-medium opacity-80")}>· ตามหามายด์ 5 ตัว</span>
             </Link>
           ) : null}
           <ul className="mt-2.5 divide-y divide-cafe-gold/18">

@@ -52,8 +52,9 @@ type SceneViewerProps = {
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;
 const STEP = 0.4;
-/** A press that moves less than this is a tap (opens a clue), not a drag. */
+/** A press that moves less than this is a tap (opens a clue), not a drag. Fingers wobble more than a mouse. */
 const DRAG_PX = 6;
+const DRAG_PX_TOUCH = 12;
 
 type View = { z: number; tx: number; ty: number };
 /** `key` = the scene this view was placed for. */
@@ -205,6 +206,7 @@ export function SceneViewer({
   // Drag and pinch.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{ x: number; y: number; view: View; dist: number; moved: boolean } | null>(null);
+  const slop = useRef(DRAG_PX);
   const dragged = useRef(false);
 
   const startGesture = (current: View) => {
@@ -216,6 +218,10 @@ export function SceneViewer({
 
   const onPointerDown = (event: React.PointerEvent) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    // A new press starts clean: after a finger drag the browser sends no click, so the old
+    // "that was a drag" flag would otherwise swallow the next real tap.
+    if (!pointers.current.size) dragged.current = false;
+    slop.current = event.pointerType === "mouse" ? DRAG_PX : DRAG_PX_TOUCH;
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     startGesture(view);
   };
@@ -226,7 +232,7 @@ export function SceneViewer({
     const g = gesture.current;
     const points = [...pointers.current.values()];
     const mid = points.reduce((acc, p) => ({ x: acc.x + p.x / points.length, y: acc.y + p.y / points.length }), { x: 0, y: 0 });
-    if (!g.moved && Math.hypot(mid.x - g.x, mid.y - g.y) < DRAG_PX && points.length < 2) return;
+    if (!g.moved && Math.hypot(mid.x - g.x, mid.y - g.y) < slop.current && points.length < 2) return;
     if (!g.moved) {
       g.moved = true;
       setMoved(true);
