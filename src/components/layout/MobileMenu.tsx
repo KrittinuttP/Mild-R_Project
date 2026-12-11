@@ -67,12 +67,15 @@ function Tile({
       )}
     >
       {children}
-      <span className="absolute inset-x-3 bottom-2.5 flex flex-col gap-px [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">
-        <span className="flex items-center gap-1.5 text-base font-semibold text-r-text">
-          {icon}
-          {title}
+      {/* 11 Dec: the detail is a small label at the top left, so every title sits on the same bottom-left line. */}
+      {sub ? (
+        <span className="absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-r-bg/72 px-2 py-1 text-[11.5px] leading-none text-[#f7d7de] ring-1 ring-white/12 ring-inset">
+          {sub}
         </span>
-        {sub ? <span className="truncate text-[12.5px] text-[#f7d7de]">{sub}</span> : null}
+      ) : null}
+      <span className="absolute inset-x-3 bottom-2.5 flex items-center gap-1.5 text-base font-semibold text-r-text [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">
+        {icon}
+        {title}
       </span>
     </Link>
   );
@@ -181,7 +184,8 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
               alt=""
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover"
+              // hqdefault is 4:3 with black bars above and below a 16:9 video: zoom 134% to crop them off.
+              className="absolute inset-0 h-full w-full scale-[1.34] object-cover"
             />
           ) : null}
           <span className={SCRIM} />
