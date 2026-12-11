@@ -6,15 +6,15 @@
  *   (at most once a day, so the home page is not given a Set-Cookie on every request).
  * - Raising `version` in src/data/mild-r/welcome.json shows the page to everyone once more.
  * - Deep links (/live, /hbd/2026, …), the single-purpose domains, APIs, bots and link previews are never sent.
- * - "เข้าสู่เว็บไซต์" links to `/?from=welcome`, so a browser that blocks cookies does not loop.
+ * - "เข้าสู่เว็บไซต์" links to `/` (the cookie is already set). Only a browser that kept no cookie
+ *   is sent to `/?from=welcome`, which passes once; HomeEntry then cleans the address bar.
  */
 import { NextResponse, type NextRequest } from "next/server";
 
 import welcome from "@/data/mild-r/welcome.json";
 
-export const WELCOME_PATH = "/welcome";
-export const WELCOME_ENTER_HREF = "/?from=welcome";
-export const WELCOME_COOKIE = "mr_welcome";
+import { WELCOME_COOKIE, WELCOME_FALLBACK_PARAM, WELCOME_PATH } from "@/lib/welcome-links";
+
 export const WELCOME_VERSION = String(welcome.version);
 const WELCOME_MAX_AGE = 60 * 60 * 24 * 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -55,7 +55,7 @@ export function welcomeGate(request: NextRequest): NextResponse | null {
 
   const seen = readCookie(request.cookies.get(WELCOME_COOKIE)?.value);
   if (seen?.version === WELCOME_VERSION) return seen.day < today() ? withCookie(NextResponse.next()) : null;
-  if (searchParams.get("from") === "welcome") return withCookie(NextResponse.next());
+  if (searchParams.get(WELCOME_FALLBACK_PARAM) === "welcome") return withCookie(NextResponse.next());
 
   const url = request.nextUrl.clone();
   url.pathname = WELCOME_PATH;

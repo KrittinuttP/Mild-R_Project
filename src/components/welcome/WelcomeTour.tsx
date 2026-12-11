@@ -6,8 +6,9 @@ import { THAI_BREAK, ThaiPhrases } from "@/components/common/ThaiPhrases";
 import welcome from "@/data/mild-r/welcome.json";
 import { R_CTA_OUTLINE_CLASS, R_CTA_PRIMARY_CLASS, R_EYEBROW_CLASS, R_H2_CLASS } from "@/lib/site-ui";
 import { cn } from "@/lib/utils";
-import { WELCOME_ENTER_HREF } from "@/lib/welcome-gate";
 import type { VtuberProfile } from "@/types/vtuber";
+
+import { WelcomeEnterLink } from "./WelcomeEnterLink";
 
 type Page = (typeof welcome.pages)[number] | (typeof welcome.highlights)[number];
 
@@ -195,8 +196,7 @@ export function WelcomeTour({ data }: { data: VtuberProfile }) {
             </h1>
             <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-r-text-2 sm:text-lg">{phrased(hero.text)}</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href={WELCOME_ENTER_HREF}
+              <WelcomeEnterLink
                 className={cn(
                   R_CTA_PRIMARY_CLASS,
                   "h-14 text-base font-semibold shadow-[0_10px_30px_color-mix(in_srgb,var(--r-pri)_45%,transparent)] sm:w-56"
@@ -204,7 +204,7 @@ export function WelcomeTour({ data }: { data: VtuberProfile }) {
               >
                 {hero.enter}
                 <ArrowRight className="size-4" aria-hidden />
-              </Link>
+              </WelcomeEnterLink>
               <a href="#tour" className={cn(R_CTA_OUTLINE_CLASS, "h-14 text-base font-semibold sm:w-56")}>
                 {hero.explore}
                 <ArrowDown className="size-4" aria-hidden />
@@ -254,10 +254,10 @@ export function WelcomeTour({ data }: { data: VtuberProfile }) {
                   </span>
                 ))}
               </p>
-              <Link href={WELCOME_ENTER_HREF} className={cn(R_CTA_PRIMARY_CLASS, "h-11 px-4 text-sm font-semibold md:h-12 md:text-[0.9375rem]")}>
+              <WelcomeEnterLink className={cn(R_CTA_PRIMARY_CLASS, "h-11 px-4 text-sm font-semibold md:h-12 md:text-[0.9375rem]")}>
                 {hero.enter}
                 <ArrowRight className="size-4" aria-hidden />
-              </Link>
+              </WelcomeEnterLink>
             </div>
           </div>
         </div>
