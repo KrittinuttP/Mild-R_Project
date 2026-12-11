@@ -245,7 +245,8 @@ export function SceneViewer({
   const shown = scale > 0;
 
   return (
-    <div className={cn("relative", className)}>
+    // Container for `cqw` sizes: marks and arrows scale with the frame width.
+    <div className={cn("relative [container-type:inline-size]", className)}>
       <div
         ref={frameRef}
         tabIndex={0}
