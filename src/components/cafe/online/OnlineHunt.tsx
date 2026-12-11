@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LABEL, SERIF, TYPE } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, KeyholeSlot, WaxSeal } from "@/components/cafe/hunt/HuntFrame";
 import { HuntStampModal } from "@/components/cafe/hunt/HuntStampModal";
+import { SceneViewer, type SceneMarker } from "@/components/cafe/online/SceneViewer";
 import { THAI_BREAK } from "@/components/common/ThaiPhrases";
 import {
   markFound,
@@ -12,7 +13,10 @@ import {
   parseFound,
   readFoundRaw,
   resetFound,
+  sceneById,
   subscribeFound,
+  type OnlineLink,
+  type OnlineScene,
   type OnlineSpot,
 } from "@/lib/cafe-online-hunt";
 import { gsap, registerGsapPlugins, useGSAP } from "@/lib/gsap";
@@ -20,16 +24,14 @@ import { cn } from "@/lib/utils";
 
 registerGsapPlugins();
 
-const { scene, spots, done } = onlineHunt;
+const { spots, done } = onlineHunt;
 const SPOT_IDS = spots.map((spot) => spot.id);
-const RATIO = scene.width / scene.height;
-/** Below 640px the scene keeps this height and scrolls sideways, so the clues stay big enough to tap. */
-const PHONE_HEIGHT = 400;
+const FADE_MS = 280;
 const TURNS = [-10, 7, -4, 11, -7];
 const SCAN_MS = 1100;
-/** Viewfinder of the scan overlay, and how far it zooms into the scene. */
+/** Viewfinder of the scan overlay, and how much of the picture's width it shows. */
 const FINDER = 220;
-const ZOOM = 2.6;
+const FINDER_SHOWS = 0.3;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -40,8 +42,9 @@ function prefersReducedMotion() {
 /** The picture zoomed in on one clue, as in the QR scanner at the cafe. */
 function ScanOverlay({ spot }: { spot: OnlineSpot }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const width = FINDER * ZOOM;
-  const height = width / RATIO;
+  const scene = sceneById(spot.scene);
+  const width = FINDER / FINDER_SHOWS;
+  const height = (width * scene.height) / scene.width;
   const left = FINDER / 2 - (spot.x / 100) * width;
   const top = FINDER / 2 - (spot.y / 100) * height;
 
@@ -88,11 +91,37 @@ function ScanOverlay({ spot }: { spot: OnlineSpot }) {
   );
 }
 
+const LINK_ICON: Record<OnlineLink["icon"], string> = {
+  up: "M12 19V5M6 11l6-6 6 6",
+  down: "M12 5v14M6 13l6 6 6-6",
+  door: "M6 21V4h10v17M4 21h16M13 12h.01",
+  back: "M19 12H5M11 6l-6 6 6 6",
+};
+
+/** Stairs and doors: go to another scene. */
+function LinkMark({ link, onGo }: { link: OnlineLink; onGo: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onGo}
+      className="flex min-h-11 items-center gap-2 border-[1.5px] border-cafe-cream/80 bg-cafe-deep/85 py-1.5 pr-4 pl-3 text-[15px] font-semibold whitespace-nowrap text-cafe-cream shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition hover:border-cafe-gold-soft hover:bg-cafe-ink hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
+    >
+      <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden>
+        <path d={LINK_ICON[link.icon]} />
+      </svg>
+      {link.label}
+    </button>
+  );
+}
+
 /**
  * Online case file: one scene picture with 5 clues. Tap a clue → short scan →
  * the cafe's stamp window; all 5 → the "case solved" screen with a link to the main website.
  */
 export function OnlineHunt({ enterHref }: { enterHref: string }) {
+  const [sceneId, setSceneId] = useState(onlineHunt.start);
+  const [fading, setFading] = useState(false);
+  const scene: OnlineScene = sceneById(sceneId);
   const raw = useSyncExternalStore<string | null>(subscribeFound, readFoundRaw, () => null);
   const loading = raw === null;
   const found = loading ? [] : parseFound(raw);
@@ -103,26 +132,6 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  // Phone: the scene is wider than the screen. Start in the middle; the mini map follows the scroll.
-  const stripRef = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ left: 0, width: 1 });
-  const measure = () => {
-    const el = stripRef.current;
-    if (!el || el.scrollWidth <= el.clientWidth) return setView({ left: 0, width: 1 });
-    setView({ left: el.scrollLeft / el.scrollWidth, width: el.clientWidth / el.scrollWidth });
-  };
-  useEffect(() => {
-    const el = stripRef.current;
-    if (!el) return;
-    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-    const frame = requestAnimationFrame(measure);
-    window.addEventListener("resize", measure);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
 
   const inspect = (spot: OnlineSpot) => {
     if (scanning || stamped || found.includes(spot.id)) return;
@@ -138,6 +147,65 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   };
 
   const closeStamp = () => setStamped(null);
+
+  const go = (to: string) => {
+    if (fading) return;
+    setFading(true);
+    timer.current = window.setTimeout(
+      () => {
+        setSceneId(to);
+        setFading(false);
+      },
+      prefersReducedMotion() ? 0 : FADE_MS
+    );
+  };
+
+  const sceneSpots = spots.filter((spot) => spot.scene === scene.id);
+  const sceneFound = sceneSpots.filter((spot) => found.includes(spot.id)).length;
+  const markers: SceneMarker[] = loading
+    ? []
+    : [
+        ...sceneSpots.map((spot) => {
+          const index = spots.indexOf(spot);
+          const got = found.includes(spot.id);
+          return {
+            key: spot.id,
+            x: spot.x,
+            y: spot.y,
+            node: got ? (
+              <span className="block size-11">
+                <WaxSeal label={pad(index + 1)} top="" turn={TURNS[index]} className="size-full" />
+                <span className="sr-only">{`หลักฐานชิ้นที่ ${index + 1}: ${spot.name} (เก็บแล้ว)`}</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => inspect(spot)}
+                aria-label={`ตรวจจุดที่น่าสงสัย ${index + 1}`}
+                className="group relative flex size-14 items-center justify-center rounded-full focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
+              >
+                <span className="absolute inset-0 rounded-full bg-cafe-gold-soft/25 motion-safe:animate-ping" aria-hidden />
+                <span
+                  className="relative flex size-12 items-center justify-center rounded-full bg-cafe-void/35 shadow-[0_0_0_2px_var(--color-cafe-gold-soft),0_0_0_8px_rgba(227,199,126,0.2),0_0_22px_6px_rgba(227,199,126,0.35)] transition group-hover:scale-110"
+                  aria-hidden
+                >
+                  <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-cafe-gold-soft stroke-[2.2] [stroke-linecap:round]">
+                    <circle cx="10.5" cy="10.5" r="6" />
+                    <path d="M15 15 L20 20" />
+                  </svg>
+                </span>
+              </button>
+            ),
+          };
+        }),
+        ...scene.links.map((link) => ({
+          key: `link-${link.to}`,
+          x: link.x,
+          y: link.y,
+          align: link.x < 30 ? ("start" as const) : link.x > 70 ? ("end" as const) : ("center" as const),
+          node: <LinkMark link={link} onGo={() => go(link.to)} />,
+        })),
+      ];
 
   return (
     <div className="mx-auto w-full max-w-[1120px]">
@@ -174,90 +242,26 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
         </div>
       </div>
 
-      {/* The scene. Phone: fixed height, scrolls sideways. Wider: the whole picture. */}
-      <div
-        ref={stripRef}
-        onScroll={measure}
-        className="-mx-5 mt-5 overflow-x-auto overscroll-x-contain sm:mx-0 sm:overflow-visible"
-      >
-        <div
-          className="relative h-[var(--phone-h)] w-[var(--phone-w)] shadow-[0_0_0_1px_rgba(201,161,74,0.35),0_26px_50px_rgba(0,0,0,0.55)] sm:h-auto sm:w-full sm:rounded-[4px]"
-          style={
-            {
-              aspectRatio: `${scene.width} / ${scene.height}`,
-              "--phone-h": `${PHONE_HEIGHT}px`,
-              "--phone-w": `${Math.round(PHONE_HEIGHT * RATIO)}px`,
-            } as React.CSSProperties
-          }
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={scene.src}
-            alt={scene.alt}
-            width={scene.width}
-            height={scene.height}
-            draggable={false}
-            className="absolute inset-0 size-full object-cover select-none sm:rounded-[4px]"
-          />
-          {loading
-            ? null
-            : spots.map((spot, index) => {
-                const got = found.includes(spot.id);
-                const place = { left: `${spot.x}%`, top: `${spot.y}%` };
-                return got ? (
-                  <span
-                    key={spot.id}
-                    className="absolute size-10 -translate-x-1/2 -translate-y-1/2 sm:size-11"
-                    style={place}
-                  >
-                    <WaxSeal label={pad(index + 1)} top="" turn={TURNS[index]} className="size-full" />
-                    <span className="sr-only">{`หลักฐานชิ้นที่ ${index + 1}: ${spot.name} (เก็บแล้ว)`}</span>
-                  </span>
-                ) : (
-                  <button
-                    key={spot.id}
-                    type="button"
-                    onClick={() => inspect(spot)}
-                    aria-label={`ตรวจจุดที่น่าสงสัย ${index + 1}`}
-                    className="group absolute flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
-                    style={place}
-                  >
-                    <span
-                      className="absolute inset-0 rounded-full bg-cafe-gold-soft/25 motion-safe:animate-ping"
-                      aria-hidden
-                    />
-                    <span
-                      className="relative flex size-12 items-center justify-center rounded-full bg-cafe-void/35 shadow-[0_0_0_2px_var(--color-cafe-gold-soft),0_0_0_8px_rgba(227,199,126,0.2),0_0_22px_6px_rgba(227,199,126,0.35)] transition group-hover:scale-110"
-                      aria-hidden
-                    >
-                      <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-cafe-gold-soft stroke-[2.2] [stroke-linecap:round]">
-                        <circle cx="10.5" cy="10.5" r="6" />
-                        <path d="M15 15 L20 20" />
-                      </svg>
-                    </span>
-                  </button>
-                );
-              })}
-        </div>
-      </div>
-
-      {/* Phone only: where in the scene the screen is looking. */}
-      <div className="mt-3 flex items-center gap-3 sm:hidden" aria-hidden>
-        <span
-          className="relative h-[90px] w-40 shrink-0 bg-cover bg-center opacity-85"
-          style={{ backgroundImage: `url(${scene.src})` }}
-        >
-          <span
-            className="absolute inset-y-0 shadow-[0_0_0_2px_var(--color-cafe-gold-soft),0_0_0_999px_rgba(4,10,8,0.45)]"
-            style={{ left: `${view.left * 100}%`, width: `${view.width * 100}%` }}
-          />
-        </span>
-        <span className="text-[13px] leading-[1.6] text-cafe-muted">
-          ปัดซ้าย–ขวาเพื่อดูทั้งฉาก
-          <br />
-          หรือหมุนจอเป็นแนวนอน
-        </span>
-      </div>
+      <SceneViewer
+        sceneKey={scene.id}
+        src={scene.src}
+        width={scene.width}
+        height={scene.height}
+        alt={scene.alt}
+        focus={scene.focus}
+        markers={markers}
+        fading={fading}
+        badge={
+          <span className="flex flex-col bg-cafe-deep/85 px-3 py-2 ring-1 ring-cafe-gold/40">
+            <span className={cn(LABEL, "text-[10.5px] sm:text-[10.5px]")}>{scene.place}</span>
+            <span className="text-[17px] leading-tight font-bold text-cafe-cream">{scene.name}</span>
+            <span className="mt-0.5 text-xs text-cafe-muted">
+              หลักฐานในฉากนี้ {sceneFound} / {sceneSpots.length}
+            </span>
+          </span>
+        }
+        className="-mx-5 mt-5 h-[min(72svh,560px)] shadow-[0_0_0_1px_rgba(201,161,74,0.35),0_26px_50px_rgba(0,0,0,0.55)] sm:mx-0 sm:aspect-video sm:h-auto"
+      />
 
       <ul className="mt-4 grid gap-2.5 sm:grid-cols-5">
         {spots.map((spot, index) => {
@@ -281,7 +285,9 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                 <span className={cn("truncate text-[15px]", got ? "font-bold text-cafe-cream" : "text-cafe-muted")}>
                   {got ? spot.name : `ชิ้นที่ ${index + 1}`}
                 </span>
-                <span className="text-xs text-cafe-muted">{got ? "เก็บแล้ว" : "ยังไม่พบ"}</span>
+                <span className="text-xs text-cafe-muted">
+                  {got ? "เก็บแล้ว" : `ยังไม่พบ · ${sceneById(spot.scene).name}`}
+                </span>
               </span>
             </li>
           );

@@ -4,9 +4,30 @@
  */
 import data from "@/data/mild-r/cafe-online-hunt.json";
 
-export type OnlineSpot = { id: string; name: string; x: number; y: number };
+export type OnlineLinkIcon = "up" | "down" | "door" | "back";
+export type OnlineLink = { to: string; label: string; icon: OnlineLinkIcon; x: number; y: number };
+export type OnlineScene = {
+  id: string;
+  name: string;
+  place: string;
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** Where the view starts (% of the picture). */
+  focus: { x: number; y: number };
+  links: OnlineLink[];
+};
+export type OnlineSpot = { id: string; scene: string; name: string; x: number; y: number };
 
-export const onlineHunt = data as typeof data & { spots: OnlineSpot[] };
+export const onlineHunt = data as Omit<typeof data, "scenes" | "spots"> & {
+  scenes: OnlineScene[];
+  spots: OnlineSpot[];
+};
+
+export function sceneById(id: string): OnlineScene {
+  return onlineHunt.scenes.find((scene) => scene.id === id) ?? onlineHunt.scenes[0];
+}
 
 const STORAGE_KEY = "mild-r-cafe-online-hunt";
 const CHANGE_EVENT = "mild-r-cafe-online-hunt-change";

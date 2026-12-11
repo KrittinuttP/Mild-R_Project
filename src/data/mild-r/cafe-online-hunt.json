@@ -1,45 +1,120 @@
 {
-  "_note": "Online case file /cafe/hunt/online. Spot x / y = % of the scene picture (centre of the clue). Changing the picture: set scene.src / width / height, then move the spots. Raising version clears everyone's progress. lead: `|` = where a line may wrap; each piece between `|` stays on one line.",
-  "version": 1,
+  "_note": "Online case file /cafe/hunt/online. Scenes are linked by `links` (stairs / doors). Spot and link x / y = % of that scene's picture (centre of the mark); `focus` = where the view starts. Pictures are samples from /assets/cafe/event until the real ones arrive. Raising version clears everyone's progress. lead: `|` = where a line may wrap; each piece between `|` stays on one line.",
+  "version": 2,
   "eyebrow": "Case File · Online",
   "title": "ตามหาหลักฐาน 5 จุด",
-  "lead": "กดจุดที่ส่องแสงในฉาก |แล้วสแกนเก็บหลักฐาน · |ครบ 5 จุด |ไขคดีแล้ว|เข้าเว็บไซต์ Mild-R",
-  "scene": {
-    "src": "/assets/cafe/online/scene-sample.jpg",
-    "width": 1024,
-    "height": 576,
-    "alt": "ฉากคาเฟ่ที่เกิดเหตุ"
-  },
+  "lead": "ลากดูรอบ ๆ ซูมหา แล้วกดจุดที่ส่องแสง|เพื่อสแกนเก็บหลักฐาน · |ครบ 5 จุด |ไขคดีแล้ว|เข้าเว็บไซต์ Mild-R",
+  "start": "floor1",
+  "scenes": [
+    {
+      "id": "floor1",
+      "name": "ชั้น 1",
+      "place": "ที่เกิดเหตุ",
+      "src": "/assets/cafe/event/01-cover.jpg",
+      "width": 1024,
+      "height": 1536,
+      "alt": "ชั้น 1 ของคาเฟ่ที่เกิดเหตุ",
+      "focus": {
+        "x": 50,
+        "y": 62
+      },
+      "links": [
+        {
+          "to": "floor2",
+          "label": "ขึ้นชั้น 2",
+          "icon": "up",
+          "x": 12,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "id": "floor2",
+      "name": "ชั้น 2",
+      "place": "ห้องทำงานนักสืบ",
+      "src": "/assets/cafe/event/03-board.jpg",
+      "width": 1024,
+      "height": 1536,
+      "alt": "บอร์ดสืบสวนบนชั้น 2",
+      "focus": {
+        "x": 50,
+        "y": 40
+      },
+      "links": [
+        {
+          "to": "floor1",
+          "label": "ลงชั้น 1",
+          "icon": "down",
+          "x": 14,
+          "y": 90
+        },
+        {
+          "to": "room",
+          "label": "เข้าห้อง",
+          "icon": "door",
+          "x": 86,
+          "y": 30
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "name": "ห้องเก็บแฟ้ม",
+      "place": "ชั้น 2",
+      "src": "/assets/cafe/event/04-file.jpg",
+      "width": 1024,
+      "height": 1536,
+      "alt": "แฟ้มคดีบนโต๊ะในห้องเก็บแฟ้ม",
+      "focus": {
+        "x": 50,
+        "y": 45
+      },
+      "links": [
+        {
+          "to": "floor2",
+          "label": "ออกจากห้อง",
+          "icon": "back",
+          "x": 14,
+          "y": 88
+        }
+      ]
+    }
+  ],
   "spots": [
     {
-      "id": "chair",
-      "name": "เก้าอี้ที่ล้ม",
-      "x": 20,
-      "y": 40
-    },
-    {
-      "id": "rose",
-      "name": "ดอกกุหลาบในแจกัน",
-      "x": 89,
-      "y": 24
-    },
-    {
       "id": "chalk",
+      "scene": "floor1",
       "name": "รอยชอล์กบนพื้น",
-      "x": 47,
-      "y": 46
+      "x": 34,
+      "y": 67
     },
     {
       "id": "cup",
+      "scene": "floor1",
       "name": "แก้วกาแฟที่คว่ำ",
       "x": 71,
-      "y": 66
+      "y": 72
     },
     {
-      "id": "letter",
-      "name": "จดหมายบนโต๊ะ",
-      "x": 85,
-      "y": 83
+      "id": "photo",
+      "scene": "floor2",
+      "name": "รูปถ่ายแก้วกาแฟ",
+      "x": 47,
+      "y": 17
+    },
+    {
+      "id": "clock",
+      "scene": "floor2",
+      "name": "นาฬิกาบนบอร์ด",
+      "x": 91,
+      "y": 63
+    },
+    {
+      "id": "file",
+      "scene": "room",
+      "name": "แฟ้มคดีที่ประทับตรา",
+      "x": 55,
+      "y": 48
     }
   ],
   "done": {
