@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Activity, Radio } from "lucide-react";
 
 import { AddManualLiveButton } from "@/components/events/AddManualLiveModal";
@@ -26,6 +27,7 @@ import {
   streamMatchesKinds,
   sumTrendRows,
 } from "@/lib/live-view-trends";
+import { adminLoginUrl } from "@/lib/admin-next";
 import { isSiteAdminUnlocked } from "@/lib/site-admin-auth";
 import type { TrendGrain } from "@/types/live-view-trends";
 
@@ -86,7 +88,9 @@ export default async function LiveOpsTrendsPage({ searchParams }: PageProps) {
   const kindStats = countKindStats(filtered);
   const bucketPeaks = bucketPeakStreamsFromList(filtered, grain);
   const totals = sumTrendRows(rows);
+  // Team only, like /live/ops (11 Dec: the main domain is public now).
   const isAdmin = await isSiteAdminUnlocked();
+  if (!isAdmin) redirect(adminLoginUrl("/live/ops/trends"));
 
   const content = (
     <div className="relative mx-auto max-w-6xl space-y-10">

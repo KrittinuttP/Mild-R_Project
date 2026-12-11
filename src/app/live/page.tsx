@@ -44,15 +44,6 @@ export default function LivePage() {
               <LiveSchedulePanel />
             </div>
 
-            <div className="mt-12 flex justify-end sm:mt-16">
-              <Link
-                href="/live/ops/trends"
-                className="text-[0.6rem] tracking-[0.28em] text-r-text-2/25 uppercase transition hover:text-r-text-2/50"
-                aria-label="Internal view trends"
-              >
-                trends
-              </Link>
-            </div>
           </div>
         </section>
       </main>

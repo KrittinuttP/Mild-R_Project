@@ -137,6 +137,17 @@ const SITE_PATHS: Record<HostSite, string[]> = {
   christmas: ["/events/lumina-christmas-light-2026/tickets"],
 };
 
+/**
+ * Pages served only on the cafe domain (11 Dec): the evidence QR sheet. Every other domain,
+ * the main one included, answers 404 so the page is not reachable there at all.
+ */
+const CAFE_DOMAIN_ONLY_PATHS = ["/cafe/hunt/qr"];
+
+export function isCafeDomainOnlyPath(pathname: string) {
+  const path = pathname.toLowerCase();
+  return CAFE_DOMAIN_ONLY_PATHS.some((base) => under(path, base));
+}
+
 export function isPathAllowedOnSite(site: HostSite, pathname: string) {
   const path = pathname.toLowerCase();
   return SITE_PATHS[site].some((base) => under(path, base));

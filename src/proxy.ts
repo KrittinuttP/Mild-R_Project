@@ -11,6 +11,7 @@ import {
 } from "@/lib/cafe-gate";
 import { loadGate } from "@/lib/cafe-gate-store";
 import {
+  isCafeDomainOnlyPath,
   isPathAllowedOnSite,
   SITE_HOME,
   siteForHost,
@@ -127,6 +128,14 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith(PROTECTED_IMAGE_PREFIX)) return protectedImage(request);
   const site = siteOf(request);
   const onCafeHost = site === "cafe";
+
+  // The evidence QR sheet lives on the cafe domain only (lib/cafe-host.ts).
+  if (!onCafeHost && isCafeDomainOnlyPath(pathname)) {
+    return new NextResponse("Not found", {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" },
+    });
+  }
 
   if (site && pathname === "/") {
     // cafe.example.com/ shows the cafe (whichever page the lock picks) at `/`.
