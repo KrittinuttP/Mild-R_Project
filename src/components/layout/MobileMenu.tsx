@@ -184,7 +184,7 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
               alt=""
               loading="lazy"
               decoding="async"
-              // maxresdefault is 16:9 with no black bars. Zoomed 165% from the top left so the face sits mid-tile (the top edge is the picture's own top, so "lower" = more zoom).
+              // maxresdefault is 16:9 with no black bars. Zoomed 170% from the top left so the face sits mid-tile (the top edge is the picture's own top, so "lower" = more zoom).
               // A video without it gets YouTube's small grey stand-in: fall back to hqdefault, zoomed past its bars.
               onError={(event) => {
                 const img = event.currentTarget;
@@ -194,7 +194,7 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
                   img.style.transformOrigin = "50% 50%";
                 }
               }}
-              className="absolute inset-0 h-full w-full origin-[33%_0%] scale-[1.65] object-cover"
+              className="absolute inset-0 h-full w-full origin-[33%_0%] scale-[1.70] object-cover"
             />
           ) : null}
           <span className={SCRIM} />
