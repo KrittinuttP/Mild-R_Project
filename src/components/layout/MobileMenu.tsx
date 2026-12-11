@@ -195,8 +195,8 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
               fill
               sizes="50vw"
               draggable={false}
-              // Framed for the "ประกาศไลฟ์ 22 พ.ค." moment: top of the picture, zoomed 115% so its date text stays out.
-              className="origin-[50%_15%] scale-[1.15] object-cover object-top"
+              // Framed for the "ประกาศไลฟ์ 22 พ.ค." moment: face and heart hands in view, its date text just below the tile.
+              className="object-cover object-[center_12%]"
             />
           ) : null}
           <span className={SCRIM} />
