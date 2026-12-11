@@ -83,6 +83,18 @@ function ScanOverlay({ spot }: { spot: OnlineSpot }) {
             backgroundPosition: `${left - 10}px ${top - 10}px`,
           }}
         />
+        {/* The Mild-R sticker the player tapped, scanned in the middle of the finder. */}
+        <div className="absolute inset-2.5 flex items-center justify-center bg-cafe-void/45">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={CLUE_STICKER_2X}
+            alt=""
+            width={98}
+            height={158}
+            draggable={false}
+            className="h-[158px] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_14px_rgba(227,199,126,0.9))]"
+          />
+        </div>
         <span className="absolute top-0 left-0 size-8 border-t-4 border-l-4 border-cafe-gold-soft" />
         <span className="absolute top-0 right-0 size-8 border-t-4 border-r-4 border-cafe-gold-soft" />
         <span className="absolute bottom-0 left-0 size-8 border-b-4 border-l-4 border-cafe-gold-soft" />
@@ -110,28 +122,28 @@ const EDGE_ICON: Record<OnlineEdge, string> = {
   up: "M5 15l7-7 7 7",
   down: "M5 9l7 7 7-7",
 };
-/** Where each edge arrow sits in the frame (down stays above the zoom bar). */
+/** Where each edge arrow sits in the frame: at the edges; down sits above the zoom bar until the frame is wide enough. */
 const EDGE_PLACE: Record<OnlineEdge, string> = {
   left: "left-2 top-1/2 -translate-y-1/2 sm:left-3",
   right: "right-2 top-1/2 -translate-y-1/2 sm:right-3",
   up: "top-[86px] left-1/2 -translate-x-1/2 sm:top-3",
-  down: "bottom-[72px] left-1/2 -translate-x-1/2",
+  down: "bottom-[72px] left-1/2 -translate-x-1/2 lg:bottom-3",
 };
 
 /**
  * Sizes that follow the frame width (`cqw`, see SceneViewer): small on phones,
  * larger on wide screens. Tap height never drops under 44px.
  */
-const SCALE_TEXT = "text-[length:clamp(13px,2cqw,21px)]";
-const SCALE_ICON = "size-[clamp(16px,2.3cqw,26px)]";
+const SCALE_TEXT = "text-[length:clamp(13px,1.45cqw,16px)]";
+const SCALE_ICON = "size-[clamp(16px,1.7cqw,19px)]";
 
 /** Arrow at the frame edge (walk on): see-through glass pill, so it sits on the photo lightly. */
 const EDGE_BUTTON =
-  "flex min-h-[clamp(44px,5.6cqw,60px)] items-center gap-[clamp(4px,0.8cqw,10px)] rounded-full border border-cafe-gold-soft/70 bg-cafe-void/45 py-1.5 font-semibold whitespace-nowrap text-cafe-cream shadow-[0_4px_14px_rgba(0,0,0,0.35)] backdrop-blur-md transition hover:border-cafe-gold-soft hover:bg-cafe-void/70 hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold";
+  "flex min-h-11 items-center gap-1.5 rounded-full border border-cafe-gold-soft/70 bg-cafe-void/45 py-1.5 font-semibold whitespace-nowrap text-cafe-cream shadow-[0_4px_14px_rgba(0,0,0,0.35)] backdrop-blur-md transition hover:border-cafe-gold-soft hover:bg-cafe-void/70 hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold";
 
 /** Mark on the picture (look closer / stairs): solid gold pill, so it reads as a thing to tap, not a way out. */
 const LOOK_BUTTON =
-  "flex min-h-[clamp(44px,5.6cqw,60px)] items-center gap-[clamp(6px,1cqw,12px)] rounded-full border border-cafe-cream/70 bg-[linear-gradient(180deg,var(--color-cafe-gold-soft),var(--color-cafe-gold))] py-1.5 font-semibold whitespace-nowrap text-cafe-ink shadow-[0_6px_16px_rgba(0,0,0,0.45),0_0_0_4px_rgba(227,199,126,0.22)] transition hover:scale-105 hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
+  "flex min-h-11 items-center gap-2 rounded-full border border-cafe-cream/70 bg-[linear-gradient(180deg,var(--color-cafe-gold-soft),var(--color-cafe-gold))] py-1.5 font-semibold whitespace-nowrap text-cafe-ink shadow-[0_6px_16px_rgba(0,0,0,0.45),0_0_0_4px_rgba(227,199,126,0.22)] transition hover:scale-105 hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
 
 /** Arrow at a side of the frame: walk to the next part of the cafe. */
 function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onGo: () => void }) {
@@ -145,7 +157,7 @@ function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onG
       type="button"
       onClick={onGo}
       aria-label={link.label}
-      className={cn(EDGE_BUTTON, SCALE_TEXT, "absolute max-w-[46%] px-[clamp(12px,1.8cqw,22px)]", EDGE_PLACE[link.edge])}
+      className={cn(EDGE_BUTTON, SCALE_TEXT, "absolute max-w-[46%] px-3.5", EDGE_PLACE[link.edge])}
     >
       {link.edge === "right" ? null : icon}
       <span className="truncate">{link.label}</span>
@@ -154,10 +166,14 @@ function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onG
   );
 }
 
-/** Stairs and doors: go to another scene. */
+/**
+ * Mark on the picture. "look" (a board, the standee, a close-up) = gold pill;
+ * stairs and doors walk on, so they share the glass pill of the edge arrows.
+ */
 function LinkMark({ link, onGo }: { link: OnlineLink; onGo: () => void }) {
+  const look = (link.icon ?? "door") === "look";
   return (
-    <button type="button" onClick={onGo} className={cn(LOOK_BUTTON, SCALE_TEXT, "pr-[clamp(14px,2cqw,24px)] pl-[clamp(10px,1.6cqw,20px)]")}>
+    <button type="button" onClick={onGo} className={cn(look ? LOOK_BUTTON : EDGE_BUTTON, SCALE_TEXT, "pr-4 pl-3")}>
       <svg viewBox="0 0 24 24" className={cn(SCALE_ICON, "shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]")} aria-hidden>
         <path d={LINK_ICON[link.icon ?? "door"]} />
       </svg>
@@ -225,8 +241,19 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
             x: spot.x,
             y: spot.y,
             node: got ? (
-              <span className="block size-[clamp(40px,6cqw,64px)]">
-                <WaxSeal label={pad(index + 1)} top="" turn={TURNS[index]} className="size-full" />
+              // Found: the same sticker, greyed out like a disabled button.
+              <span className="flex h-[clamp(52px,6.8cqw,76px)] w-[clamp(36px,4.4cqw,50px)] items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={CLUE_STICKER}
+                  srcSet={`${CLUE_STICKER} 1x, ${CLUE_STICKER_2X} 2x`}
+                  alt=""
+                  aria-hidden
+                  width={42}
+                  height={68}
+                  draggable={false}
+                  className="h-[clamp(48px,6.4cqw,72px)] w-auto select-none [filter:grayscale(1)_brightness(0.6)_drop-shadow(0_1px_4px_rgba(0,0,0,0.5))]"
+                />
                 <span className="sr-only">{`หลักฐานชิ้นที่ ${index + 1}: ${spot.name} (เก็บแล้ว)`}</span>
               </span>
             ) : (
@@ -234,7 +261,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                 type="button"
                 onClick={() => inspect(spot)}
                 aria-label={`ตรวจจุดที่น่าสงสัย ${index + 1}`}
-                className="group relative flex h-[clamp(52px,9cqw,100px)] w-[clamp(36px,5.8cqw,64px)] items-center justify-center rounded-lg focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
+                className="group relative flex h-[clamp(52px,6.8cqw,76px)] w-[clamp(36px,4.4cqw,50px)] items-center justify-center rounded-lg focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -245,7 +272,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   width={42}
                   height={68}
                   draggable={false}
-                  className="h-[clamp(48px,8.5cqw,96px)] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110"
+                  className="h-[clamp(48px,6.4cqw,72px)] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110"
                 />
               </button>
             ),
@@ -402,6 +429,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
           scanIcon={false}
           bookLabel={null}
           savedText="ประทับตราลงแฟ้มเรียบร้อย"
+          title="เจอมายด์แล้ว!"
           onPrimary={closeStamp}
           onBook={closeStamp}
           celebrate={{

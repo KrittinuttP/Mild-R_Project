@@ -31,6 +31,8 @@ type HuntStampModalProps = {
   bookLabel?: string | null;
   /** Line under the title (default "ประทับตราลงสมุดเรียบร้อย"). */
   savedText?: string;
+  /** Title text; default "เจอ<item name> แล้ว!". */
+  title?: string;
   /** Words on the "case solved" screen after the last piece. */
   celebrate?: HuntCelebrateCopy;
 };
@@ -68,6 +70,7 @@ function StampWindow({
   scanIcon = true,
   bookLabel = "ดูสมุดหลักฐาน",
   savedText = "ประทับตราลงสมุดเรียบร้อย",
+  title,
 }: HuntStampModalProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const number = index + 1;
@@ -162,7 +165,7 @@ function StampWindow({
             id="hunt-stamp-title"
             className="mt-0.5 text-2xl leading-[1.3] font-bold break-words"
           >
-            เจอ{item.name || `จุดหลักฐานที่ ${number}`} แล้ว!
+            {title ?? `เจอ${item.name || `จุดหลักฐานที่ ${number}`} แล้ว!`}
           </h2>
           <p className="mt-1 text-sm text-cafe-ink-muted">{savedText}</p>
 
