@@ -106,7 +106,7 @@ export const SOCIALS_HASH = "#socials";
 /** Follow row in the mobile menu, in this order. */
 export const FOLLOW_PLATFORMS = ["youtube", "x", "tiktok", "discord", "facebook"] as const;
 /** Moments photo on the mobile Gallery tile (falls back to the first photo). */
-export const MENU_GALLERY_PHOTO_ID = "moment-x-mild";
+export const MENU_GALLERY_PHOTO_ID = "moment-showtime";
 
 export function hasDropdown(item: NavItem) {
   return Boolean(item.children?.length || item.dropdown);
