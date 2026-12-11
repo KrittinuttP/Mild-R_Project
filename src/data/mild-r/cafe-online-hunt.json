@@ -156,8 +156,8 @@
           "to": "standee",
           "label": "ดูมุมถ่ายรูป",
           "icon": "look",
-          "x": 77,
-          "y": 61
+          "x": 83,
+          "y": 44
         },
         {
           "to": "mission",
@@ -233,8 +233,8 @@
           "to": "merch-close",
           "label": "ดูใกล้ ๆ",
           "icon": "look",
-          "x": 20,
-          "y": 55
+          "x": 23,
+          "y": 67
         },
         {
           "to": "wish",
@@ -294,15 +294,17 @@
       "id": "cake",
       "scene": "floor1",
       "name": "เค้กเชอร์รีก้อนยักษ์",
-      "x": 65,
-      "y": 82
+      "x": 72.4,
+      "y": 89.6,
+      "stand": true
     },
     {
       "id": "map",
       "scene": "board",
       "name": "แผนผังร้านที่มีวงแดง",
-      "x": 19,
-      "y": 72
+      "x": 18,
+      "y": 85.5,
+      "stand": true
     },
     {
       "id": "chalk",
@@ -320,11 +322,17 @@
     },
     {
       "id": "eye",
-      "scene": "merch",
-      "name": "ตุ๊กตาลูกตา",
-      "x": 60,
-      "y": 67,
-      "stand": true
+      "scene": "merch-close",
+      "name": "หลังตุ๊กตาลูกตา",
+      "x": 81.3,
+      "y": 55.6,
+      "stand": true,
+      "cover": {
+        "src": "/assets/cafe/online/cover-eyeball.webp",
+        "x": 80.8333,
+        "y": 43.6714,
+        "w": 10
+      }
     }
   ],
   "done": {

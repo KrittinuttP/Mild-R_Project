@@ -23,8 +23,10 @@ export type SceneMarker = {
   align?: "center" | "start" | "end";
   /** Part of the UI (a door, a "look" button): hidden with the eye button. Clues stay. */
   ui?: boolean;
-  /** "bottom" = the point is where the mark stands (feet on a table); default: its middle. */
-  anchor?: "center" | "bottom";
+  /** "bottom" = the point is where the mark stands (feet on a table); "top" = its top edge; default: its middle. */
+  anchor?: "center" | "bottom" | "top";
+  /** Only a picture (a cut-out over a sticker): taps go through it to whatever is underneath. */
+  passThrough?: boolean;
   /** Name shown on a pointer at the frame edge while this mark is out of view (phones crop the picture). */
   seek?: string;
   /** What the pointer does when pressed. Default: slide the picture to the mark. A way to another scene just walks there. */
@@ -436,14 +438,14 @@ export function SceneViewer({
               key={marker.key}
               // A mark whose point is out of view has a pointer at the edge instead; its clipped stub would only sit under it.
               hidden={(hideUi && marker.ui) || seeks.some((seek) => seek.marker.key === marker.key)}
-              className={cn("absolute top-0 left-0", motion)}
+              className={cn("absolute top-0 left-0", motion, marker.passThrough && "pointer-events-none")}
               style={{
                 transform: `translate(${view.tx + (marker.x / 100) * width * scale}px, ${view.ty + (marker.y / 100) * height * scale}px)`,
               }}
             >
               <div
                 className={cn(
-                  marker.anchor === "bottom" ? "-translate-y-full" : "-translate-y-1/2",
+                  marker.anchor === "bottom" ? "-translate-y-full" : marker.anchor === "top" ? "" : "-translate-y-1/2",
                   marker.align === "start" ? "" : marker.align === "end" ? "-translate-x-full" : "-translate-x-1/2"
                 )}
               >

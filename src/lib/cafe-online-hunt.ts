@@ -30,8 +30,20 @@ export type OnlineScene = {
   focus: { x: number; y: number };
   links: OnlineLink[];
 };
-/** `stand`: x / y is where the sticker's feet go (standing on a table), not its middle. */
-export type OnlineSpot = { id: string; scene: string; name: string; x: number; y: number; stand?: boolean };
+/**
+ * `stand`: x / y is where the sticker's feet go (standing on a table), not its middle.
+ * `cover`: a cut-out of the photo drawn over the sticker (x / y = its top-left, w = its width, all % of
+ * the picture), so Mild-R hides behind a real thing in the scene.
+ */
+export type OnlineSpot = {
+  id: string;
+  scene: string;
+  name: string;
+  x: number;
+  y: number;
+  stand?: boolean;
+  cover?: { src: string; x: number; y: number; w: number };
+};
 
 export const onlineHunt = data as Omit<typeof data, "scenes" | "spots"> & {
   scenes: OnlineScene[];

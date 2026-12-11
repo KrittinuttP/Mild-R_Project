@@ -467,7 +467,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   height={68}
                   draggable={false}
                   className={cn(
-                    "h-[calc(var(--pic-w)*0.062)] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110",
+                    "h-[calc(var(--pic-w)*0.062)] w-auto select-none [filter:drop-shadow(0_0_1.5px_rgba(255,255,255,0.85))_drop-shadow(0_0_6px_rgba(227,199,126,0.55))_drop-shadow(0_2px_5px_rgba(0,0,0,0.5))] transition group-hover:scale-110",
                     HINT_ANIMATION[hintLevel]
                   )}
                 />
@@ -499,6 +499,32 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   node: <LinkMark link={link} onGo={() => go(link.to)} />,
                 },
               ]
+        ),
+        // Cut-outs of the photo over a hidden sticker (drawn last, so the sticker peeks from behind them).
+        ...sceneSpots.flatMap((spot) =>
+          spot.cover
+            ? [
+                {
+                  key: `cover-${spot.id}`,
+                  x: spot.cover.x,
+                  y: spot.cover.y,
+                  align: "start" as const,
+                  anchor: "top" as const,
+                  passThrough: true,
+                  node: (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={spot.cover.src}
+                      alt=""
+                      aria-hidden
+                      draggable={false}
+                      className="pointer-events-none block h-auto max-w-none select-none"
+                      style={{ width: `calc(var(--pic-w) * ${spot.cover.w / 100})` }}
+                    />
+                  ),
+                },
+              ]
+            : []
         ),
       ];
 
