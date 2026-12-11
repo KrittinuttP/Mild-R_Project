@@ -27,6 +27,10 @@ import { cn } from "@/lib/utils";
 registerGsapPlugins();
 
 const { spots, done } = onlineHunt;
+
+/** Chibi Mild-R sticker on each clue mark (replaces the magnifier icon). */
+const CLUE_STICKER = "/assets/cafe/online/clue-sticker.webp";
+const CLUE_STICKER_2X = "/assets/cafe/online/clue-sticker@2x.webp";
 const SPOT_IDS = spots.map((spot) => spot.id);
 const FADE_MS = 280;
 const TURNS = [-10, 7, -4, 11, -7];
@@ -114,8 +118,13 @@ const EDGE_PLACE: Record<OnlineEdge, string> = {
   down: "bottom-[72px] left-1/2 -translate-x-1/2",
 };
 
-const LINK_BUTTON =
-  "flex min-h-11 items-center gap-2 border-[1.5px] border-cafe-cream/80 bg-cafe-deep/85 py-1.5 text-[15px] font-semibold whitespace-nowrap text-cafe-cream shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition hover:border-cafe-gold-soft hover:bg-cafe-ink hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold";
+/** Arrow at the frame edge (walk on): see-through glass pill, so it sits on the photo lightly. */
+const EDGE_BUTTON =
+  "flex min-h-11 items-center gap-1.5 rounded-full border border-cafe-gold-soft/70 bg-cafe-void/45 py-1.5 text-[15px] font-semibold whitespace-nowrap text-cafe-cream shadow-[0_4px_14px_rgba(0,0,0,0.35)] backdrop-blur-md transition hover:border-cafe-gold-soft hover:bg-cafe-void/70 hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold";
+
+/** Mark on the picture (look closer / stairs): solid gold pill, so it reads as a thing to tap, not a way out. */
+const LOOK_BUTTON =
+  "flex min-h-11 items-center gap-2 rounded-full border border-cafe-cream/70 bg-[linear-gradient(180deg,var(--color-cafe-gold-soft),var(--color-cafe-gold))] py-1.5 text-[15px] font-semibold whitespace-nowrap text-cafe-ink shadow-[0_6px_16px_rgba(0,0,0,0.45),0_0_0_4px_rgba(227,199,126,0.22)] transition hover:scale-105 hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
 
 /** Arrow at a side of the frame: walk to the next part of the cafe. */
 function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onGo: () => void }) {
@@ -129,7 +138,7 @@ function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onG
       type="button"
       onClick={onGo}
       aria-label={link.label}
-      className={cn(LINK_BUTTON, "absolute max-w-[46%] px-3", EDGE_PLACE[link.edge])}
+      className={cn(EDGE_BUTTON, "absolute max-w-[46%] px-3.5", EDGE_PLACE[link.edge])}
     >
       {link.edge === "right" ? null : icon}
       <span className="truncate">{link.label}</span>
@@ -141,7 +150,7 @@ function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onG
 /** Stairs and doors: go to another scene. */
 function LinkMark({ link, onGo }: { link: OnlineLink; onGo: () => void }) {
   return (
-    <button type="button" onClick={onGo} className={cn(LINK_BUTTON, "pr-4 pl-3")}>
+    <button type="button" onClick={onGo} className={cn(LOOK_BUTTON, "pr-4 pl-3")}>
       <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden>
         <path d={LINK_ICON[link.icon ?? "door"]} />
       </svg>
@@ -218,18 +227,19 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                 type="button"
                 onClick={() => inspect(spot)}
                 aria-label={`ตรวจจุดที่น่าสงสัย ${index + 1}`}
-                className="group relative flex size-14 items-center justify-center rounded-full focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
+                className="group relative flex h-[72px] w-12 items-center justify-center rounded-lg focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
               >
-                <span className="absolute inset-0 rounded-full bg-cafe-gold-soft/25 motion-safe:animate-ping" aria-hidden />
-                <span
-                  className="relative flex size-12 items-center justify-center rounded-full bg-cafe-void/35 shadow-[0_0_0_2px_var(--color-cafe-gold-soft),0_0_0_8px_rgba(227,199,126,0.2),0_0_22px_6px_rgba(227,199,126,0.35)] transition group-hover:scale-110"
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={CLUE_STICKER}
+                  srcSet={`${CLUE_STICKER} 1x, ${CLUE_STICKER_2X} 2x`}
+                  alt=""
                   aria-hidden
-                >
-                  <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-cafe-gold-soft stroke-[2.2] [stroke-linecap:round]">
-                    <circle cx="10.5" cy="10.5" r="6" />
-                    <path d="M15 15 L20 20" />
-                  </svg>
-                </span>
+                  width={42}
+                  height={68}
+                  draggable={false}
+                  className="h-[68px] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110"
+                />
               </button>
             ),
           };

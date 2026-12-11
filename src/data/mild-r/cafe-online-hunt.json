@@ -1,6 +1,6 @@
 {
   "_note": "Online case file /cafe/hunt/online. Scenes are photos of the cafe day (6 Dec). links: with x / y = a mark on the picture (stairs, a board to look at); with edge (left / right / up / down) = an arrow at that side of the frame. Spot and link x / y = % of that scene's picture; focus = where the view starts. Raising version clears everyone's progress. lead: `|` = where a line may wrap; each piece between `|` stays on one line.",
-  "version": 3,
+  "version": 4,
   "eyebrow": "Case File · Online",
   "title": "ตามหาหลักฐาน 5 จุด",
   "lead": "ลากดูรอบ ๆ ซูมหา แล้วกดจุดที่ส่องแสง|เพื่อสแกนเก็บหลักฐาน · |ครบ 5 จุด |ไขคดีแล้ว|เข้าเว็บไซต์ Mild-R",
@@ -56,7 +56,7 @@
         {
           "to": "floor1",
           "label": "ลงชั้น 1",
-          "edge": "left"
+          "edge": "down"
         }
       ]
     },
@@ -102,6 +102,11 @@
           "to": "floor2",
           "label": "กำแพงวันเกิด",
           "edge": "left"
+        },
+        {
+          "to": "tv",
+          "label": "ห้องกิจกรรม",
+          "edge": "right"
         }
       ]
     },
@@ -120,7 +125,7 @@
       "links": [
         {
           "to": "tv",
-          "label": "มุมจอใหญ่",
+          "label": "ห้องกิจกรรม",
           "edge": "right"
         },
         {
@@ -132,12 +137,12 @@
     },
     {
       "id": "tv",
-      "name": "มุมจอใหญ่",
+      "name": "ห้องกิจกรรม",
       "place": "ชั้น 2",
       "src": "/assets/cafe/online/tv.webp",
       "width": 1500,
       "height": 2000,
-      "alt": "มุมจอใหญ่และสแตนดี้มายด์",
+      "alt": "ห้องกิจกรรม มีจอใหญ่และสแตนดี้มายด์",
       "focus": {
         "x": 55,
         "y": 55
@@ -156,8 +161,8 @@
           "edge": "right"
         },
         {
-          "to": "chalk",
-          "label": "ที่เกิดเหตุ",
+          "to": "floor2",
+          "label": "กำแพงวันเกิด",
           "edge": "left"
         }
       ]
@@ -202,7 +207,7 @@
         },
         {
           "to": "tv",
-          "label": "มุมจอใหญ่",
+          "label": "ห้องกิจกรรม",
           "edge": "left"
         }
       ]
