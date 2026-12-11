@@ -106,3 +106,32 @@ export function markFound(id: string) {
 export function resetFound() {
   save([]);
 }
+
+/* How-to-play card: shown on the first visit, reopened from "วิธีเล่น". */
+const INTRO_KEY = "mild-r-cafe-online-hunt-intro";
+const INTRO_EVENT = "mild-r-cafe-online-hunt-intro-change";
+let introMemory = "";
+
+export function readIntroSeen(): boolean {
+  try {
+    return (window.localStorage.getItem(INTRO_KEY) ?? introMemory) === "1";
+  } catch {
+    return introMemory === "1";
+  }
+}
+
+export function subscribeIntro(onChange: () => void) {
+  window.addEventListener(INTRO_EVENT, onChange);
+  return () => window.removeEventListener(INTRO_EVENT, onChange);
+}
+
+export function setIntroSeen(seen: boolean) {
+  introMemory = seen ? "1" : "";
+  try {
+    if (seen) window.localStorage.setItem(INTRO_KEY, "1");
+    else window.localStorage.removeItem(INTRO_KEY);
+  } catch {
+    // Storage blocked: the memory copy keeps this visit going.
+  }
+  window.dispatchEvent(new Event(INTRO_EVENT));
+}

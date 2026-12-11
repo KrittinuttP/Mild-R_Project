@@ -12,9 +12,12 @@ import {
   onlineHunt,
   parseFound,
   readFoundRaw,
+  readIntroSeen,
   resetFound,
   sceneById,
+  setIntroSeen,
   subscribeFound,
+  subscribeIntro,
   type OnlineEdge,
   type OnlineLink,
   type OnlineLinkIcon,
@@ -182,6 +185,71 @@ function LinkMark({ link, onGo }: { link: OnlineLink; onGo: () => void }) {
   );
 }
 
+/** How to play: over the picture on the first visit; "วิธีเล่น" opens it again. */
+function HowToPlay({ onStart }: { onStart: () => void }) {
+  const steps = [
+    {
+      icon: (
+        <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden>
+          <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.8-2.4L4.3 14.2a1.6 1.6 0 0 1 2.4-2.1L8 13.5" />
+        </svg>
+      ),
+      text: "ลากรูปดูรอบ ๆ ซูมได้ที่แถบด้านล่าง",
+    },
+    {
+      icon: (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={CLUE_STICKER} alt="" aria-hidden width={22} height={36} className="h-9 w-auto" />
+        </>
+      ),
+      text: "เจอมายด์ซ่อนอยู่ กดที่ตัวมายด์เพื่อสแกนเก็บหลักฐาน",
+    },
+    {
+      icon: (
+        <span className={cn(EDGE_BUTTON, "min-h-0 px-2 py-0.5 text-xs")} aria-hidden>
+          ‹ ห้อง
+        </span>
+      ),
+      text: "กดปุ่มที่ขอบรูปหรือบันได เพื่อเดินไปห้องอื่น",
+    },
+  ];
+  return (
+    <div
+      className="absolute inset-0 z-20 flex cursor-default items-center justify-center overflow-y-auto bg-cafe-void/70 p-3 backdrop-blur-[2px]"
+      // Taps on the card must not drag the picture behind it.
+      onPointerDown={(event) => event.stopPropagation()}
+    >
+      <div
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="online-how-title"
+        className="w-full max-w-[400px] bg-cafe-deep/95 px-5 py-4 text-cafe-cream ring-1 ring-cafe-gold/50 shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
+      >
+        <p className={cn(LABEL, "text-[10.5px] sm:text-[10.5px]")}>How to play</p>
+        <h2 id="online-how-title" className="mt-0.5 text-lg font-bold">
+          วิธีเล่น
+        </h2>
+        <ol className="mt-3 flex flex-col gap-2.5">
+          {steps.map((step, index) => (
+            <li key={index} className="flex items-center gap-3 text-sm leading-[1.5]">
+              <span className={cn(TYPE, "w-4 shrink-0 text-base font-bold text-cafe-gold-soft")}>{index + 1}</span>
+              <span className="flex w-14 shrink-0 justify-center text-cafe-gold-soft">{step.icon}</span>
+              <span>{step.text}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 border-t border-cafe-gold/30 pt-2.5 text-sm text-cafe-gold-soft">
+          เจอมายด์ครบ 5 ตัว ไขคดีสำเร็จ
+        </p>
+        <button type="button" onClick={onStart} className={cn(GOLD_BUTTON, "mt-3 min-h-11 text-base font-bold")}>
+          เริ่มสืบ
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Online case file: one scene picture with 5 clues. Tap a clue → short scan →
  * the cafe's stamp window; all 5 → the "case solved" screen with a link to the main website.
@@ -194,6 +262,8 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   const loading = raw === null;
   const found = loading ? [] : parseFound(raw);
   const complete = found.length === spots.length;
+  // Server and first paint: treat as seen, so the card never flashes for returning players.
+  const introSeen = useSyncExternalStore(subscribeIntro, readIntroSeen, () => true);
 
   const [scanning, setScanning] = useState<OnlineSpot | null>(null);
   const [stamped, setStamped] = useState<OnlineSpot | null>(null);
@@ -336,11 +406,16 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
         focus={scene.focus}
         markers={markers}
         fading={fading}
-        overlay={scene.links.map((link) =>
-          link.edge ? (
-            <EdgeLink key={`edge-${link.to}`} link={{ ...link, edge: link.edge }} onGo={() => go(link.to)} />
-          ) : null
-        )}
+        overlay={
+          <>
+            {scene.links.map((link) =>
+              link.edge ? (
+                <EdgeLink key={`edge-${link.to}`} link={{ ...link, edge: link.edge }} onGo={() => go(link.to)} />
+              ) : null
+            )}
+            {introSeen ? null : <HowToPlay onStart={() => setIntroSeen(true)} />}
+          </>
+        }
         badge={
           <span className="flex items-baseline gap-2 bg-cafe-deep/85 px-3 py-1.5 whitespace-nowrap ring-1 ring-cafe-gold/40">
             <span className="text-[15px] leading-tight font-bold text-cafe-cream">{scene.name}</span>
@@ -397,7 +472,16 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
       ) : null}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-cafe-muted">
-        <span>ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้</span>
+        <span className="flex flex-wrap items-center gap-x-4">
+          <button
+            type="button"
+            onClick={() => setIntroSeen(false)}
+            className="inline-flex min-h-11 items-center font-semibold text-cafe-gold-soft underline underline-offset-4 hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
+          >
+            วิธีเล่น
+          </button>
+          <span>ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้</span>
+        </span>
         {found.length ? (
           <button
             type="button"
