@@ -4,8 +4,20 @@
  */
 import data from "@/data/mild-r/cafe-online-hunt.json";
 
-export type OnlineLinkIcon = "up" | "down" | "door" | "back";
-export type OnlineLink = { to: string; label: string; icon: OnlineLinkIcon; x: number; y: number };
+export type OnlineLinkIcon = "up" | "down" | "door" | "back" | "look";
+export type OnlineEdge = "left" | "right" | "up" | "down";
+/**
+ * Way to another scene: a mark on the picture (`x` / `y`, e.g. the stairs) or,
+ * with `edge`, an arrow at that side of the frame ("walk right").
+ */
+export type OnlineLink = {
+  to: string;
+  label: string;
+  icon?: OnlineLinkIcon;
+  x?: number;
+  y?: number;
+  edge?: OnlineEdge;
+};
 export type OnlineScene = {
   id: string;
   name: string;

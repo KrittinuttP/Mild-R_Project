@@ -15,7 +15,9 @@ import {
   resetFound,
   sceneById,
   subscribeFound,
+  type OnlineEdge,
   type OnlineLink,
+  type OnlineLinkIcon,
   type OnlineScene,
   type OnlineSpot,
 } from "@/lib/cafe-online-hunt";
@@ -91,23 +93,57 @@ function ScanOverlay({ spot }: { spot: OnlineSpot }) {
   );
 }
 
-const LINK_ICON: Record<OnlineLink["icon"], string> = {
+const LINK_ICON: Record<OnlineLinkIcon, string> = {
   up: "M12 19V5M6 11l6-6 6 6",
   down: "M12 5v14M6 13l6 6 6-6",
   door: "M6 21V4h10v17M4 21h16M13 12h.01",
   back: "M19 12H5M11 6l-6 6 6 6",
+  look: "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4",
+};
+const EDGE_ICON: Record<OnlineEdge, string> = {
+  left: "M15 5l-7 7 7 7",
+  right: "M9 5l7 7-7 7",
+  up: "M5 15l7-7 7 7",
+  down: "M5 9l7 7 7-7",
+};
+/** Where each edge arrow sits in the frame (down stays above the zoom bar). */
+const EDGE_PLACE: Record<OnlineEdge, string> = {
+  left: "left-2 top-1/2 -translate-y-1/2 sm:left-3",
+  right: "right-2 top-1/2 -translate-y-1/2 sm:right-3",
+  up: "top-[86px] left-1/2 -translate-x-1/2 sm:top-3",
+  down: "bottom-[72px] left-1/2 -translate-x-1/2",
 };
 
-/** Stairs and doors: go to another scene. */
-function LinkMark({ link, onGo }: { link: OnlineLink; onGo: () => void }) {
+const LINK_BUTTON =
+  "flex min-h-11 items-center gap-2 border-[1.5px] border-cafe-cream/80 bg-cafe-deep/85 py-1.5 text-[15px] font-semibold whitespace-nowrap text-cafe-cream shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition hover:border-cafe-gold-soft hover:bg-cafe-ink hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold";
+
+/** Arrow at a side of the frame: walk to the next part of the cafe. */
+function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onGo: () => void }) {
+  const icon = (
+    <svg viewBox="0 0 24 24" className="size-5 shrink-0 fill-none stroke-current stroke-[2.4] [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden>
+      <path d={EDGE_ICON[link.edge]} />
+    </svg>
+  );
   return (
     <button
       type="button"
       onClick={onGo}
-      className="flex min-h-11 items-center gap-2 border-[1.5px] border-cafe-cream/80 bg-cafe-deep/85 py-1.5 pr-4 pl-3 text-[15px] font-semibold whitespace-nowrap text-cafe-cream shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition hover:border-cafe-gold-soft hover:bg-cafe-ink hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
+      aria-label={link.label}
+      className={cn(LINK_BUTTON, "absolute max-w-[46%] px-3", EDGE_PLACE[link.edge])}
     >
+      {link.edge === "right" ? null : icon}
+      <span className="truncate">{link.label}</span>
+      {link.edge === "right" ? icon : null}
+    </button>
+  );
+}
+
+/** Stairs and doors: go to another scene. */
+function LinkMark({ link, onGo }: { link: OnlineLink; onGo: () => void }) {
+  return (
+    <button type="button" onClick={onGo} className={cn(LINK_BUTTON, "pr-4 pl-3")}>
       <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden>
-        <path d={LINK_ICON[link.icon]} />
+        <path d={LINK_ICON[link.icon ?? "door"]} />
       </svg>
       {link.label}
     </button>
@@ -198,13 +234,19 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
             ),
           };
         }),
-        ...scene.links.map((link) => ({
-          key: `link-${link.to}`,
-          x: link.x,
-          y: link.y,
-          align: link.x < 30 ? ("start" as const) : link.x > 70 ? ("end" as const) : ("center" as const),
-          node: <LinkMark link={link} onGo={() => go(link.to)} />,
-        })),
+        ...scene.links.flatMap((link) =>
+          link.edge || link.x === undefined || link.y === undefined
+            ? []
+            : [
+                {
+                  key: `link-${link.to}`,
+                  x: link.x,
+                  y: link.y,
+                  align: link.x < 30 ? ("start" as const) : link.x > 70 ? ("end" as const) : ("center" as const),
+                  node: <LinkMark link={link} onGo={() => go(link.to)} />,
+                },
+              ]
+        ),
       ];
 
   return (
@@ -251,6 +293,11 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
         focus={scene.focus}
         markers={markers}
         fading={fading}
+        overlay={scene.links.map((link) =>
+          link.edge ? (
+            <EdgeLink key={`edge-${link.to}`} link={{ ...link, edge: link.edge }} onGo={() => go(link.to)} />
+          ) : null
+        )}
         badge={
           <span className="flex flex-col bg-cafe-deep/85 px-3 py-2 ring-1 ring-cafe-gold/40">
             <span className={cn(LABEL, "text-[10.5px] sm:text-[10.5px]")}>{scene.place}</span>

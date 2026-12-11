@@ -28,6 +28,8 @@ type SceneViewerProps = {
   badge?: ReactNode;
   /** Dims the picture while the scene changes. */
   fading?: boolean;
+  /** Drawn over the frame, not moving with the picture (arrows to other scenes). */
+  overlay?: ReactNode;
   className?: string;
 };
 
@@ -59,6 +61,7 @@ export function SceneViewer({
   markers,
   badge,
   fading = false,
+  overlay,
   className,
 }: SceneViewerProps) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -298,6 +301,7 @@ export function SceneViewer({
         </div>
 
         {badge ? <div className="pointer-events-none absolute top-3 left-3">{badge}</div> : null}
+        {overlay}
 
         {!moved ? (
           <p className="pointer-events-none absolute top-3 right-3 hidden bg-cafe-deep/85 px-3 py-1.5 text-[13px] text-cafe-cream ring-1 ring-cafe-gold/40 sm:block">

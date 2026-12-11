@@ -1,6 +1,6 @@
 {
-  "_note": "Online case file /cafe/hunt/online. Scenes are linked by `links` (stairs / doors). Spot and link x / y = % of that scene's picture (centre of the mark); `focus` = where the view starts. Pictures are samples from /assets/cafe/event until the real ones arrive. Raising version clears everyone's progress. lead: `|` = where a line may wrap; each piece between `|` stays on one line.",
-  "version": 2,
+  "_note": "Online case file /cafe/hunt/online. Scenes are photos of the cafe day (6 Dec). links: with x / y = a mark on the picture (stairs, a board to look at); with edge (left / right / up / down) = an arrow at that side of the frame. Spot and link x / y = % of that scene's picture; focus = where the view starts. Raising version clears everyone's progress. lead: `|` = where a line may wrap; each piece between `|` stays on one line.",
+  "version": 3,
   "eyebrow": "Case File · Online",
   "title": "ตามหาหลักฐาน 5 จุด",
   "lead": "ลากดูรอบ ๆ ซูมหา แล้วกดจุดที่ส่องแสง|เพื่อสแกนเก็บหลักฐาน · |ครบ 5 จุด |ไขคดีแล้ว|เข้าเว็บไซต์ Mild-R",
@@ -9,112 +9,312 @@
     {
       "id": "floor1",
       "name": "ชั้น 1",
-      "place": "ที่เกิดเหตุ",
-      "src": "/assets/cafe/event/01-cover.jpg",
-      "width": 1024,
-      "height": 1536,
-      "alt": "ชั้น 1 ของคาเฟ่ที่เกิดเหตุ",
+      "place": "หน้าร้าน",
+      "src": "/assets/cafe/online/floor1.webp",
+      "width": 2400,
+      "height": 1350,
+      "alt": "ชั้น 1 ของคาเฟ่ บันไดดอกไม้และเค้กก้อนใหญ่",
       "focus": {
         "x": 50,
-        "y": 62
+        "y": 55
       },
       "links": [
         {
           "to": "floor2",
           "label": "ขึ้นชั้น 2",
           "icon": "up",
-          "x": 12,
-          "y": 32
+          "x": 50,
+          "y": 70
         }
       ]
     },
     {
       "id": "floor2",
       "name": "ชั้น 2",
-      "place": "ห้องทำงานนักสืบ",
-      "src": "/assets/cafe/event/03-board.jpg",
-      "width": 1024,
-      "height": 1536,
-      "alt": "บอร์ดสืบสวนบนชั้น 2",
+      "place": "กำแพงวันเกิด",
+      "src": "/assets/cafe/online/floor2.webp",
+      "width": 2400,
+      "height": 1351,
+      "alt": "กำแพง Happy Birthday บนชั้น 2",
       "focus": {
-        "x": 50,
-        "y": 40
+        "x": 45,
+        "y": 50
       },
       "links": [
         {
-          "to": "floor1",
-          "label": "ลงชั้น 1",
-          "icon": "down",
-          "x": 14,
-          "y": 90
+          "to": "board",
+          "label": "ดูบอร์ดสืบสวน",
+          "icon": "look",
+          "x": 82,
+          "y": 40
         },
         {
-          "to": "room",
-          "label": "เข้าห้อง",
-          "icon": "door",
-          "x": 86,
-          "y": 30
+          "to": "balcony",
+          "label": "ระเบียงชั้น 2",
+          "edge": "right"
+        },
+        {
+          "to": "floor1",
+          "label": "ลงชั้น 1",
+          "edge": "left"
         }
       ]
     },
     {
-      "id": "room",
-      "name": "ห้องเก็บแฟ้ม",
+      "id": "board",
+      "name": "บอร์ดสืบสวน",
       "place": "ชั้น 2",
-      "src": "/assets/cafe/event/04-file.jpg",
-      "width": 1024,
-      "height": 1536,
-      "alt": "แฟ้มคดีบนโต๊ะในห้องเก็บแฟ้ม",
+      "src": "/assets/cafe/online/board.webp",
+      "width": 2400,
+      "height": 1351,
+      "alt": "บอร์ดสืบสวนคดี 0612",
+      "focus": {
+        "x": 45,
+        "y": 50
+      },
+      "links": [
+        {
+          "to": "floor2",
+          "label": "ถอยออกมา",
+          "edge": "down"
+        }
+      ]
+    },
+    {
+      "id": "balcony",
+      "name": "ระเบียงชั้น 2",
+      "place": "ชั้น 2",
+      "src": "/assets/cafe/online/balcony.webp",
+      "width": 2400,
+      "height": 1350,
+      "alt": "ระเบียงชั้น 2 ที่มีเทป Caution",
+      "focus": {
+        "x": 45,
+        "y": 55
+      },
+      "links": [
+        {
+          "to": "chalk",
+          "label": "ที่เกิดเหตุ",
+          "edge": "down"
+        },
+        {
+          "to": "floor2",
+          "label": "กำแพงวันเกิด",
+          "edge": "left"
+        }
+      ]
+    },
+    {
+      "id": "chalk",
+      "name": "ที่เกิดเหตุ",
+      "place": "ระเบียงชั้น 2",
+      "src": "/assets/cafe/online/chalk.webp",
+      "width": 2400,
+      "height": 1350,
+      "alt": "รอยชอล์กรูปคนหลังเทปกั้น",
+      "focus": {
+        "x": 50,
+        "y": 55
+      },
+      "links": [
+        {
+          "to": "tv",
+          "label": "มุมจอใหญ่",
+          "edge": "right"
+        },
+        {
+          "to": "balcony",
+          "label": "ระเบียงชั้น 2",
+          "edge": "up"
+        }
+      ]
+    },
+    {
+      "id": "tv",
+      "name": "มุมจอใหญ่",
+      "place": "ชั้น 2",
+      "src": "/assets/cafe/online/tv.webp",
+      "width": 1500,
+      "height": 2000,
+      "alt": "มุมจอใหญ่และสแตนดี้มายด์",
+      "focus": {
+        "x": 55,
+        "y": 55
+      },
+      "links": [
+        {
+          "to": "standee",
+          "label": "ดูมุมถ่ายรูป",
+          "icon": "look",
+          "x": 77,
+          "y": 57
+        },
+        {
+          "to": "mission",
+          "label": "โต๊ะภารกิจ",
+          "edge": "right"
+        },
+        {
+          "to": "chalk",
+          "label": "ที่เกิดเหตุ",
+          "edge": "left"
+        }
+      ]
+    },
+    {
+      "id": "standee",
+      "name": "มุมถ่ายรูปมายด์",
+      "place": "ชั้น 2",
+      "src": "/assets/cafe/online/standee.webp",
+      "width": 2400,
+      "height": 1351,
+      "alt": "สแตนดี้มายด์หน้ากำแพงแฟนอาร์ต",
       "focus": {
         "x": 50,
         "y": 45
       },
       "links": [
         {
-          "to": "floor2",
-          "label": "ออกจากห้อง",
-          "icon": "back",
-          "x": 14,
-          "y": 88
+          "to": "tv",
+          "label": "ถอยออกมา",
+          "edge": "down"
+        }
+      ]
+    },
+    {
+      "id": "mission",
+      "name": "โต๊ะภารกิจ",
+      "place": "ชั้น 2",
+      "src": "/assets/cafe/online/mission.webp",
+      "width": 2400,
+      "height": 1800,
+      "alt": "โต๊ะป้ายภารกิจและของรางวัล",
+      "focus": {
+        "x": 40,
+        "y": 50
+      },
+      "links": [
+        {
+          "to": "merch",
+          "label": "โต๊ะของสะสม",
+          "edge": "right"
+        },
+        {
+          "to": "tv",
+          "label": "มุมจอใหญ่",
+          "edge": "left"
+        }
+      ]
+    },
+    {
+      "id": "merch",
+      "name": "โต๊ะของสะสม",
+      "place": "ชั้น 2",
+      "src": "/assets/cafe/online/merch.webp",
+      "width": 2400,
+      "height": 1351,
+      "alt": "ตู้โชว์ของสะสม Mild-R",
+      "focus": {
+        "x": 45,
+        "y": 50
+      },
+      "links": [
+        {
+          "to": "merch-close",
+          "label": "ดูใกล้ ๆ",
+          "icon": "look",
+          "x": 20,
+          "y": 55
+        },
+        {
+          "to": "wish",
+          "label": "โต๊ะเขียนอวยพร",
+          "edge": "right"
+        },
+        {
+          "to": "mission",
+          "label": "โต๊ะภารกิจ",
+          "edge": "left"
+        }
+      ]
+    },
+    {
+      "id": "merch-close",
+      "name": "ของสะสมใกล้ ๆ",
+      "place": "โต๊ะของสะสม",
+      "src": "/assets/cafe/online/merch-close.webp",
+      "width": 2400,
+      "height": 1351,
+      "alt": "คุกกี้ ขนม และของสะสมบนโต๊ะ",
+      "focus": {
+        "x": 45,
+        "y": 55
+      },
+      "links": [
+        {
+          "to": "merch",
+          "label": "ถอยออกมา",
+          "edge": "down"
+        }
+      ]
+    },
+    {
+      "id": "wish",
+      "name": "โต๊ะเขียนอวยพร",
+      "place": "ชั้น 2",
+      "src": "/assets/cafe/online/wish.webp",
+      "width": 2400,
+      "height": 1800,
+      "alt": "โต๊ะเขียนคำอวยพรถึงมายด์",
+      "focus": {
+        "x": 45,
+        "y": 55
+      },
+      "links": [
+        {
+          "to": "merch",
+          "label": "โต๊ะของสะสม",
+          "edge": "left"
         }
       ]
     }
   ],
   "spots": [
     {
-      "id": "chalk",
+      "id": "cake",
       "scene": "floor1",
-      "name": "รอยชอล์กบนพื้น",
-      "x": 34,
-      "y": 67
+      "name": "เค้กเชอร์รีก้อนยักษ์",
+      "x": 65,
+      "y": 84
     },
     {
-      "id": "cup",
-      "scene": "floor1",
-      "name": "แก้วกาแฟที่คว่ำ",
-      "x": 71,
+      "id": "map",
+      "scene": "board",
+      "name": "แผนผังร้านที่มีวงแดง",
+      "x": 19,
       "y": 72
     },
     {
-      "id": "photo",
-      "scene": "floor2",
-      "name": "รูปถ่ายแก้วกาแฟ",
-      "x": 47,
-      "y": 17
+      "id": "chalk",
+      "scene": "chalk",
+      "name": "รอยชอล์กรูปคน",
+      "x": 48,
+      "y": 62
     },
     {
-      "id": "clock",
-      "scene": "floor2",
-      "name": "นาฬิกาบนบอร์ด",
-      "x": 91,
-      "y": 63
+      "id": "tea",
+      "scene": "standee",
+      "name": "ชานมไข่มุกในมือมายด์",
+      "x": 46,
+      "y": 33
     },
     {
-      "id": "file",
-      "scene": "room",
-      "name": "แฟ้มคดีที่ประทับตรา",
-      "x": 55,
-      "y": 48
+      "id": "eye",
+      "scene": "merch",
+      "name": "ตุ๊กตาลูกตา",
+      "x": 51,
+      "y": 62
     }
   ],
   "done": {
