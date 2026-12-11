@@ -126,7 +126,7 @@ const EDGE_ICON: Record<OnlineEdge, string> = {
 const EDGE_PLACE: Record<OnlineEdge, string> = {
   left: "left-2 top-1/2 -translate-y-1/2 sm:left-3",
   right: "right-2 top-1/2 -translate-y-1/2 sm:right-3",
-  up: "top-[86px] left-1/2 -translate-x-1/2 sm:top-3",
+  up: "top-14 left-1/2 -translate-x-1/2 sm:top-3",
   down: "bottom-[72px] left-1/2 -translate-x-1/2 lg:bottom-3",
 };
 
@@ -229,7 +229,6 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   };
 
   const sceneSpots = spots.filter((spot) => spot.scene === scene.id);
-  const sceneFound = sceneSpots.filter((spot) => found.includes(spot.id)).length;
   const markers: SceneMarker[] = loading
     ? []
     : [
@@ -343,12 +342,9 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
           ) : null
         )}
         badge={
-          <span className="flex flex-col bg-cafe-deep/85 px-3 py-2 ring-1 ring-cafe-gold/40">
-            <span className={cn(LABEL, "text-[10.5px] sm:text-[10.5px]")}>{scene.place}</span>
-            <span className="text-[17px] leading-tight font-bold text-cafe-cream">{scene.name}</span>
-            <span className="mt-0.5 text-xs text-cafe-muted">
-              หลักฐานในฉากนี้ {sceneFound} / {sceneSpots.length}
-            </span>
+          <span className="flex items-baseline gap-2 bg-cafe-deep/85 px-3 py-1.5 whitespace-nowrap ring-1 ring-cafe-gold/40">
+            <span className="text-[15px] leading-tight font-bold text-cafe-cream">{scene.name}</span>
+            <span className="text-[13px] text-cafe-gold-soft">· {scene.place}</span>
           </span>
         }
         className="-mx-5 mt-5 h-[min(72svh,560px)] shadow-[0_0_0_1px_rgba(201,161,74,0.35),0_26px_50px_rgba(0,0,0,0.55)] sm:mx-0 sm:aspect-video sm:h-auto"
