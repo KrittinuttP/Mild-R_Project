@@ -70,6 +70,9 @@ export function SceneViewer({
   const [smooth, setSmooth] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [moved, setMoved] = useState(false);
+  // The photo and its marks (Mild-R stickers, buttons) fade in together, only once the photo has loaded.
+  const [loadedSrc, setLoadedSrc] = useState("");
+  const ready = loadedSrc === src;
 
   /** Same as setState, keeping the scene key. */
   const setView = useCallback(
@@ -270,9 +273,14 @@ export function SceneViewer({
           dragging ? "cursor-grabbing" : "cursor-grab"
         )}
       >
-        <div className={cn("absolute inset-0 transition-opacity duration-300", fading || !shown ? "opacity-0" : "opacity-100")}>
+        <div className={cn("absolute inset-0 transition-opacity duration-300", fading || !shown || !ready ? "opacity-0" : "opacity-100")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            ref={(img) => {
+              // Already in the cache (or loaded before hydration): onLoad will not fire.
+              if (img?.complete && img.naturalWidth) setLoadedSrc(img.getAttribute("src") ?? "");
+            }}
+            onLoad={(event) => setLoadedSrc(event.currentTarget.getAttribute("src") ?? "")}
             src={src}
             alt={alt}
             width={width}
@@ -329,15 +337,15 @@ export function SceneViewer({
       </div>
 
       {/* Zoom: − / bar / + / back to the whole view. */}
-      <div className="absolute right-3 bottom-3 flex items-center gap-1 bg-cafe-deep/90 p-1 ring-1 ring-cafe-gold/40">
+      <div className="absolute right-3 bottom-3 flex items-center gap-0.5 bg-cafe-deep/85 p-0.5 ring-1 ring-cafe-gold/40">
         <button
           type="button"
           onClick={() => zoomAt(view.z - STEP, frame.w / 2, frame.h / 2, true)}
           disabled={view.z <= MIN_ZOOM}
           aria-label="ซูมออก"
-          className="flex size-11 items-center justify-center text-cafe-gold-soft transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
+          className="flex size-11 items-center justify-center text-cafe-gold-soft sm:size-8 transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
         >
-          <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-[2.2] [stroke-linecap:round]" aria-hidden>
+          <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-[2.2] [stroke-linecap:round] sm:size-4" aria-hidden>
             <path d="M5 12h14" />
           </svg>
         </button>
@@ -350,16 +358,16 @@ export function SceneViewer({
           onChange={(event) => zoomAt(Number(event.target.value) / 100, frame.w / 2, frame.h / 2, false)}
           aria-label="ระดับการซูม"
           aria-valuetext={`ซูม ${view.z.toFixed(1)} เท่า`}
-          className="h-11 w-24 cursor-pointer accent-cafe-gold sm:w-36"
+          className="h-11 w-24 cursor-pointer accent-cafe-gold sm:h-8 sm:w-28"
         />
         <button
           type="button"
           onClick={() => zoomAt(view.z + STEP, frame.w / 2, frame.h / 2, true)}
           disabled={view.z >= MAX_ZOOM}
           aria-label="ซูมเข้า"
-          className="flex size-11 items-center justify-center text-cafe-gold-soft transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
+          className="flex size-11 items-center justify-center text-cafe-gold-soft sm:size-8 transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
         >
-          <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-[2.2] [stroke-linecap:round]" aria-hidden>
+          <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-[2.2] [stroke-linecap:round] sm:size-4" aria-hidden>
             <path d="M5 12h14M12 5v14" />
           </svg>
         </button>
@@ -368,9 +376,9 @@ export function SceneViewer({
           onClick={() => zoomAt(MIN_ZOOM, frame.w / 2, frame.h / 2, true)}
           disabled={view.z <= MIN_ZOOM}
           aria-label="ซูมออกสุด"
-          className="flex size-11 items-center justify-center text-cafe-gold-soft transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
+          className="flex size-11 items-center justify-center text-cafe-gold-soft sm:size-8 transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
         >
-          <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" aria-hidden>
+          <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] sm:size-4" aria-hidden>
             <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
           </svg>
         </button>

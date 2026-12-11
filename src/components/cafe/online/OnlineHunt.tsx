@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 
 import { LABEL, SERIF, TYPE } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, KeyholeSlot, WaxSeal } from "@/components/cafe/hunt/HuntFrame";
@@ -130,7 +131,7 @@ const EDGE_PLACE: Record<OnlineEdge, string> = {
   left: "left-2 top-1/2 -translate-y-1/2 sm:left-3",
   right: "right-2 top-1/2 -translate-y-1/2 sm:right-3",
   up: "top-14 left-1/2 -translate-x-1/2 sm:top-3",
-  down: "bottom-[72px] left-1/2 -translate-x-1/2 lg:bottom-3",
+  down: "bottom-[72px] left-1/2 -translate-x-1/2 sm:bottom-[58px] lg:bottom-3",
 };
 
 /**
@@ -255,6 +256,8 @@ function HowToPlay({ onStart }: { onStart: () => void }) {
  * the cafe's stamp window; all 5 → the "case solved" screen with a link to the main website.
  */
 export function OnlineHunt({ enterHref }: { enterHref: string }) {
+  // Fetch the sticker with the page, so it is ready when the first photo fades in.
+  preload(CLUE_STICKER, { as: "image" });
   const [sceneId, setSceneId] = useState(onlineHunt.start);
   const [fading, setFading] = useState(false);
   const scene: OnlineScene = sceneById(sceneId);
