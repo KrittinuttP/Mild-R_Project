@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "hero": {
+    "eyebrow": "Website Tour",
+    "title": "มีอะไรในเว็บ",
+    "accent": "Mild-R",
+    "titleEnd": "บ้าง",
+    "text": "รวมทุกอย่าง|ของมายด์|ไว้ที่เดียว ทั้งไลฟ์ คลิป รูป อีเวนต์ และ|โปรเจกต์|จากฮันนี่",
+    "enter": "เข้าสู่เว็บไซต์",
+    "explore": "ดูว่ามีอะไรบ้าง"
+  },
+  "highlightEyebrow": "Highlight",
+  "highlightTitle": "ไฮไลต์วันเกิด 2026",
+  "highlights": [
+    {
+      "key": "cafe",
+      "eyebrow": "Cafe · Sherlock Sweetie",
+      "title": "เว็บคาเฟ่นักสืบ",
+      "text": "เมนู ภารกิจ และแฟ้มคดีของคาเฟ่วันเกิด Mild-R: Sherlock Sweetie",
+      "cta": "ไปเว็บคาเฟ่",
+      "href": "/cafe",
+      "path": "/cafe"
+    },
+    {
+      "key": "hbd",
+      "eyebrow": "Birthday · 12 Dec",
+      "title": "การ์ดอวยพรวันเกิด",
+      "text": "เปิดอ่าน|การ์ดอวยพร|จากฮันนี่|ถึงมายด์ ได้ตั้งแต่ 12 Dec",
+      "cta": "อ่านการ์ดอวยพร",
+      "href": "/hbd/2026",
+      "path": "/hbd/2026"
+    }
+  ],
+  "exploreEyebrow": "Explore",
+  "exploreTitle": "มีอะไรในเว็บ Mild-R บ้าง",
+  "exploreNote": "กดการ์ดไหนก็ไปหน้านั้นได้เลย",
+  "pages": [
+    { "key": "about", "eyebrow": "About", "title": "รู้จัก Mild-R", "text": "โปรไฟล์ เรื่องราว และสมาชิก MyHoney", "cta": "อ่านเรื่องราว", "href": "/#lore", "path": "/#lore" },
+    { "key": "live", "eyebrow": "Live", "title": "ตารางไลฟ์", "text": "ดูว่ามายด์|ไลฟ์วันไหน เวลาไหน พร้อม|นับถอยหลัง|ไลฟ์ถัดไป", "cta": "ดูตารางไลฟ์", "href": "/live", "path": "/live" },
+    { "key": "media", "eyebrow": "Media", "title": "รวมคลิปทั้งหมด", "text": "Video · Shorts · Premiere · Member กว่า 200 คลิป ค้นหาและกรองได้", "cta": "ดูคลิป", "href": "/media", "path": "/media" },
+    { "key": "gallery", "eyebrow": "Gallery", "title": "แกลเลอรี", "text": "Moments ปกไลฟ์ และ|แฟนอาร์ต รวมไว้|ในที่เดียว", "cta": "ดูแกลเลอรี", "href": "/gallery", "path": "/gallery" },
+    { "key": "events", "eyebrow": "Events", "title": "อีเวนต์", "text": "ไลฟ์พิเศษ คอนเสิร์ต และมีตติ้ง ทั้งออนไลน์และออฟไลน์", "cta": "ดูอีเวนต์", "href": "/events", "path": "/events" },
+    { "key": "projects", "eyebrow": "Fan Projects", "title": "โปรเจกต์แฟนคลับ", "text": "Fansong เกม การ์ตูน และคาเฟ่ ที่ฮันนี่|ทำให้มายด์", "cta": "ดูโปรเจกต์", "href": "/projects", "path": "/projects" },
+    { "key": "socials", "eyebrow": "Socials", "title": "ติดตาม Mild-R", "text": "YouTube · X · TikTok · Discord · Facebook และโพสต์ล่าสุดจาก X", "cta": "ไปติดตาม", "href": "/#socials", "path": "/#socials" }
+  ],
+  "outro": "พร้อมแล้ว|ไปดูกันเลย"
+}

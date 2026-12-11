@@ -17,6 +17,7 @@ import {
   type HostSite,
 } from "@/lib/cafe-host";
 import { isSiteAdminToken, SITE_ADMIN_COOKIE } from "@/lib/site-admin-auth";
+import { welcomeGate } from "@/lib/welcome-gate";
 
 function siteOf(request: NextRequest) {
   return siteForHost(request.headers.get("x-forwarded-host") ?? request.headers.get("host"));
@@ -139,6 +140,12 @@ export async function proxy(request: NextRequest) {
   if (site) {
     const gated = siteGate(request, site);
     if (gated) return gated;
+  }
+
+  // Main domain: first visit to `/` goes to /welcome once (src/lib/welcome-gate.ts).
+  if (!site) {
+    const welcomed = welcomeGate(request);
+    if (welcomed) return welcomed;
   }
 
   const isApi = pathname.startsWith("/api/");

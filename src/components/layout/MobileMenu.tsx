@@ -230,6 +230,17 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
       </div>
 
       <div className="mt-2">
+        <Link
+          href="/welcome"
+          onClick={(event) => onNavigate(event, "/welcome")}
+          className="flex min-h-12 items-center justify-between border-b border-r-text-2/8 text-base text-r-text"
+        >
+          <span>
+            Welcome
+            <span className="ml-2 text-[13px] text-r-text-3">มีอะไรในเว็บบ้าง</span>
+          </span>
+          <ArrowRight className="size-4 opacity-70" aria-hidden />
+        </Link>
         {about?.children ? (
           <Accordion label={about.label} expanded={expanded === "about"} onToggle={() => toggle("about")} id="mobile-nav-about">
             <div className="flex flex-col py-1">
