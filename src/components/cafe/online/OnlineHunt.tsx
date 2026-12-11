@@ -35,6 +35,8 @@ const { spots, done } = onlineHunt;
 /** Chibi Mild-R sticker on each clue mark (replaces the magnifier icon). */
 const CLUE_STICKER = "/assets/cafe/online/clue-sticker.webp";
 const CLUE_STICKER_2X = "/assets/cafe/online/clue-sticker@2x.webp";
+/** After this long on one scene, the Mild-R stickers still hidden there start to move (a hint). */
+const HINT_AFTER_MS = 30_000;
 const SPOT_IDS = spots.map((spot) => spot.id);
 const FADE_MS = 280;
 const TURNS = [-10, 7, -4, 11, -7];
@@ -274,6 +276,14 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // 30s on the same scene → its hidden stickers start to wiggle. Changing scene starts the count again.
+  const [hintScene, setHintScene] = useState("");
+  const hint = hintScene === sceneId;
+  useEffect(() => {
+    const id = window.setTimeout(() => setHintScene(sceneId), HINT_AFTER_MS);
+    return () => window.clearTimeout(id);
+  }, [sceneId]);
+
   const inspect = (spot: OnlineSpot) => {
     if (scanning || stamped || found.includes(spot.id)) return;
     // The scan and stamp windows sit outside the picture, so leave full screen to show them.
@@ -347,7 +357,10 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   width={42}
                   height={68}
                   draggable={false}
-                  className="h-[calc(var(--pic-w)*0.062)] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110"
+                  className={cn(
+                    "h-[calc(var(--pic-w)*0.062)] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110",
+                    hint && "motion-safe:animate-cafe-wiggle"
+                  )}
                 />
               </button>
             ),

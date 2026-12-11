@@ -476,6 +476,38 @@ body:has([data-cafe-root]) {
   animation: cafe-sway 5s ease-in-out infinite;
 }
 
+/* Online case file: a Mild-R sticker hops and waves after the player has spent
+   30s on one scene without finding it, then rests, so it hints without nagging. */
+@keyframes cafe-wiggle {
+  0%,
+  45%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  8% {
+    translate: 0 -14%;
+    rotate: -8deg;
+  }
+  16% {
+    translate: 0 0;
+    rotate: 7deg;
+  }
+  24% {
+    translate: 0 -8%;
+    rotate: -5deg;
+  }
+  32% {
+    translate: 0 0;
+    rotate: 3deg;
+  }
+}
+
+@utility animate-cafe-wiggle {
+  animation: cafe-wiggle 2.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
 /* Lamp light passing over an empty evidence slot, then a long rest. */
 @keyframes cafe-sweep {
   0% {
