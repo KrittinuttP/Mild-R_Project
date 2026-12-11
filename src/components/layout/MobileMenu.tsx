@@ -10,6 +10,7 @@ import { FOLLOW_PLATFORMS, MENU_GALLERY_PHOTO_ID, NAV_ITEMS, SOCIALS_HASH } from
 import { NavProjectList, shortDate } from "@/components/layout/NavProjectList";
 import type { HeaderLive, HeaderWeek } from "@/components/layout/useHeaderLive";
 import { ProtectedImage } from "@/components/media/ProtectedImage";
+import { useLiveCovers } from "@/hooks/useLiveCovers";
 import { bangkokDateFromIso } from "@/lib/live-preview-match";
 import { cn } from "@/lib/utils";
 import { getYoutubePosterUrl, getYoutubeVideoId } from "@/lib/youtube";
@@ -25,7 +26,8 @@ type MobileMenuProps = {
   onNavigate: NavigateFn;
 };
 
-const WEEK_LETTERS = ["S", "M", "T", "W", "T", "F", "S"] as const;
+/** Covers fetched for the Live tile: enough to skip upcoming lives (dated after today) at the top of the list. */
+const LIVE_TILE_COVERS = 8;
 const SCRIM = "pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgba(20,10,13,0.9))]";
 
 /** Ongoing event first (latest start), else the next one; `null` when nothing is on. */
@@ -128,6 +130,9 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
   const photo = data.gallery.find((item) => item.id === MENU_GALLERY_PHOTO_ID) ?? data.gallery[0];
   const eventNow = currentEvent(data.events.events, today);
   const eventCover = eventNow?.event.cover ?? data.events.events[0]?.cover;
+  // Live tile (11 Dec): the newest live cover dated today or earlier — not the week dots any more.
+  const { covers } = useLiveCovers(true, { kind: "latest", limit: LIVE_TILE_COVERS });
+  const liveCover = covers.find((cover) => cover.date && cover.date <= today && cover.thumbUrl) ?? null;
   const about = NAV_ITEMS.find((item) => item.key === "about");
   const socials = FOLLOW_PLATFORMS.map((platform) => data.socials.find((s) => s.id === platform || s.platform === platform)).filter(
     (s): s is NonNullable<typeof s> => Boolean(s)
@@ -151,25 +156,16 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
           sub={week ? (week.count > 0 ? `สัปดาห์นี้ ${week.count} ไลฟ์` : "สัปดาห์นี้ยังไม่มีไลฟ์") : null}
           className="border-r-pri/30 bg-[linear-gradient(160deg,color-mix(in_srgb,var(--r-pri)_16%,transparent),rgba(20,10,13,0.55))]"
         >
-          {week ? (
-            <span className="absolute inset-x-2.5 top-3 flex justify-between" aria-hidden>
-              {week.days.map((day, i) => (
-                <span key={day.iso} className="flex w-[18px] flex-col items-center gap-1">
-                  <span className={cn("text-[10px] leading-none", day.isToday ? "font-semibold text-r-text" : "text-r-text-2/70")}>
-                    {WEEK_LETTERS[i]}
-                  </span>
-                  <span
-                    className={cn(
-                      "rounded-full",
-                      day.isToday ? "size-3.5 ring-2 ring-r-pri/40" : "size-2.5",
-                      day.hasLive ? "bg-r-pri" : "border border-r-text-2/45"
-                    )}
-                  />
-                  {day.isToday ? <span className="text-[9px] leading-none text-r-pri">วันนี้</span> : null}
-                </span>
-              ))}
-            </span>
+          {liveCover ? (
+            <ProtectedImage
+              src={liveCover.thumbUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           ) : null}
+          <span className={SCRIM} />
         </Tile>
 
         <Tile
@@ -189,9 +185,6 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
             />
           ) : null}
           <span className={SCRIM} />
-          <span className="absolute top-[35%] left-1/2 inline-flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-r-text/85 bg-r-bg/60 text-r-text">
-            <Play className="size-5 fill-current" aria-hidden />
-          </span>
         </Tile>
 
         <Tile href="/gallery" onNavigate={onNavigate} icon={<Heart className="size-3.5 fill-current" aria-hidden />} title="Gallery">
