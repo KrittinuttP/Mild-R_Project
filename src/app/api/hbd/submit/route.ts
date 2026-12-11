@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import {
   HBD_AVATAR_LIMITS,
@@ -14,6 +14,7 @@ import {
   createHbdSubmission,
   HBD_STORAGE_BUCKET,
 } from "@/lib/hbd-submissions-store";
+import { notifyHbdNewCard } from "@/lib/pending-alerts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -186,8 +187,9 @@ export async function POST(request: Request) {
     // The sender's name shows on the sent lists (and the count) straight away.
     for (const path of HBD_SENT_PATHS) revalidatePath(path, "page");
 
-    // No Discord ping per card: pending cards go into the 09:00 / 21:00 digest
-    // (/api/admin/pending-digest), the same as fan art.
+    // Alert channel (11 Dec): every card — who sent it, how many wait, a link to review.
+    // Runs after the reply, so the visitor never waits on Discord. The 09:00 / 21:00 digest still counts HBD too.
+    after(() => notifyHbdNewCard({ id: row.id, displayName }));
 
     return NextResponse.json({
       ok: true,
