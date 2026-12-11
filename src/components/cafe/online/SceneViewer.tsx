@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -12,6 +21,10 @@ export type SceneMarker = {
   node: ReactNode;
   /** Which side of the mark sits on the point: wide labels near an edge use start / end so they stay in the picture. */
   align?: "center" | "start" | "end";
+  /** Part of the UI (a door, a "look" button): hidden with the eye button. Clues stay. */
+  ui?: boolean;
+  /** "bottom" = the point is where the mark stands (feet on a table); default: its middle. */
+  anchor?: "center" | "bottom";
 };
 
 type SceneViewerProps = {
@@ -28,7 +41,9 @@ type SceneViewerProps = {
   badge?: ReactNode;
   /** Dims the picture while the scene changes. */
   fading?: boolean;
-  /** Drawn over the frame, not moving with the picture (arrows to other scenes). */
+  /** Drawn over the frame, not moving with the picture (arrows to other scenes); hidden with the eye button. */
+  controls?: ReactNode;
+  /** Drawn over the frame and always shown (the how-to-play card). */
   overlay?: ReactNode;
   className?: string;
 };
@@ -46,6 +61,19 @@ type KeyedView = View & { key: string };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+const noop = () => () => {};
+/** iPhone Safari has no full screen for page elements, so the button only shows where it works. */
+const canFullscreen = () => document.fullscreenEnabled;
+function subscribeFullscreen(onChange: () => void) {
+  document.addEventListener("fullscreenchange", onChange);
+  return () => document.removeEventListener("fullscreenchange", onChange);
+}
+
+const TOOL_BUTTON =
+  "flex size-11 items-center justify-center text-cafe-gold-soft transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold sm:size-8";
+const TOOL_ICON =
+  "size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] sm:size-4";
+
 /**
  * One scene picture you can drag (mouse or finger), zoom (+ / − buttons, the
  * bar, pinch, Ctrl/⌘ + wheel or a trackpad pinch) and move with the arrow keys.
@@ -61,9 +89,22 @@ export function SceneViewer({
   markers,
   badge,
   fading = false,
+  controls,
   overlay,
   className,
 }: SceneViewerProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [uiHidden, setUiHidden] = useState(false);
+  const fullscreenOk = useSyncExternalStore(noop, canFullscreen, () => false);
+  const fullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => !!rootRef.current && document.fullscreenElement === rootRef.current,
+    () => false
+  );
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void rootRef.current?.requestFullscreen().catch(() => {});
+  };
   const frameRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState({ w: 0, h: 0 });
   const [view, setKeyedView] = useState<KeyedView>({ key: "", z: 1, tx: 0, ty: 0 });
@@ -249,7 +290,15 @@ export function SceneViewer({
 
   return (
     // Container for `cqw` sizes: marks and arrows scale with the frame width.
-    <div className={cn("relative [container-type:inline-size]", className)}>
+    <div
+      ref={rootRef}
+      className={cn(
+        "relative [container-type:inline-size]",
+        className,
+        // Full screen: the frame fills the screen, the picture keeps its zoom rules.
+        "[&:fullscreen]:m-0 [&:fullscreen]:aspect-auto [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:bg-cafe-void"
+      )}
+    >
       <div
         ref={frameRef}
         tabIndex={0}
@@ -273,7 +322,12 @@ export function SceneViewer({
           dragging ? "cursor-grabbing" : "cursor-grab"
         )}
       >
-        <div className={cn("absolute inset-0 transition-opacity duration-300", fading || !shown || !ready ? "opacity-0" : "opacity-100")}>
+        <div
+          className={cn("absolute inset-0 transition-opacity duration-300", fading || !shown || !ready ? "opacity-0" : "opacity-100")}
+          // Width of the picture as drawn now: marks that belong in the photo (Mild-R stickers) size from it,
+          // so they keep their size against the room in full screen and when zooming.
+          style={{ "--pic-w": `${width * scale}px` } as CSSProperties}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={(img) => {
@@ -292,6 +346,7 @@ export function SceneViewer({
           {markers.map((marker) => (
             <div
               key={marker.key}
+              hidden={uiHidden && marker.ui}
               className={cn("absolute top-0 left-0", motion)}
               style={{
                 transform: `translate(${view.tx + (marker.x / 100) * width * scale}px, ${view.ty + (marker.y / 100) * height * scale}px)`,
@@ -299,7 +354,7 @@ export function SceneViewer({
             >
               <div
                 className={cn(
-                  "-translate-y-1/2",
+                  marker.anchor === "bottom" ? "-translate-y-full" : "-translate-y-1/2",
                   marker.align === "start" ? "" : marker.align === "end" ? "-translate-x-full" : "-translate-x-1/2"
                 )}
               >
@@ -309,17 +364,18 @@ export function SceneViewer({
           ))}
         </div>
 
-        {badge ? <div className="pointer-events-none absolute top-3 left-3">{badge}</div> : null}
+        {badge && !uiHidden ? <div className="pointer-events-none absolute top-3 left-3">{badge}</div> : null}
+        {uiHidden ? null : controls}
         {overlay}
 
-        {!moved ? (
+        {!moved && !uiHidden ? (
           <p className="pointer-events-none absolute top-3 right-3 hidden bg-cafe-deep/85 px-3 py-1.5 text-[13px] text-cafe-cream ring-1 ring-cafe-gold/40 sm:block">
             ลากเพื่อมองรอบ ๆ · ซูมได้ที่แถบด้านล่าง
           </p>
         ) : null}
 
         {/* Where the frame is in the whole picture. */}
-        {shown ? (
+        {shown && !uiHidden ? (
           <div className="pointer-events-none absolute bottom-3 left-3 hidden w-20 ring-1 ring-cafe-gold/50 sm:block" aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={src} alt="" className="block w-full opacity-70" style={{ aspectRatio: `${width} / ${height}` }} />
@@ -343,7 +399,7 @@ export function SceneViewer({
           onClick={() => zoomAt(view.z - STEP, frame.w / 2, frame.h / 2, true)}
           disabled={view.z <= MIN_ZOOM}
           aria-label="ซูมออก"
-          className="flex size-11 items-center justify-center text-cafe-gold-soft sm:size-8 transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
+          className={TOOL_BUTTON}
         >
           <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-[2.2] [stroke-linecap:round] sm:size-4" aria-hidden>
             <path d="M5 12h14" />
@@ -365,7 +421,7 @@ export function SceneViewer({
           onClick={() => zoomAt(view.z + STEP, frame.w / 2, frame.h / 2, true)}
           disabled={view.z >= MAX_ZOOM}
           aria-label="ซูมเข้า"
-          className="flex size-11 items-center justify-center text-cafe-gold-soft sm:size-8 transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
+          className={TOOL_BUTTON}
         >
           <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-[2.2] [stroke-linecap:round] sm:size-4" aria-hidden>
             <path d="M5 12h14M12 5v14" />
@@ -376,12 +432,43 @@ export function SceneViewer({
           onClick={() => zoomAt(MIN_ZOOM, frame.w / 2, frame.h / 2, true)}
           disabled={view.z <= MIN_ZOOM}
           aria-label="ซูมออกสุด"
-          className="flex size-11 items-center justify-center text-cafe-gold-soft sm:size-8 transition hover:text-cafe-cream disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-cafe-gold"
+          className={TOOL_BUTTON}
         >
-          <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] sm:size-4" aria-hidden>
-            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          <svg viewBox="0 0 24 24" className={TOOL_ICON} aria-hidden>
+            <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
           </svg>
         </button>
+        <span className="mx-0.5 h-5 w-px bg-cafe-gold/40" aria-hidden />
+        <button
+          type="button"
+          onClick={() => setUiHidden((hidden) => !hidden)}
+          aria-pressed={uiHidden}
+          aria-label={uiHidden ? "แสดงปุ่มบนรูป" : "ซ่อนปุ่มบนรูป"}
+          title={uiHidden ? "แสดงปุ่มบนรูป" : "ซ่อนปุ่มบนรูป"}
+          className={TOOL_BUTTON}
+        >
+          <svg viewBox="0 0 24 24" className={TOOL_ICON} aria-hidden>
+            {uiHidden ? (
+              <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-2.6 3.6M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 5.4-1.6" />
+            ) : (
+              <path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z" />
+            )}
+          </svg>
+        </button>
+        {fullscreenOk ? (
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-pressed={fullscreen}
+            aria-label={fullscreen ? "ออกจากเต็มจอ" : "เต็มจอ"}
+            title={fullscreen ? "ออกจากเต็มจอ" : "เต็มจอ"}
+            className={TOOL_BUTTON}
+          >
+            <svg viewBox="0 0 24 24" className={TOOL_ICON} aria-hidden>
+              <path d={fullscreen ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
+            </svg>
+          </button>
+        ) : null}
       </div>
     </div>
   );

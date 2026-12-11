@@ -276,6 +276,8 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
 
   const inspect = (spot: OnlineSpot) => {
     if (scanning || stamped || found.includes(spot.id)) return;
+    // The scan and stamp windows sit outside the picture, so leave full screen to show them.
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     setScanning(spot);
     timer.current = window.setTimeout(
       () => {
@@ -312,9 +314,10 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
             key: spot.id,
             x: spot.x,
             y: spot.y,
+            anchor: spot.stand ? ("bottom" as const) : undefined,
             node: got ? (
               // Found: the same sticker, greyed out like a disabled button.
-              <span className="flex h-[clamp(52px,6.8cqw,76px)] w-[clamp(36px,4.4cqw,50px)] items-center justify-center">
+              <span className="flex items-center justify-center p-0.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={CLUE_STICKER}
@@ -324,7 +327,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   width={42}
                   height={68}
                   draggable={false}
-                  className="h-[clamp(48px,6.4cqw,72px)] w-auto select-none [filter:grayscale(1)_brightness(0.6)_drop-shadow(0_1px_4px_rgba(0,0,0,0.5))]"
+                  className="h-[calc(var(--pic-w)*0.062)] w-auto select-none [filter:grayscale(1)_brightness(0.6)_drop-shadow(0_1px_4px_rgba(0,0,0,0.5))]"
                 />
                 <span className="sr-only">{`หลักฐานชิ้นที่ ${index + 1}: ${spot.name} (เก็บแล้ว)`}</span>
               </span>
@@ -333,7 +336,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                 type="button"
                 onClick={() => inspect(spot)}
                 aria-label={`ตรวจจุดที่น่าสงสัย ${index + 1}`}
-                className="group relative flex h-[clamp(52px,6.8cqw,76px)] w-[clamp(36px,4.4cqw,50px)] items-center justify-center rounded-lg focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
+                className="group relative flex min-h-11 min-w-11 items-center justify-center rounded-lg p-0.5 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -344,7 +347,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   width={42}
                   height={68}
                   draggable={false}
-                  className="h-[clamp(48px,6.4cqw,72px)] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110"
+                  className="h-[calc(var(--pic-w)*0.062)] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110"
                 />
               </button>
             ),
@@ -359,6 +362,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   x: link.x,
                   y: link.y,
                   align: link.x < 30 ? ("start" as const) : link.x > 70 ? ("end" as const) : ("center" as const),
+                  ui: true,
                   node: <LinkMark link={link} onGo={() => go(link.to)} />,
                 },
               ]
@@ -409,16 +413,12 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
         focus={scene.focus}
         markers={markers}
         fading={fading}
-        overlay={
-          <>
-            {scene.links.map((link) =>
-              link.edge ? (
-                <EdgeLink key={`edge-${link.to}`} link={{ ...link, edge: link.edge }} onGo={() => go(link.to)} />
-              ) : null
-            )}
-            {introSeen ? null : <HowToPlay onStart={() => setIntroSeen(true)} />}
-          </>
-        }
+        controls={scene.links.map((link) =>
+          link.edge ? (
+            <EdgeLink key={`edge-${link.to}`} link={{ ...link, edge: link.edge }} onGo={() => go(link.to)} />
+          ) : null
+        )}
+        overlay={introSeen ? null : <HowToPlay onStart={() => setIntroSeen(true)} />}
         badge={
           <span className="flex items-baseline gap-2 bg-cafe-deep/85 px-3 py-1.5 whitespace-nowrap ring-1 ring-cafe-gold/40">
             <span className="text-[15px] leading-tight font-bold text-cafe-cream">{scene.name}</span>

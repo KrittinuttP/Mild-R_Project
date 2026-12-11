@@ -30,7 +30,8 @@ export type OnlineScene = {
   focus: { x: number; y: number };
   links: OnlineLink[];
 };
-export type OnlineSpot = { id: string; scene: string; name: string; x: number; y: number };
+/** `stand`: x / y is where the sticker's feet go (standing on a table), not its middle. */
+export type OnlineSpot = { id: string; scene: string; name: string; x: number; y: number; stand?: boolean };
 
 export const onlineHunt = data as Omit<typeof data, "scenes" | "spots"> & {
   scenes: OnlineScene[];
