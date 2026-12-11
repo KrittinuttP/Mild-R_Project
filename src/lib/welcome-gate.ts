@@ -6,6 +6,8 @@
  *   (at most once a day, so the home page is not given a Set-Cookie on every request).
  * - Raising `version` in src/data/mild-r/welcome.json shows the page to everyone once more.
  * - Deep links (/live, /hbd/2026, …), the single-purpose domains, APIs, bots and link previews are never sent.
+ * - Only full page loads of `/` are sent (`Sec-Fetch-Dest: document`). A click inside the site (logo,
+ *   /#lore) is a client-router fetch; redirecting it made the router remember `/` as /welcome.
  * - "เข้าสู่เว็บไซต์" links to `/` (the cookie is already set). Only a browser that kept no cookie
  *   is sent to `/?from=welcome`, which passes once; HomeEntry then cleans the address bar.
  */
@@ -44,6 +46,16 @@ function isPrefetch(request: NextRequest) {
   return request.headers.has("next-router-prefetch") || purpose.includes("prefetch");
 }
 
+/**
+ * A full page load (typed address, shared link, refresh). Client-router fetches send
+ * `Sec-Fetch-Dest: empty`; Next hides its own RSC headers from the proxy, so this browser header
+ * is the signal. Browsers that send no Sec-Fetch-Dest are treated as page loads.
+ */
+function isPageLoad(request: NextRequest) {
+  const dest = request.headers.get("sec-fetch-dest");
+  return dest === null || dest === "document";
+}
+
 /** Main domain only. Returns a response for `/` and /welcome, `null` for everything else. */
 export function welcomeGate(request: NextRequest): NextResponse | null {
   const { pathname, searchParams } = request.nextUrl;
@@ -52,6 +64,7 @@ export function welcomeGate(request: NextRequest): NextResponse | null {
   if (BOT_UA.test(request.headers.get("user-agent") ?? "")) return null;
 
   if (pathname === WELCOME_PATH) return withCookie(NextResponse.next());
+  if (!isPageLoad(request)) return null;
 
   const seen = readCookie(request.cookies.get(WELCOME_COOKIE)?.value);
   if (seen?.version === WELCOME_VERSION) return seen.day < today() ? withCookie(NextResponse.next()) : null;

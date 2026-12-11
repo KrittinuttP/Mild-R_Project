@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 
 import { WELCOME_COOKIE, WELCOME_ENTER_HREF, WELCOME_FALLBACK_HREF } from "@/lib/welcome-links";
@@ -10,8 +9,10 @@ function hasWelcomeCookie() {
 }
 
 /**
- * "เข้าสู่เว็บไซต์" → `/`. A browser that blocked the cookie would be sent back
- * to /welcome, so it goes to `/?from=welcome` instead (the proxy lets that through).
+ * "เข้าสู่เว็บไซต์" → `/` as a full page load (a plain <a>, not next/link): if the visitor reached
+ * /welcome through a client-side redirect, the router remembers `/` as /welcome and a client
+ * navigation would stay there. A browser that blocked the cookie would be sent back to /welcome,
+ * so it goes to `/?from=welcome` instead (the proxy lets that through once).
  */
 export function WelcomeEnterLink({ className, children }: { className?: string; children: ReactNode }) {
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -20,8 +21,8 @@ export function WelcomeEnterLink({ className, children }: { className?: string; 
     window.location.assign(WELCOME_FALLBACK_HREF);
   };
   return (
-    <Link href={WELCOME_ENTER_HREF} className={className} onClick={onClick}>
+    <a href={WELCOME_ENTER_HREF} className={className} onClick={onClick}>
       {children}
-    </Link>
+    </a>
   );
 }
