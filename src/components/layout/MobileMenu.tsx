@@ -180,12 +180,21 @@ export function MobileMenu({ data, onHome, live, week, onNavigate }: MobileMenuP
         >
           {clipId ? (
             <ProtectedImage
-              src={getYoutubePosterUrl(clipId, "hq")}
+              src={getYoutubePosterUrl(clipId, "max")}
               alt=""
               loading="lazy"
               decoding="async"
-              // hqdefault is 4:3 with black bars above and below a 16:9 video: zoom 134% to crop them off.
-              className="absolute inset-0 h-full w-full scale-[1.34] object-cover"
+              // maxresdefault is 16:9 with no black bars. Zoomed 150% from the top left so the face sits mid-tile.
+              // A video without it gets YouTube's small grey stand-in: fall back to hqdefault, zoomed past its bars.
+              onError={(event) => {
+                const img = event.currentTarget;
+                if (img.src.includes("maxresdefault")) {
+                  img.src = getYoutubePosterUrl(clipId, "hq");
+                  img.style.scale = "1.34";
+                  img.style.transformOrigin = "50% 50%";
+                }
+              }}
+              className="absolute inset-0 h-full w-full origin-[30%_0%] scale-150 object-cover"
             />
           ) : null}
           <span className={SCRIM} />

@@ -57,6 +57,9 @@ function navProject(project: ProjectItem, data: VtuberProfile): NavProject {
 }
 
 /** Same order as /projects and the home section (9 Dec): newest year first, then coming soon → running → ended. */
+/** How many projects the header menus show (desktop dropdown and mobile menu). */
+export const NAV_PROJECT_LIMIT = 4;
+
 export function navProjects(data: VtuberProfile): NavProject[] {
   return orderedProjects(data.projects).map((project) => navProject(project, data));
 }
@@ -84,7 +87,8 @@ type NavProjectListProps = {
  * (no "ส่ง Card" in the menu, 4 Nov).
  */
 export function NavProjectList({ data, size, onNavigate, className }: NavProjectListProps) {
-  const rows = navProjects(data);
+  // 11 Dec: the newest 4 only (same order as /projects); "ดูโปรเจกต์ทั้งหมด" opens the rest.
+  const rows = navProjects(data).slice(0, NAV_PROJECT_LIMIT);
   const md = size === "md";
   return (
     <ul className={cn("flex flex-col gap-0.5", className)}>
