@@ -4,7 +4,7 @@
  */
 import data from "@/data/mild-r/cafe-online-hunt.json";
 
-export type OnlineLinkIcon = "up" | "down" | "door" | "back" | "look";
+export type OnlineLinkIcon = "up" | "down" | "left" | "right" | "door" | "back" | "look";
 export type OnlineEdge = "left" | "right" | "up" | "down";
 /**
  * Way to another scene: a mark on the picture (`x` / `y`, e.g. the stairs) or,
@@ -60,7 +60,7 @@ function readRaw(): string {
   }
 }
 
-/** Ids of the clues found in this browser (only ids that still exist, in scene order). */
+/** Ids of the clues found in this browser, in the order they were found (only ids that still exist). */
 export function parseFound(raw: string): string[] {
   let list: unknown = [];
   try {
@@ -69,7 +69,12 @@ export function parseFound(raw: string): string[] {
     return [];
   }
   if (!Array.isArray(list)) return [];
-  return onlineHunt.spots.map((spot) => spot.id).filter((id) => list.includes(id));
+  const known = new Set(onlineHunt.spots.map((spot) => spot.id));
+  const found: string[] = [];
+  for (const id of list) {
+    if (typeof id === "string" && known.has(id) && !found.includes(id)) found.push(id);
+  }
+  return found;
 }
 
 export function readFoundRaw(): string {

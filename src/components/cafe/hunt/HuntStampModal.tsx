@@ -33,6 +33,8 @@ type HuntStampModalProps = {
   savedText?: string;
   /** Title text; default "เจอ<item name> แล้ว!". */
   title?: string;
+  /** Counting word in "เหลืออีก 4 จุด" (default "จุด"); "" leaves just the number. */
+  unit?: string;
   /** Words on the "case solved" screen after the last piece. */
   celebrate?: HuntCelebrateCopy;
 };
@@ -71,6 +73,7 @@ function StampWindow({
   bookLabel = "ดูสมุดหลักฐาน",
   savedText = "ประทับตราลงสมุดเรียบร้อย",
   title,
+  unit = "จุด",
 }: HuntStampModalProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const number = index + 1;
@@ -183,7 +186,8 @@ function StampWindow({
             ))}
           </div>
           <p className="mt-1.5 text-[13.5px] text-cafe-ink-soft">
-            เก็บแล้ว {count} จาก {total} · เหลืออีก {total - count} จุด
+            เก็บแล้ว {count} จาก {total} · เหลืออีก {total - count}
+            {unit ? ` ${unit}` : ""}
           </p>
 
           <button

@@ -2,8 +2,8 @@
   "_note": "Online case file /cafe/hunt/online. Scenes are photos of the cafe day (6 Dec). links: with x / y = a mark on the picture (stairs, a board to look at); with edge (left / right / up / down) = an arrow at that side of the frame. Spot and link x / y = % of that scene's picture; focus = where the view starts. Raising version clears everyone's progress. lead: `|` = where a line may wrap; each piece between `|` stays on one line.",
   "version": 4,
   "eyebrow": "Case File · Online",
-  "title": "ตามหาหลักฐาน 5 จุด",
-  "lead": "ลากดูรอบ ๆ ซูมหา แล้วกดจุดที่ส่องแสง|เพื่อสแกนเก็บหลักฐาน · |ครบ 5 จุด |ไขคดีแล้ว|เข้าเว็บไซต์ Mild-R",
+  "title": "ตามหามายด์ทั้ง 5",
+  "lead": "เลื่อนดูรอบ ๆ |แล้วกดมายด์ที่ซ่อนอยู่|เพื่อไขปริศนาที่ซ่อนอยู่",
   "start": "floor1",
   "scenes": [
     {
@@ -34,8 +34,8 @@
       "place": "กำแพงวันเกิด",
       "src": "/assets/cafe/online/floor2.webp",
       "width": 2400,
-      "height": 1351,
-      "alt": "กำแพง Happy Birthday บนชั้น 2",
+      "height": 1350,
+      "alt": "กำแพง Happy Birthday บนชั้น 2 และบอร์ดสืบสวนทางขวา",
       "focus": {
         "x": 45,
         "y": 50
@@ -45,18 +45,22 @@
           "to": "board",
           "label": "ดูบอร์ดสืบสวน",
           "icon": "look",
-          "x": 82,
+          "x": 83,
           "y": 40
         },
         {
           "to": "balcony",
           "label": "ระเบียงชั้น 2",
-          "edge": "right"
+          "icon": "right",
+          "x": 95,
+          "y": 58
         },
         {
           "to": "floor1",
           "label": "ลงชั้น 1",
-          "edge": "down"
+          "icon": "down",
+          "x": 50,
+          "y": 94
         }
       ]
     },
@@ -153,7 +157,7 @@
           "label": "ดูมุมถ่ายรูป",
           "icon": "look",
           "x": 77,
-          "y": 57
+          "y": 61
         },
         {
           "to": "mission",
@@ -221,7 +225,7 @@
       "height": 1351,
       "alt": "ตู้โชว์ของสะสม Mild-R",
       "focus": {
-        "x": 45,
+        "x": 53,
         "y": 50
       },
       "links": [
@@ -291,7 +295,7 @@
       "scene": "floor1",
       "name": "เค้กเชอร์รีก้อนยักษ์",
       "x": 65,
-      "y": 84
+      "y": 82
     },
     {
       "id": "map",
@@ -325,7 +329,7 @@
   ],
   "done": {
     "message": [
-      "ขอบคุณที่ช่วยนักสืบ Mild-R เก็บหลักฐานครบทั้ง 5 จุด",
+      "ขอบคุณที่ช่วยตามหามายด์จนครบทั้ง 5",
       "ไปดูเรื่องราวของมายด์ต่อในเว็บไซต์ได้เลย"
     ],
     "enter": "เข้าสู่เว็บไซต์ Mild-R",

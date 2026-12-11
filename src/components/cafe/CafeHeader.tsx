@@ -300,7 +300,7 @@ export function CafeHeader({
                 <path d={KEYHOLE} />
               </svg>
               <span className={cn(THAI, "text-[17px] font-bold")}>แฟ้มคดีออนไลน์</span>
-              <span className={cn(THAI, "text-[13px] font-medium opacity-80")}>· ตามหามายด์ 5 ตัว</span>
+              <span className={cn(THAI, "text-[13px] font-medium opacity-80")}>· ตามหามายด์ทั้ง 5</span>
             </Link>
           ) : null}
           <ul className="mt-2.5 divide-y divide-cafe-gold/18">

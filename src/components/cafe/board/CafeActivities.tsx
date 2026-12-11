@@ -655,7 +655,7 @@ function OnlineCasePlate() {
           <p className={LABEL}>Case File · Online</p>
           <p className={cn(THAI, "mt-1 text-lg font-bold text-cafe-cream sm:text-xl")}>แฟ้มภารกิจของนักสืบ online</p>
           <p className="mt-1 text-sm leading-relaxed text-cafe-text sm:text-[15px]">
-            ตามหามายด์ทั้ง 5 ตัวที่ซ่อนอยู่ในคาเฟ่
+            ตามหามายด์ทั้ง 5 ที่ซ่อนอยู่ในคาเฟ่
           </p>
         </div>
       </div>

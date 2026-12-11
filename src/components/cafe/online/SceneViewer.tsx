@@ -25,7 +25,13 @@ export type SceneMarker = {
   ui?: boolean;
   /** "bottom" = the point is where the mark stands (feet on a table); default: its middle. */
   anchor?: "center" | "bottom";
+  /** Name shown on a pointer at the frame edge while this mark is out of view (phones crop the picture). */
+  seek?: string;
+  /** What the pointer does when pressed. Default: slide the picture to the mark. A way to another scene just walks there. */
+  seekGo?: () => void;
 };
+
+export type SeekSide = "left" | "right" | "up" | "down";
 
 type SceneViewerProps = {
   /** Changing it resets the view (new scene). */
@@ -45,6 +51,19 @@ type SceneViewerProps = {
   controls?: ReactNode;
   /** Drawn over the frame and always shown (the how-to-play card). */
   overlay?: ReactNode;
+  /** Draws the pointer for a `seek` mark that is out of view; `onGo` slides the picture to it. */
+  seekButton?: (pointer: {
+    label: string;
+    side: SeekSide;
+    direct: boolean;
+    /** Zoomed in: draw just a small arrow (no words) that says "slide this way". */
+    compact: boolean;
+    onGo: () => void;
+  }) => ReactNode;
+  /** Left and right ends of the tool bar under the picture (the zoom tools sit in its middle). */
+  barStart?: ReactNode;
+  barEnd?: ReactNode;
+  /** Size and look of the picture frame (the tool bar under it sizes itself). */
   className?: string;
 };
 
@@ -55,6 +74,28 @@ const STEP = 0.4;
 /** A press that moves less than this is a tap (opens a clue), not a drag. Fingers wobble more than a mouse. */
 const DRAG_PX = 6;
 const DRAG_PX_TOUCH = 12;
+/**
+ * A `seek` mark counts as out of view only when its button could not be pressed: its point is past a
+ * side edge (the button itself always opens into the picture), or within half a button of the top or bottom.
+ * Otherwise the pointer would repeat a button that is already on screen.
+ */
+const SEEK_PAD_X = 2;
+const SEEK_PAD_Y = 20;
+/** Pointers sit off the middle of each side, clear of the arrows to other scenes; several on one side stack downwards. */
+const SEEK_STEP_PX = 52;
+/** Zoomed in: one small arrow per side, at the edge, level with the mark it points to. */
+const SEEK_ARROW_PLACE: Record<SeekSide, string> = {
+  left: "left-2 -translate-y-1/2",
+  right: "right-2 -translate-y-1/2",
+  up: "top-14 -translate-x-1/2",
+  down: "bottom-2 -translate-x-1/2",
+};
+const SEEK_PLACE: Record<SeekSide, string> = {
+  left: "left-2 top-[22%] -translate-y-1/2 sm:left-3",
+  right: "right-2 top-[22%] -translate-y-1/2 sm:right-3",
+  up: "top-[104px] left-1/2 -translate-x-1/2 sm:top-14",
+  down: "bottom-16 left-1/2 -translate-x-1/2",
+};
 
 type View = { z: number; tx: number; ty: number };
 /** `key` = the scene this view was placed for. */
@@ -92,6 +133,9 @@ export function SceneViewer({
   fading = false,
   controls,
   overlay,
+  seekButton,
+  barStart,
+  barEnd,
   className,
 }: SceneViewerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -239,7 +283,11 @@ export function SceneViewer({
       setDragging(true);
       setSmooth(false);
       // Only now: capturing on press would steal the click from the clue buttons.
-      frameRef.current?.setPointerCapture(event.pointerId);
+      try {
+        frameRef.current?.setPointerCapture(event.pointerId);
+      } catch {
+        // The pointer is already gone (lifted mid-move): the drag just ends with it.
+      }
     }
     const rect = frameRef.current!.getBoundingClientRect();
     if (points.length > 1 && g.dist) {
@@ -291,20 +339,54 @@ export function SceneViewer({
     }
   };
 
+  /** Slides the picture so a mark sits in the middle of the frame. */
+  const panTo = (marker: SceneMarker) => {
+    setSmooth(true);
+    setMoved(true);
+    setView((current) => {
+      const s = base * current.z;
+      return fit({
+        z: current.z,
+        tx: frame.w / 2 - (marker.x / 100) * width * s,
+        ty: frame.h / 2 - (marker.y / 100) * height * s,
+      });
+    });
+  };
+
   const motion = smooth && !dragging ? "transition-transform duration-200 ease-out motion-reduce:transition-none" : "";
   const shown = scale > 0;
 
+  // Buttons stay while zoomed, at the same size: a mark the zoom pushes out of view gets a pointer at
+  // the frame edge instead, so there is always a way on. Only the eye button hides them.
+  const hideUi = uiHidden;
+  const zoomed = view.z > 1.02;
+
+  // Marks to point at: named ones (doors, things to look at) that the cropped view leaves out.
+  const seeks =
+    shown && ready && !hideUi && seekButton
+      ? markers.flatMap((marker) => {
+          if (!marker.seek) return [];
+          const mx = view.tx + (marker.x / 100) * width * scale;
+          const my = view.ty + (marker.y / 100) * height * scale;
+          const side: SeekSide | null =
+            mx < SEEK_PAD_X
+              ? "left"
+              : mx > frame.w - SEEK_PAD_X
+                ? "right"
+                : my < SEEK_PAD_Y
+                  ? "up"
+                  : my > frame.h - SEEK_PAD_Y
+                    ? "down"
+                    : null;
+          return side ? [{ marker, side, mx, my }] : [];
+        })
+      : [];
+
   return (
-    // Container for `cqw` sizes: marks and arrows scale with the frame width.
-    <div
-      ref={rootRef}
-      className={cn(
-        "relative [container-type:inline-size]",
-        className,
-        // Full screen: the frame fills the screen, the picture keeps its zoom rules.
-        "[&:fullscreen]:m-0 [&:fullscreen]:aspect-auto [&:fullscreen]:h-full [&:fullscreen]:w-full [&:fullscreen]:bg-cafe-void"
-      )}
-    >
+    // The picture frame with its tool bar underneath. Full screen: both fill the screen, the bar stays at the bottom.
+    <div ref={rootRef} className={cn("flex flex-col", fullscreen && "h-full w-full bg-cafe-void")}>
+      {/* Container for `cqw` sizes: marks and arrows scale with the frame width. */}
+      <div className={cn("relative [container-type:inline-size]", fullscreen ? "min-h-0 flex-1" : className)}>
       <div
         ref={frameRef}
         tabIndex={0}
@@ -352,7 +434,8 @@ export function SceneViewer({
           {markers.map((marker) => (
             <div
               key={marker.key}
-              hidden={uiHidden && marker.ui}
+              // A mark whose point is out of view has a pointer at the edge instead; its clipped stub would only sit under it.
+              hidden={(hideUi && marker.ui) || seeks.some((seek) => seek.marker.key === marker.key)}
               className={cn("absolute top-0 left-0", motion)}
               style={{
                 transform: `translate(${view.tx + (marker.x / 100) * width * scale}px, ${view.ty + (marker.y / 100) * height * scale}px)`,
@@ -371,7 +454,51 @@ export function SceneViewer({
         </div>
 
         {badge && !uiHidden ? <div className="pointer-events-none absolute top-3 left-3">{badge}</div> : null}
-        {uiHidden ? null : controls}
+        {hideUi ? null : controls}
+        {zoomed
+          ? // Zoomed in: only a small arrow per side (no words), level with the nearest mark out that way; it slides the picture there.
+            (["left", "right", "up", "down"] as const).map((side) => {
+              const out = seeks.filter((seek) => seek.side === side);
+              if (!out.length) return null;
+              const past = (seek: (typeof out)[number]) =>
+                side === "left" ? -seek.mx : side === "right" ? seek.mx - frame.w : side === "up" ? -seek.my : seek.my - frame.h;
+              const near = out.reduce((best, seek) => (past(seek) < past(best) ? seek : best));
+              const along =
+                side === "left" || side === "right"
+                  ? // Left side: stay above the little map in the bottom corner.
+                    { top: clamp(near.my, 70, frame.h - (side === "left" ? 96 : 40)) }
+                  : { left: clamp(near.mx, 120, frame.w - 60) };
+              return (
+                <div key={`seek-${side}`} className={cn("absolute", SEEK_ARROW_PLACE[side])} style={along}>
+                  {seekButton?.({
+                    label: near.marker.seek ?? "",
+                    side,
+                    direct: false,
+                    compact: true,
+                    onGo: () => panTo(near.marker),
+                  })}
+                </div>
+              );
+            })
+          : seeks.map(({ marker, side }, index) => {
+              const before = seeks.slice(0, index).filter((other) => other.side === side).length;
+              const step = before * SEEK_STEP_PX;
+              return (
+                <div
+                  key={`seek-${marker.key}`}
+                  className={cn("absolute", SEEK_PLACE[side])}
+                  style={side === "down" ? { marginBottom: step } : { marginTop: step }}
+                >
+                  {seekButton?.({
+                    label: marker.seek ?? "",
+                    side,
+                    direct: !!marker.seekGo,
+                    compact: false,
+                    onGo: marker.seekGo ?? (() => panTo(marker)),
+                  })}
+                </div>
+              );
+            })}
         {overlay}
 
         {!moved && !uiHidden ? (
@@ -397,9 +524,17 @@ export function SceneViewer({
           </div>
         ) : null}
       </div>
+      </div>
 
-      {/* Zoom: − / bar / + / back to the whole view. */}
-      <div className="absolute right-3 bottom-3 flex items-center gap-0.5 bg-cafe-deep/85 p-0.5 ring-1 ring-cafe-gold/40">
+      {/* Tool bar under the picture: how to play · zoom (− / bar / + / whole view) · hide buttons · full screen · start again. */}
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-x-3 border border-t-0 border-cafe-gold/35 bg-cafe-deep/85 px-3 py-0.5 sm:grid sm:grid-cols-[1fr_auto_1fr]",
+          !fullscreen && "-mx-5 border-x-0 sm:mx-0 sm:border-x"
+        )}
+      >
+        <div className="flex min-h-11 items-center justify-self-start sm:min-h-8">{barStart}</div>
+        <div className="order-first flex w-full items-center justify-center gap-0.5 sm:order-none sm:w-auto">
         <button
           type="button"
           onClick={() => zoomAt(view.z - STEP, frame.w / 2, frame.h / 2, true)}
@@ -475,6 +610,8 @@ export function SceneViewer({
             </svg>
           </button>
         ) : null}
+        </div>
+        <div className="flex min-h-11 items-center justify-self-end sm:min-h-8">{barEnd}</div>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { preload } from "react-dom";
 import { LABEL, SERIF, TYPE } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, KeyholeSlot, WaxSeal } from "@/components/cafe/hunt/HuntFrame";
 import { HuntStampModal } from "@/components/cafe/hunt/HuntStampModal";
-import { SceneViewer, type SceneMarker } from "@/components/cafe/online/SceneViewer";
+import { SceneViewer, type SceneMarker, type SeekSide } from "@/components/cafe/online/SceneViewer";
 import { THAI_BREAK } from "@/components/common/ThaiPhrases";
 import {
   markFound,
@@ -111,7 +111,7 @@ function ScanOverlay({ spot }: { spot: OnlineSpot }) {
           className="absolute inset-x-2.5 top-1/2 h-0.5 bg-cafe-gold-soft shadow-[0_0_14px_3px_rgba(227,199,126,0.7)]"
         />
       </div>
-      <p className="text-base text-cafe-cream">กำลังสแกนหลักฐาน…</p>
+      <p className="text-base text-cafe-cream">กำลังสแกนมายด์…</p>
     </div>
   );
 }
@@ -119,6 +119,8 @@ function ScanOverlay({ spot }: { spot: OnlineSpot }) {
 const LINK_ICON: Record<OnlineLinkIcon, string> = {
   up: "M12 19V5M6 11l6-6 6 6",
   down: "M12 5v14M6 13l6 6 6-6",
+  left: "M19 12H5M11 6l-6 6 6 6",
+  right: "M5 12h14M13 6l6 6-6 6",
   door: "M6 21V4h10v17M4 21h16M13 12h.01",
   back: "M19 12H5M11 6l-6 6 6 6",
   look: "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4",
@@ -129,12 +131,12 @@ const EDGE_ICON: Record<OnlineEdge, string> = {
   up: "M5 15l7-7 7 7",
   down: "M5 9l7 7 7-7",
 };
-/** Where each edge arrow sits in the frame: at the edges; down sits above the zoom bar until the frame is wide enough. */
+/** Where each edge arrow sits in the frame: at the edges (the zoom tools are in the bar under the picture). */
 const EDGE_PLACE: Record<OnlineEdge, string> = {
   left: "left-2 top-1/2 -translate-y-1/2 sm:left-3",
   right: "right-2 top-1/2 -translate-y-1/2 sm:right-3",
   up: "top-14 left-1/2 -translate-x-1/2 sm:top-3",
-  down: "bottom-[72px] left-1/2 -translate-x-1/2 sm:bottom-[58px] lg:bottom-3",
+  down: "bottom-3 left-1/2 -translate-x-1/2",
 };
 
 /**
@@ -144,13 +146,24 @@ const EDGE_PLACE: Record<OnlineEdge, string> = {
 const SCALE_TEXT = "text-[length:clamp(13px,1.45cqw,16px)]";
 const SCALE_ICON = "size-[clamp(16px,1.7cqw,19px)]";
 
+/** Text buttons at the ends of the tool bar under the picture. */
+const BAR_LINK =
+  "inline-flex min-h-11 items-center text-[13px] font-semibold text-cafe-gold-soft underline underline-offset-4 hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold sm:min-h-8";
+
 /** Arrow at the frame edge (walk on): see-through glass pill, so it sits on the photo lightly. */
 const EDGE_BUTTON =
   "flex min-h-11 items-center gap-1.5 rounded-full border border-cafe-gold-soft/70 bg-cafe-void/45 py-1.5 font-semibold whitespace-nowrap text-cafe-cream shadow-[0_4px_14px_rgba(0,0,0,0.35)] backdrop-blur-md transition hover:border-cafe-gold-soft hover:bg-cafe-void/70 hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold";
 
-/** Mark on the picture (look closer / stairs): solid gold pill, so it reads as a thing to tap, not a way out. */
+/**
+ * Mark on a thing to look at closer: a small see-through gold disc with the gold magnifier picture
+ * inside, no words, so it hides little of the photo. The button around it stays 44px so a finger still hits it.
+ */
+const LOOK_LENS = "/assets/cafe/online/look-lens.webp";
+const LOOK_LENS_2X = "/assets/cafe/online/look-lens@2x.webp";
 const LOOK_BUTTON =
-  "flex min-h-11 items-center gap-2 rounded-full border border-cafe-cream/70 bg-[linear-gradient(180deg,var(--color-cafe-gold-soft),var(--color-cafe-gold))] py-1.5 font-semibold whitespace-nowrap text-cafe-ink shadow-[0_6px_16px_rgba(0,0,0,0.45),0_0_0_4px_rgba(227,199,126,0.22)] transition hover:scale-105 hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
+  "group flex size-11 items-center justify-center rounded-full focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream";
+const LOOK_DISC =
+  "flex size-[clamp(30px,3.2cqw,36px)] items-center justify-center rounded-full border border-cafe-cream/70 bg-cafe-gold/45 shadow-[0_3px_10px_rgba(0,0,0,0.35),0_0_0_3px_rgba(227,199,126,0.18)] backdrop-blur-[3px] transition group-hover:scale-110 group-hover:bg-cafe-gold/75";
 
 /** Arrow at a side of the frame: walk to the next part of the cafe. */
 function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onGo: () => void }) {
@@ -174,17 +187,109 @@ function EdgeLink({ link, onGo }: { link: OnlineLink & { edge: OnlineEdge }; onG
 }
 
 /**
- * Mark on the picture. "look" (a board, the standee, a close-up) = gold pill;
+ * Pointer at the frame edge for a mark the cropped view leaves out (phones). `direct` = a way to
+ * another scene: looks and works like an edge arrow. Otherwise (a thing to look at) it has a dashed
+ * edge and slides the picture to the mark. `compact` (zoomed in) = just a small arrow, no words.
+ */
+function SeekLink({
+  label,
+  side,
+  direct,
+  compact,
+  onGo,
+}: {
+  label: string;
+  side: SeekSide;
+  direct: boolean;
+  compact: boolean;
+  onGo: () => void;
+}) {
+  const icon = (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn(
+        compact ? "size-4" : SCALE_ICON,
+        "shrink-0 fill-none stroke-current stroke-[2.4] [stroke-linecap:round] [stroke-linejoin:round]"
+      )}
+      aria-hidden
+    >
+      <path d={EDGE_ICON[side]} />
+    </svg>
+  );
+  if (compact) {
+    // Zoomed in: just a small arrow at the edge. It says "slide this way" and does so when pressed.
+    return (
+      <button
+        type="button"
+        onClick={onGo}
+        aria-label={`เลื่อนรูปไปที่ ${label}`}
+        title={label}
+        className="flex size-8 items-center justify-center rounded-full border border-cafe-gold-soft/70 bg-cafe-void/45 text-cafe-cream shadow-[0_3px_10px_rgba(0,0,0,0.35)] backdrop-blur-md transition hover:bg-cafe-void/70 hover:text-cafe-gold-soft focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
+      >
+        {icon}
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onGo}
+      aria-label={direct ? label : `เลื่อนรูปไปที่ ${label}`}
+      className={cn(EDGE_BUTTON, SCALE_TEXT, "px-3", !direct && "border-dashed")}
+    >
+      {side === "right" ? null : icon}
+      <span>{label}</span>
+      {side === "right" ? icon : null}
+    </button>
+  );
+}
+
+/**
+ * Mark on the picture. "look" (a board, the standee, a close-up) = a see-through gold disc with the magnifier, no words;
  * stairs and doors walk on, so they share the glass pill of the edge arrows.
  */
 function LinkMark({ link, onGo }: { link: OnlineLink; onGo: () => void }) {
-  const look = (link.icon ?? "door") === "look";
+  const kind = link.icon ?? "door";
+  const look = kind === "look";
+  // Ways up / down / sideways use the same chevron as the arrows at the frame edge.
+  const chevron = kind === "up" || kind === "down" || kind === "left" || kind === "right" ? kind : null;
+  const icon = (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn(
+        SCALE_ICON,
+        "shrink-0 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round]",
+        chevron ? "stroke-[2.4]" : "stroke-2"
+      )}
+      aria-hidden
+    >
+      <path d={chevron ? EDGE_ICON[chevron] : LINK_ICON[kind]} />
+    </svg>
+  );
+  if (look) {
+    return (
+      <button type="button" onClick={onGo} aria-label={link.label} title={link.label} className={LOOK_BUTTON}>
+        <span className={LOOK_DISC}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={LOOK_LENS}
+            srcSet={`${LOOK_LENS} 1x, ${LOOK_LENS_2X} 2x`}
+            alt=""
+            aria-hidden
+            width={24}
+            height={24}
+            draggable={false}
+            className="size-[72%] translate-x-[4%] translate-y-[4%] select-none"
+          />
+        </span>
+      </button>
+    );
+  }
   return (
-    <button type="button" onClick={onGo} className={cn(look ? LOOK_BUTTON : EDGE_BUTTON, SCALE_TEXT, "pr-4 pl-3")}>
-      <svg viewBox="0 0 24 24" className={cn(SCALE_ICON, "shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]")} aria-hidden>
-        <path d={LINK_ICON[link.icon ?? "door"]} />
-      </svg>
+    <button type="button" onClick={onGo} className={cn(EDGE_BUTTON, SCALE_TEXT, "px-3.5")}>
+      {chevron === "right" ? null : icon}
       {link.label}
+      {chevron === "right" ? icon : null}
     </button>
   );
 }
@@ -207,7 +312,7 @@ function HowToPlay({ onStart }: { onStart: () => void }) {
           <img src={CLUE_STICKER} alt="" aria-hidden width={22} height={36} className="h-9 w-auto" />
         </>
       ),
-      text: "ตามหามายด์ที่ซ่อนอยู่ กดที่ตัวมายด์เพื่อสแกนเก็บหลักฐาน",
+      text: "ตามหามายด์ที่ซ่อนอยู่ กดที่มายด์เพื่อสแกน",
     },
     {
       icon: (
@@ -244,7 +349,7 @@ function HowToPlay({ onStart }: { onStart: () => void }) {
           ))}
         </ol>
         <p className="mt-3 border-t border-cafe-gold/30 pt-2.5 text-sm text-cafe-gold-soft">
-          เจอมายด์ครบ 5 ตัว ไขคดีสำเร็จ
+          เจอมายด์ครบทั้ง 5 ไขคดีสำเร็จ
         </p>
         <button type="button" onClick={onStart} className={cn(GOLD_BUTTON, "mt-3 min-h-11 text-base font-bold")}>
           เริ่มสืบ
@@ -274,6 +379,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   const [scanning, setScanning] = useState<OnlineSpot | null>(null);
   const [stamped, setStamped] = useState<OnlineSpot | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const viewerRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -322,7 +428,6 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
     ? []
     : [
         ...sceneSpots.map((spot) => {
-          const index = spots.indexOf(spot);
           const got = found.includes(spot.id);
           return {
             key: spot.id,
@@ -343,13 +448,13 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   draggable={false}
                   className="h-[calc(var(--pic-w)*0.062)] w-auto select-none [filter:grayscale(1)_brightness(0.6)_drop-shadow(0_1px_4px_rgba(0,0,0,0.5))]"
                 />
-                <span className="sr-only">{`หลักฐานชิ้นที่ ${index + 1}: ${spot.name} (เก็บแล้ว)`}</span>
+                <span className="sr-only">เจอมายด์ตรงนี้แล้ว</span>
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => inspect(spot)}
-                aria-label={`ตรวจจุดที่น่าสงสัย ${index + 1}`}
+                aria-label="มายด์ซ่อนอยู่ตรงนี้ กดเพื่อสแกน"
                 className="group relative flex min-h-11 min-w-11 items-center justify-center rounded-lg p-0.5 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-cream"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -378,8 +483,19 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   key: `link-${link.to}`,
                   x: link.x,
                   y: link.y,
-                  align: link.x < 30 ? ("start" as const) : link.x > 70 ? ("end" as const) : ("center" as const),
+                  // A look disc sits right on its thing; a worded button near an edge opens into the picture.
+                  align:
+                    link.icon === "look"
+                      ? ("center" as const)
+                      : link.x < 30
+                        ? ("start" as const)
+                        : link.x > 70
+                          ? ("end" as const)
+                          : ("center" as const),
                   ui: true,
+                  seek: link.label,
+                  // Out of view on a phone: a way to another scene walks straight there; a thing to look at slides into view.
+                  seekGo: link.icon === "look" ? undefined : () => go(link.to),
                   node: <LinkMark link={link} onGo={() => go(link.to)} />,
                 },
               ]
@@ -387,15 +503,17 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
       ];
 
   return (
-    <div className="mx-auto w-full max-w-[1120px]">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+    // 640px+: the width also follows the window height, so the whole picture and its tool bar fit on short laptop screens.
+    <div className="mx-auto w-full max-w-[1120px] sm:max-w-[min(1120px,max(640px,calc((100svh_-_310px)_*_16_/_9)))]">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 sm:flex-nowrap">
         <div className="min-w-0 max-w-[640px]">
           <p className={LABEL}>{onlineHunt.eyebrow}</p>
           <h1 className="mt-1.5 text-[26px] leading-[1.3] font-bold text-cafe-cream sm:text-[32px]">
             {onlineHunt.title}
           </h1>
-          <p className="mt-1.5 text-[15px] leading-[1.65] text-cafe-text">
-            {/* Each piece between `|` stays whole ("ครบ 5 จุด" must not split at its spaces). */}
+          {/* Phones: left out so the picture starts higher; the how-to-play card says the same. */}
+          <p className="mt-1.5 hidden text-[15px] leading-[1.65] text-cafe-text sm:block">
+            {/* Each piece between `|` stays whole ("ทั้ง 5" must not split at its space). */}
             {onlineHunt.lead.split(THAI_BREAK).map((piece, index) => (
               <span key={index} className="inline-block max-w-full whitespace-pre-wrap">
                 {piece}
@@ -403,11 +521,12 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
             ))}
           </p>
         </div>
-        <div className="flex items-center gap-3" aria-label={`เก็บแล้ว ${found.length} จาก ${spots.length} จุด`}>
+        <div className="flex shrink-0 items-center gap-3" aria-label={`เจอมายด์แล้ว ${found.length} จาก ${spots.length}`}>
           <ul className="flex items-center gap-2" aria-hidden>
+            {/* Seals fill from the left in the order found: the first Mild-R found is 01. */}
             {spots.map((spot, index) => (
               <li key={spot.id} className="size-8 sm:size-9">
-                {found.includes(spot.id) ? (
+                {index < found.length ? (
                   <WaxSeal label={pad(index + 1)} top="" turn={TURNS[index]} className="size-full" />
                 ) : (
                   <KeyholeSlot className="size-full" />
@@ -421,29 +540,66 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
         </div>
       </div>
 
-      <SceneViewer
-        sceneKey={scene.id}
-        src={scene.src}
-        width={scene.width}
-        height={scene.height}
-        alt={scene.alt}
-        focus={scene.focus}
-        markers={markers}
-        fading={fading}
-        controls={scene.links.map((link) =>
-          link.edge ? (
-            <EdgeLink key={`edge-${link.to}`} link={{ ...link, edge: link.edge }} onGo={() => go(link.to)} />
-          ) : null
-        )}
-        overlay={introSeen ? null : <HowToPlay onStart={() => setIntroSeen(true)} />}
-        badge={
-          <span className="flex items-baseline gap-2 bg-cafe-deep/85 px-3 py-1.5 whitespace-nowrap ring-1 ring-cafe-gold/40">
-            <span className="text-[15px] leading-tight font-bold text-cafe-cream">{scene.name}</span>
-            <span className="text-[13px] text-cafe-gold-soft">· {scene.place}</span>
-          </span>
-        }
-        className="-mx-5 mt-5 h-[min(72svh,560px)] shadow-[0_0_0_1px_rgba(201,161,74,0.35),0_26px_50px_rgba(0,0,0,0.55)] sm:mx-0 sm:aspect-video sm:h-auto"
-      />
+      <div ref={viewerRef}>
+        <SceneViewer
+          sceneKey={scene.id}
+          src={scene.src}
+          width={scene.width}
+          height={scene.height}
+          alt={scene.alt}
+          focus={scene.focus}
+          markers={markers}
+          fading={fading}
+          controls={scene.links.map((link) =>
+            link.edge ? (
+              <EdgeLink key={`edge-${link.to}`} link={{ ...link, edge: link.edge }} onGo={() => go(link.to)} />
+            ) : null
+          )}
+          overlay={
+            introSeen ? null : (
+              <HowToPlay
+                onStart={() => {
+                  setIntroSeen(true);
+                  // Bring the whole picture on screen: on phones it starts half below the fold.
+                  viewerRef.current?.scrollIntoView({
+                    block: "center",
+                    behavior: prefersReducedMotion() ? "auto" : "smooth",
+                  });
+                }}
+              />
+            )
+          }
+          seekButton={(pointer) => <SeekLink {...pointer} />}
+          barStart={
+            <button type="button" onClick={() => setIntroSeen(false)} className={BAR_LINK}>
+              วิธีเล่น
+            </button>
+          }
+          barEnd={
+            found.length ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!confirmReset) return setConfirmReset(true);
+                  resetFound();
+                  setConfirmReset(false);
+                }}
+                onBlur={() => setConfirmReset(false)}
+                className={BAR_LINK}
+              >
+                {confirmReset ? "กดอีกครั้งเพื่อเริ่มใหม่" : "เริ่มเล่นใหม่"}
+              </button>
+            ) : null
+          }
+          badge={
+            <span className="flex items-baseline gap-2 bg-cafe-deep/85 px-3 py-1.5 whitespace-nowrap ring-1 ring-cafe-gold/40">
+              <span className="text-[15px] leading-tight font-bold text-cafe-cream">{scene.name}</span>
+              <span className="text-[13px] text-cafe-gold-soft">· {scene.place}</span>
+            </span>
+          }
+          className="-mx-5 mt-5 h-[min(62svh,500px)] shadow-[0_0_0_1px_rgba(201,161,74,0.35),0_26px_50px_rgba(0,0,0,0.55)] sm:mx-0 sm:aspect-video sm:h-auto"
+        />
+      </div>
 
       {complete ? (
         <div className="mt-6 flex flex-col items-center gap-3 border-y border-cafe-gold/30 bg-cafe-deep/70 px-5 py-6 text-center">
@@ -460,41 +616,18 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
         </div>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-cafe-muted">
-        <span className="flex flex-wrap items-center gap-x-4">
-          <button
-            type="button"
-            onClick={() => setIntroSeen(false)}
-            className="inline-flex min-h-11 items-center font-semibold text-cafe-gold-soft underline underline-offset-4 hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
-          >
-            วิธีเล่น
-          </button>
-          <span>ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้</span>
-        </span>
-        {found.length ? (
-          <button
-            type="button"
-            onClick={() => {
-              if (!confirmReset) return setConfirmReset(true);
-              resetFound();
-              setConfirmReset(false);
-            }}
-            onBlur={() => setConfirmReset(false)}
-            className="inline-flex min-h-11 items-center font-semibold text-cafe-gold-soft underline underline-offset-4 hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
-          >
-            {confirmReset ? "กดอีกครั้งเพื่อเริ่มใหม่" : "เริ่มเล่นใหม่"}
-          </button>
-        ) : null}
-      </div>
+      <p className="mt-2 text-center text-xs text-cafe-muted">ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้</p>
 
       {scanning ? <ScanOverlay spot={scanning} /> : null}
       {stamped ? (
         <HuntStampModal
           item={{ id: stamped.id, name: stamped.name, place: "", hint: "" }}
-          index={spots.indexOf(stamped)}
+          // Numbered by the order found, not by the spot: the first one found reads "01 / 05".
+          index={Math.max(0, found.indexOf(stamped.id))}
           stampedIds={found}
-          itemIds={SPOT_IDS}
-          primaryLabel="หาจุดต่อไป"
+          itemIds={[...found, ...SPOT_IDS.filter((id) => !found.includes(id))]}
+          primaryLabel="หามายด์ต่อ"
+          unit=""
           scanIcon={false}
           bookLabel={null}
           savedText="ประทับตราลงแฟ้มเรียบร้อย"
