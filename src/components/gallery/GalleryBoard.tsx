@@ -10,6 +10,7 @@ import {
   GALLERY_PILL_GROUP_CLASS,
   GALLERY_PILL_IDLE_CLASS,
 } from "@/components/gallery/gallery-categories";
+import { FanArtCredit } from "@/components/gallery/FanArtCredit";
 import {
   artistCredit,
   GALLERY_EAGER_COUNT,
@@ -331,6 +332,8 @@ export function GalleryBoard({
                       </span>
                     ) : null}
                   </span>
+                ) : isFanArtItem(item) ? (
+                  <FanArtCredit name={item.artist.name} />
                 ) : null}
               </button>
             </li>

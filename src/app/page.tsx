@@ -54,7 +54,8 @@ export default async function Home() {
     await Promise.all([
       loadXFeedTabs(),
       loadInitialLiveSchedule(),
-      listGalleryFanArt(24),
+      // All approved fan art: the home board shows a random handful (Gallery · shuffle).
+      listGalleryFanArt(200),
       loadHeroPremieres(),
     ]);
 

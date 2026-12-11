@@ -8,6 +8,7 @@ import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { RChip } from "@/components/common/RChip";
 import { Section } from "@/components/common/Section";
 import { SectionHeader } from "@/components/common/SectionHeader";
+import { FanArtCredit } from "@/components/gallery/FanArtCredit";
 import { artistCredit, isFanArtItem, sortGalleryItems } from "@/components/gallery/gallery-utils";
 import { LiveCoverLightbox } from "@/components/gallery/LiveCoverLightbox";
 import { ImageLightbox, type ImageLightboxItem } from "@/components/media/ImageLightbox";
@@ -141,16 +142,19 @@ function Tile<T extends GalleryItem>({
   );
 }
 
-/** Artist tag along the bottom of a fan-art tile. */
+/** Credit pill on a fan-art tile (shared with /gallery/fanart). */
 function ArtistTag({ item }: { item: FanArtItem }) {
-  return (
-    <span className="absolute inset-x-2 bottom-2 flex items-center gap-1.5 rounded-full bg-r-bg/80 px-2 py-[5px] ring-1 ring-r-text-2/15 ring-inset">
-      <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-full bg-r-pri/30 text-[0.5625rem] text-r-text">
-        {item.artist.name.slice(0, 1).toUpperCase()}
-      </span>
-      <span className="min-w-0 truncate text-[0.6875rem] text-r-text/90">{item.artist.name}</span>
-    </span>
-  );
+  return <FanArtCredit name={item.artist.name} />;
+}
+
+/** Fisher–Yates on a copy. */
+function shuffled<T>(list: T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 /* ── picture boards (Moments · fan art) ──────────────────────────── */
@@ -162,6 +166,7 @@ function PictureBoard<T extends GalleryItem>({
   moreIcon,
   counterLabel,
   renderFooter,
+  shuffle = false,
 }: {
   items: T[];
   viewAllHref: string;
@@ -170,8 +175,20 @@ function PictureBoard<T extends GalleryItem>({
   moreIcon: LucideIcon;
   counterLabel: string;
   renderFooter?: (item: T) => ReactNode;
+  /**
+   * New random order on every visit. Shuffled after hydration (the server order would not
+   * match), so the board stays hidden for that one frame and then fades in.
+   */
+  shuffle?: boolean;
 }) {
-  const items = useMemo(() => sortGalleryItems(rawItems), [rawItems]);
+  const [randomOrder, setRandomOrder] = useState<T[] | null>(null);
+  useEffect(() => {
+    if (!shuffle) return;
+    const frame = requestAnimationFrame(() => setRandomOrder(shuffled(rawItems)));
+    return () => cancelAnimationFrame(frame);
+  }, [shuffle, rawItems]);
+  const waiting = shuffle && randomOrder === null;
+  const items = useMemo(() => sortGalleryItems(randomOrder ?? rawItems), [randomOrder, rawItems]);
   const columns = useMemo(() => fillSlots(items), [items]);
   const wideShown = columns.flat();
   const phoneShown = items.slice(0, PHONE_COUNT);
@@ -197,57 +214,59 @@ function PictureBoard<T extends GalleryItem>({
 
   return (
     <>
-      {/* tablet + desktop · 4 columns, 2 per column */}
-      <div className="hidden grid-cols-4 items-start gap-3 md:grid">
-        {columns.map((column, c) => (
-          <div key={c} className="flex flex-col gap-3">
-            {column.map((item, r) => {
-              const shape = COLUMN_SHAPES[c][r];
-              const last = c === columns.length - 1 && r === column.length - 1;
-              const index = wideShown.indexOf(item);
-              return last && wideMore > 0 ? (
-                <MoreOverlay key={item.id} href={viewAllHref} label={moreLabel} icon={moreIconNode}>
-                  <span className={cn("relative block", shape)}>
+      <div className={cn(shuffle && "transition-opacity duration-500", waiting && "opacity-0")}>
+        {/* tablet + desktop · 4 columns, 2 per column */}
+        <div className="hidden grid-cols-4 items-start gap-3 md:grid">
+          {columns.map((column, c) => (
+            <div key={c} className="flex flex-col gap-3">
+              {column.map((item, r) => {
+                const shape = COLUMN_SHAPES[c][r];
+                const last = c === columns.length - 1 && r === column.length - 1;
+                const index = wideShown.indexOf(item);
+                return last && wideMore > 0 ? (
+                  <MoreOverlay key={item.id} href={viewAllHref} label={moreLabel} icon={moreIconNode}>
+                    <span className={cn("relative block", shape)}>
+                      <ProtectedImage src={item.thumb ?? item.src} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+                    </span>
+                  </MoreOverlay>
+                ) : (
+                  <Tile
+                    key={item.id}
+                    item={item}
+                    className={shape}
+                    onOpen={() => setLightbox({ list: wideShown, index })}
+                    footer={footer(item)}
+                  />
+                );
+              })}
+            </div>
+          ))}
+        </div>
+
+        {/* phones · bento: big 2×2 + 2 on the right, then a row of 3 */}
+        <div className="grid grid-cols-3 gap-2 md:hidden">
+          {phoneShown.map((item, i) => {
+            const last = i === phoneShown.length - 1;
+            const cls = i === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square";
+            return last && phoneMore > 0 ? (
+              <div key={item.id} className={cls}>
+                <MoreOverlay href={viewAllHref} label={moreLabel} icon={moreIconNode}>
+                  <span className="relative block aspect-square">
                     <ProtectedImage src={item.thumb ?? item.src} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
                   </span>
                 </MoreOverlay>
-              ) : (
-                <Tile
-                  key={item.id}
-                  item={item}
-                  className={shape}
-                  onOpen={() => setLightbox({ list: wideShown, index })}
-                  footer={footer(item)}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-
-      {/* phones · bento: big 2×2 + 2 on the right, then a row of 3 */}
-      <div className="grid grid-cols-3 gap-2 md:hidden">
-        {phoneShown.map((item, i) => {
-          const last = i === phoneShown.length - 1;
-          const cls = i === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square";
-          return last && phoneMore > 0 ? (
-            <div key={item.id} className={cls}>
-              <MoreOverlay href={viewAllHref} label={moreLabel} icon={moreIconNode}>
-                <span className="relative block aspect-square">
-                  <ProtectedImage src={item.thumb ?? item.src} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
-                </span>
-              </MoreOverlay>
-            </div>
-          ) : (
-            <Tile
-              key={item.id}
-              item={item}
-              className={cls}
-              onOpen={() => setLightbox({ list: phoneShown, index: i })}
-              footer={i === 0 ? footer(item) : null}
-            />
-          );
-        })}
+              </div>
+            ) : (
+              <Tile
+                key={item.id}
+                item={item}
+                className={cls}
+                onOpen={() => setLightbox({ list: phoneShown, index: i })}
+                footer={i === 0 ? footer(item) : null}
+              />
+            );
+          })}
+        </div>
       </div>
 
       <ImageLightbox
@@ -432,6 +451,7 @@ export function Gallery({ data, fanArt }: GalleryProps) {
                   moreIcon={Palette}
                   counterLabel="Fan art"
                   renderFooter={fanArtFirst}
+                  shuffle
                 />
               </div>
             ) : (
