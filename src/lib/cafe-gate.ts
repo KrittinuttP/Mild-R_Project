@@ -171,13 +171,15 @@ export type GateDecision =
 const PASS: GateDecision = { kind: "pass" };
 const HOME = "/cafe";
 
-/** Behind their own password, so never locked by time. */
+/** Never locked by time: behind their own password, or public on purpose. */
 const ALWAYS_OPEN = [
   "/cafe/settings",
   "/cafe/secret",
   "/cafe/lab",
   // Staff mission QR pages: they check the team password themselves.
   "/cafe/hunt/mission",
+  // Online case file: a game for anyone, open after the cafe day too.
+  "/cafe/hunt/online",
   "/api/cafe/settings",
   "/api/cafe/gate",
 ];

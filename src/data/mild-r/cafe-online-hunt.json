@@ -1,0 +1,54 @@
+{
+  "_note": "Online case file /cafe/hunt/online. Spot x / y = % of the scene picture (centre of the clue). Changing the picture: set scene.src / width / height, then move the spots. Raising version clears everyone's progress. lead: `|` = where a line may wrap; each piece between `|` stays on one line.",
+  "version": 1,
+  "eyebrow": "Case File · Online",
+  "title": "ตามหาหลักฐาน 5 จุด",
+  "lead": "กดจุดที่ส่องแสงในฉาก |แล้วสแกนเก็บหลักฐาน · |ครบ 5 จุด |ไขคดีแล้ว|เข้าเว็บไซต์ Mild-R",
+  "scene": {
+    "src": "/assets/cafe/online/scene-sample.jpg",
+    "width": 1024,
+    "height": 576,
+    "alt": "ฉากคาเฟ่ที่เกิดเหตุ"
+  },
+  "spots": [
+    {
+      "id": "chair",
+      "name": "เก้าอี้ที่ล้ม",
+      "x": 20,
+      "y": 40
+    },
+    {
+      "id": "rose",
+      "name": "ดอกกุหลาบในแจกัน",
+      "x": 89,
+      "y": 24
+    },
+    {
+      "id": "chalk",
+      "name": "รอยชอล์กบนพื้น",
+      "x": 47,
+      "y": 46
+    },
+    {
+      "id": "cup",
+      "name": "แก้วกาแฟที่คว่ำ",
+      "x": 71,
+      "y": 66
+    },
+    {
+      "id": "letter",
+      "name": "จดหมายบนโต๊ะ",
+      "x": 85,
+      "y": 83
+    }
+  ],
+  "done": {
+    "message": [
+      "ขอบคุณที่ช่วยนักสืบ Mild-R เก็บหลักฐานครบทั้ง 5 จุด",
+      "ไปดูเรื่องราวของมายด์ต่อในเว็บไซต์ได้เลย"
+    ],
+    "enter": "เข้าสู่เว็บไซต์ Mild-R",
+    "again": "ดูฉากอีกครั้ง"
+  },
+  "mainSiteUrl": "https://www.mildhoneycomb.com/"
+}

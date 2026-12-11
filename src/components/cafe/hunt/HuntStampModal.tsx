@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { LABEL } from "@/components/cafe/board/pieces";
-import { HuntCelebrate } from "@/components/cafe/hunt/HuntCelebrate";
+import { HuntCelebrate, type HuntCelebrateCopy } from "@/components/cafe/hunt/HuntCelebrate";
 import { GOLD_BUTTON, WaxSeal } from "@/components/cafe/hunt/HuntFrame";
 import type { CafeHuntItem } from "@/lib/cafe-hunt";
 import { gsap, registerGsapPlugins, useGSAP } from "@/lib/gsap";
@@ -24,6 +24,15 @@ type HuntStampModalProps = {
   onPrimary: () => void;
   /** Back to the stamp book. */
   onBook: () => void;
+  /** Main button text (default "สแกนจุดต่อไป"); `scanIcon` false drops the QR icon. */
+  primaryLabel?: string;
+  scanIcon?: boolean;
+  /** Second button text; null hides it (default "ดูสมุดหลักฐาน"). */
+  bookLabel?: string | null;
+  /** Line under the title (default "ประทับตราลงสมุดเรียบร้อย"). */
+  savedText?: string;
+  /** Words on the "case solved" screen after the last piece. */
+  celebrate?: HuntCelebrateCopy;
 };
 
 /**
@@ -31,7 +40,7 @@ type HuntStampModalProps = {
  * full-screen celebration instead of the stamp window.
  */
 export function HuntStampModal(props: HuntStampModalProps) {
-  const { itemIds, stampedIds, allDone, onPrimary, onBook } = props;
+  const { itemIds, stampedIds, allDone, onPrimary, onBook, celebrate } = props;
   const complete = itemIds.length > 0 && itemIds.every((id) => stampedIds.includes(id));
   if (complete) {
     return (
@@ -40,6 +49,7 @@ export function HuntStampModal(props: HuntStampModalProps) {
         allDone={allDone}
         onPrimary={onPrimary}
         onBook={onBook}
+        {...celebrate}
       />
     );
   }
@@ -54,6 +64,10 @@ function StampWindow({
   itemIds,
   onPrimary,
   onBook,
+  primaryLabel = "สแกนจุดต่อไป",
+  scanIcon = true,
+  bookLabel = "ดูสมุดหลักฐาน",
+  savedText = "ประทับตราลงสมุดเรียบร้อย",
 }: HuntStampModalProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const number = index + 1;
@@ -150,7 +164,7 @@ function StampWindow({
           >
             เจอ{item.name || `จุดหลักฐานที่ ${number}`} แล้ว!
           </h2>
-          <p className="mt-1 text-sm text-cafe-ink-muted">ประทับตราลงสมุดเรียบร้อย</p>
+          <p className="mt-1 text-sm text-cafe-ink-muted">{savedText}</p>
 
           <div className="mt-4 flex justify-center gap-[7px]" aria-hidden>
             {itemIds.map((id) => (
@@ -178,23 +192,27 @@ function StampWindow({
               "mt-5 min-h-14 text-lg font-bold shadow-[0_8px_18px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,240,200,0.5)] focus-visible:outline-cafe-ink"
             )}
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-6 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
-              aria-hidden
+            {scanIcon ? (
+              <svg
+                viewBox="0 0 24 24"
+                className="size-6 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
+                aria-hidden
+              >
+                <path d="M4 8 V5 a1 1 0 0 1 1 -1 h3 M16 4 h3 a1 1 0 0 1 1 1 v3 M20 16 v3 a1 1 0 0 1 -1 1 h-3 M8 20 H5 a1 1 0 0 1 -1 -1 v-3" />
+                <path d="M8 8 h3 v3 H8 z M13 13 h3 v3 h-3 z M13 8 h3 M8 13 v3 h3" />
+              </svg>
+            ) : null}
+            {primaryLabel}
+          </button>
+          {bookLabel ? (
+            <button
+              type="button"
+              onClick={onBook}
+              className="mt-2.5 flex min-h-[50px] w-full items-center justify-center border-[1.5px] border-cafe-ink px-4 text-[15.5px] font-semibold text-cafe-ink transition hover:bg-cafe-ink hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold-deep"
             >
-              <path d="M4 8 V5 a1 1 0 0 1 1 -1 h3 M16 4 h3 a1 1 0 0 1 1 1 v3 M20 16 v3 a1 1 0 0 1 -1 1 h-3 M8 20 H5 a1 1 0 0 1 -1 -1 v-3" />
-              <path d="M8 8 h3 v3 H8 z M13 13 h3 v3 h-3 z M13 8 h3 M8 13 v3 h3" />
-            </svg>
-            สแกนจุดต่อไป
-          </button>
-          <button
-            type="button"
-            onClick={onBook}
-            className="mt-2.5 flex min-h-[50px] w-full items-center justify-center border-[1.5px] border-cafe-ink px-4 text-[15.5px] font-semibold text-cafe-ink transition hover:bg-cafe-ink hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold-deep"
-          >
-            ดูสมุดหลักฐาน
-          </button>
+              {bookLabel}
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

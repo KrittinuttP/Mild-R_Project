@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { LABEL, SERIF } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, THAI, WaxSeal } from "@/components/cafe/hunt/HuntFrame";
@@ -47,7 +47,20 @@ const SPARKLES = [
   { className: "top-[70%] -left-[24%] size-4", fill: "var(--color-cafe-gold-pale)" },
 ];
 
-type HuntCelebrateProps = {
+export type HuntCelebrateCopy = {
+  /** Lines under "ไขปริศนาสำเร็จ!" (default: the in-cafe prize text). */
+  message?: ReactNode;
+  /** Main button text (default: case file / prize draw form). */
+  primaryLabel?: string;
+  /** Makes the main button a link (e.g. the online hunt → the main website). */
+  primaryHref?: string;
+  /** Open `primaryHref` in a new tab. */
+  primaryNewTab?: boolean;
+  /** Second action text (default "ดูสมุดหลักฐาน"). */
+  bookLabel?: string;
+};
+
+type HuntCelebrateProps = HuntCelebrateCopy & {
   total: number;
   /** Every mission is done: the next step is the prize draw form. */
   allDone?: boolean;
@@ -61,7 +74,17 @@ type HuntCelebrateProps = {
  * Full-screen "case solved" moment, shown once when the last piece is stamped.
  * Without motion (reduced-motion setting) it shows the finished screen.
  */
-export function HuntCelebrate({ total, allDone = false, onPrimary, onBook }: HuntCelebrateProps) {
+export function HuntCelebrate({
+  total,
+  allDone = false,
+  onPrimary,
+  onBook,
+  message,
+  primaryLabel,
+  primaryHref,
+  primaryNewTab = false,
+  bookLabel = "ดูสมุดหลักฐาน",
+}: HuntCelebrateProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -245,27 +268,50 @@ export function HuntCelebrate({ total, allDone = false, onPrimary, onBook }: Hun
             ไขปริศนาสำเร็จ!
           </h2>
           <p className="mt-2 text-[15px] leading-[1.7]">
-            ขอบคุณที่ช่วยนักสืบ Mild-R เก็บหลักฐานครบทั้ง {total} จุด
-            <br />
-            ภารกิจ 04 สำเร็จ แจ้งทีมงานเพื่อรับของรางวัล
+            {message ?? (
+              <>
+                ขอบคุณที่ช่วยนักสืบ Mild-R เก็บหลักฐานครบทั้ง {total} จุด
+                <br />
+                ภารกิจ 04 สำเร็จ แจ้งทีมงานเพื่อรับของรางวัล
+              </>
+            )}
           </p>
         </div>
 
         <div data-ce-actions className="mt-auto w-full pt-7">
-          <button
-            type="button"
-            autoFocus
-            onClick={onPrimary}
-            className={cn(GOLD_BUTTON, "min-h-14 text-lg font-bold")}
-          >
-            {allDone ? "กรอกชื่อลุ้นรับรางวัล" : "กลับไปแฟ้มภารกิจ"}
-          </button>
+          {primaryHref ? (
+            <a
+              href={primaryHref}
+              autoFocus
+              onClick={onPrimary}
+              {...(primaryNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className={cn(GOLD_BUTTON, "min-h-14 text-lg font-bold")}
+            >
+              {primaryLabel}
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5 shrink-0 fill-none stroke-current stroke-[2.2] [stroke-linecap:round] [stroke-linejoin:round]"
+                aria-hidden
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          ) : (
+            <button
+              type="button"
+              autoFocus
+              onClick={onPrimary}
+              className={cn(GOLD_BUTTON, "min-h-14 text-lg font-bold")}
+            >
+              {primaryLabel ?? (allDone ? "กรอกชื่อลุ้นรับรางวัล" : "กลับไปแฟ้มภารกิจ")}
+            </button>
+          )}
           <button
             type="button"
             onClick={onBook}
             className="mt-2 flex min-h-12 w-full items-center justify-center text-[15px] font-semibold text-cafe-gold-soft underline underline-offset-4 transition hover:text-cafe-cream focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cafe-gold"
           >
-            ดูสมุดหลักฐาน
+            {bookLabel}
           </button>
         </div>
       </div>
