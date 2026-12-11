@@ -235,7 +235,9 @@ export function WelcomeTour({ data }: { data: VtuberProfile }) {
             <div>
               <p className={R_EYEBROW_CLASS}>{welcome.exploreEyebrow}</p>
               <h2 id="welcome-explore" className={cn(R_H2_CLASS, "mt-2")}>
-                {welcome.exploreTitle}
+                {welcome.exploreTitle}{" "}
+                {/* kept on one line so "บ้าง" (or "R") never wraps alone */}
+                <span className="whitespace-nowrap">{welcome.exploreTitleEnd}</span>
               </h2>
             </div>
             <p className="text-sm text-r-text-2">{welcome.exploreNote}</p>

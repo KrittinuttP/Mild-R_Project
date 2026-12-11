@@ -32,7 +32,8 @@
     }
   ],
   "exploreEyebrow": "Explore",
-  "exploreTitle": "มีอะไรในเว็บ Mild-R บ้าง",
+  "exploreTitle": "มีอะไรในเว็บ",
+  "exploreTitleEnd": "Mild-R บ้าง",
   "exploreNote": "กดการ์ดไหนก็ไปหน้านั้นได้เลย",
   "pages": [
     { "key": "about", "eyebrow": "About", "title": "รู้จัก Mild-R", "text": "โปรไฟล์ เรื่องราว และสมาชิก MyHoney", "cta": "อ่านเรื่องราว", "href": "/#lore", "path": "/#lore" },
