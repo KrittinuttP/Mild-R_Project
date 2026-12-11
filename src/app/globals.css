@@ -476,35 +476,77 @@ body:has([data-cafe-root]) {
   animation: cafe-sway 5s ease-in-out infinite;
 }
 
-/* Online case file: a Mild-R sticker hops and waves after the player has spent
-   30s on one scene without finding it, then rests, so it hints without nagging. */
-@keyframes cafe-wiggle {
+/* Online case file: Mild-R stickers still hidden in a scene give a hint that grows the longer
+   the player stays there (30s / 60s / 90s): a small tilt, then a hop, then a hop with a wave.
+   Each move is short and followed by a long rest, so it nudges without nagging. */
+@keyframes cafe-hint-1 {
   0%,
-  45%,
+  16%,
+  100% {
+    rotate: 0deg;
+  }
+  5% {
+    rotate: -5deg;
+  }
+  11% {
+    rotate: 4deg;
+  }
+}
+
+@keyframes cafe-hint-2 {
+  0%,
+  22%,
   100% {
     translate: 0 0;
     rotate: 0deg;
   }
-  8% {
-    translate: 0 -14%;
+  7% {
+    translate: 0 -7%;
+    rotate: -5deg;
+  }
+  14% {
+    translate: 0 0;
+    rotate: 4deg;
+  }
+}
+
+@keyframes cafe-hint-3 {
+  0%,
+  34%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  6% {
+    translate: 0 -13%;
     rotate: -8deg;
   }
-  16% {
+  12% {
     translate: 0 0;
     rotate: 7deg;
   }
-  24% {
+  19% {
     translate: 0 -8%;
     rotate: -5deg;
   }
-  32% {
+  26% {
     translate: 0 0;
     rotate: 3deg;
   }
 }
 
-@utility animate-cafe-wiggle {
-  animation: cafe-wiggle 2.4s ease-in-out infinite;
+@utility animate-cafe-hint-1 {
+  animation: cafe-hint-1 7s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+@utility animate-cafe-hint-2 {
+  animation: cafe-hint-2 5.5s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+@utility animate-cafe-hint-3 {
+  animation: cafe-hint-3 4.5s ease-in-out infinite;
   transform-origin: 50% 100%;
 }
 

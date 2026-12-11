@@ -35,8 +35,9 @@ const { spots, done } = onlineHunt;
 /** Chibi Mild-R sticker on each clue mark (replaces the magnifier icon). */
 const CLUE_STICKER = "/assets/cafe/online/clue-sticker.webp";
 const CLUE_STICKER_2X = "/assets/cafe/online/clue-sticker@2x.webp";
-/** After this long on one scene, the Mild-R stickers still hidden there start to move (a hint). */
-const HINT_AFTER_MS = 30_000;
+/** Time on one scene before each hint step: the hidden Mild-R stickers move a little more at each. */
+const HINT_STEPS_MS = [30_000, 60_000, 90_000];
+const HINT_ANIMATION = ["", "motion-safe:animate-cafe-hint-1", "motion-safe:animate-cafe-hint-2", "motion-safe:animate-cafe-hint-3"];
 const SPOT_IDS = spots.map((spot) => spot.id);
 const FADE_MS = 280;
 const TURNS = [-10, 7, -4, 11, -7];
@@ -206,7 +207,7 @@ function HowToPlay({ onStart }: { onStart: () => void }) {
           <img src={CLUE_STICKER} alt="" aria-hidden width={22} height={36} className="h-9 w-auto" />
         </>
       ),
-      text: "เจอมายด์ซ่อนอยู่ กดที่ตัวมายด์เพื่อสแกนเก็บหลักฐาน",
+      text: "ตามหามายด์ที่ซ่อนอยู่ กดที่ตัวมายด์เพื่อสแกนเก็บหลักฐาน",
     },
     {
       icon: (
@@ -276,12 +277,15 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  // 30s on the same scene → its hidden stickers start to wiggle. Changing scene starts the count again.
-  const [hintScene, setHintScene] = useState("");
-  const hint = hintScene === sceneId;
+  // 30s / 60s / 90s on the same scene → its hidden stickers tilt, then hop, then hop and wave.
+  // Changing scene starts the count again.
+  const [hintAt, setHintAt] = useState({ scene: "", level: 0 });
+  const hintLevel = hintAt.scene === sceneId ? hintAt.level : 0;
   useEffect(() => {
-    const id = window.setTimeout(() => setHintScene(sceneId), HINT_AFTER_MS);
-    return () => window.clearTimeout(id);
+    const ids = HINT_STEPS_MS.map((ms, index) =>
+      window.setTimeout(() => setHintAt({ scene: sceneId, level: index + 1 }), ms)
+    );
+    return () => ids.forEach((id) => window.clearTimeout(id));
   }, [sceneId]);
 
   const inspect = (spot: OnlineSpot) => {
@@ -359,7 +363,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
                   draggable={false}
                   className={cn(
                     "h-[calc(var(--pic-w)*0.062)] w-auto select-none [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(227,199,126,0.9))_drop-shadow(0_2px_6px_rgba(0,0,0,0.55))] transition group-hover:scale-110",
-                    hint && "motion-safe:animate-cafe-wiggle"
+                    HINT_ANIMATION[hintLevel]
                   )}
                 />
               </button>
@@ -440,37 +444,6 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
         }
         className="-mx-5 mt-5 h-[min(72svh,560px)] shadow-[0_0_0_1px_rgba(201,161,74,0.35),0_26px_50px_rgba(0,0,0,0.55)] sm:mx-0 sm:aspect-video sm:h-auto"
       />
-
-      <ul className="mt-4 grid gap-2.5 sm:grid-cols-5">
-        {spots.map((spot, index) => {
-          const got = found.includes(spot.id);
-          return (
-            <li
-              key={spot.id}
-              className={cn(
-                "flex min-w-0 items-center gap-3 border-t-2 bg-cafe-deep/60 px-3.5 py-3",
-                got ? "border-cafe-gold" : "border-cafe-gold/25"
-              )}
-            >
-              <span className="size-11 shrink-0">
-                {got ? (
-                  <WaxSeal label={pad(index + 1)} top="" turn={TURNS[index]} className="size-full" />
-                ) : (
-                  <KeyholeSlot className="size-full" />
-                )}
-              </span>
-              <span className="flex min-w-0 flex-col">
-                <span className={cn("truncate text-[15px]", got ? "font-bold text-cafe-cream" : "text-cafe-muted")}>
-                  {got ? spot.name : `ชิ้นที่ ${index + 1}`}
-                </span>
-                <span className="text-xs text-cafe-muted">
-                  {got ? "เก็บแล้ว" : `ยังไม่พบ · ${sceneById(spot.scene).name}`}
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
 
       {complete ? (
         <div className="mt-6 flex flex-col items-center gap-3 border-y border-cafe-gold/30 bg-cafe-deep/70 px-5 py-6 text-center">
