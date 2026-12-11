@@ -179,6 +179,8 @@ type CafeCountdownProps = {
   embedded?: boolean;
   /** One line, e.g. `51 วัน 03:12:45`, using the same clock as the card. */
   variant?: "card" | "inline";
+  /** Inline only: shown before the time while counting down (e.g. "อีก"); hidden once the case opens or closes. */
+  pendingPrefix?: React.ReactNode;
   className?: string;
 };
 
@@ -187,6 +189,7 @@ export function CafeCountdown({
   endsAt,
   embedded = false,
   variant = "card",
+  pendingPrefix,
   className,
 }: CafeCountdownProps) {
   const startMs = Date.parse(startsAt);
@@ -230,7 +233,12 @@ export function CafeCountdown({
         {now === null
           ? "\u00a0"
           : phase === "pending"
-            ? <FixedDigits text={pending} />
+            ? (
+                <>
+                  {pendingPrefix}
+                  <FixedDigits text={pending} />
+                </>
+              )
             : phase === "open"
               ? "Case Open"
               : "Case Closed"}

@@ -379,6 +379,7 @@ export function CafeOverview({
       variant="inline"
       startsAt={schedule.startsAt}
       endsAt={schedule.endsAt}
+      pendingPrefix={<span className="mr-1 font-[family-name:var(--font-cafe-thai)] font-semibold">อีก</span>}
       className="min-w-0 font-[family-name:var(--font-cafe-serif)] text-[length:inherit] text-cafe-cream"
     />
   ) : null;
@@ -388,10 +389,7 @@ export function CafeOverview({
         <Classified hidden>00 วัน 00:00:00</Classified>
       </span>
     ) : countdown ? (
-      <span className={cn(CHIP, size)}>
-        <span className="mr-1 font-[family-name:var(--font-cafe-thai)] font-semibold">อีก</span>
-        {countdown}
-      </span>
+      <span className={cn(CHIP, size)}>{countdown}</span>
     ) : null;
 
   const mapLink = (className: string) =>
