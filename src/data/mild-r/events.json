@@ -200,10 +200,10 @@
           {
             "name": "Mild-R Birthday 2026 - Complete Set",
             "shortName": "Complete Set",
-            "price": 2050,
+            "price": 2150,
             "priceUnit": "เซตละ",
-            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-complete-set.webp",
-            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-complete-set-thumb.webp",
+            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-complete-set-v2.webp",
+            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-complete-set-v2-thumb.webp",
             "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-complete-set",
             "badge": "เซต",
             "intro": [
@@ -225,11 +225,11 @@
               },
               {
                 "name": "③ Acrylic Standee",
-                "price": 420
+                "price": 490
               },
               {
                 "name": "④ Acrylic Keychain",
-                "price": 350
+                "price": 390
               },
               {
                 "name": "⑤ Postcard"
@@ -269,24 +269,24 @@
           {
             "name": "Mild-R Birthday 2026 - Acrylic Standee",
             "shortName": "Acrylic Standee",
-            "price": 420,
+            "price": 490,
             "priceUnit": "ชิ้นละ",
-            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-standee.webp",
-            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-standee-thumb.webp",
+            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-standee-v2.webp",
+            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-standee-v2-thumb.webp",
             "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-acrylic-standee",
             "details": [
-              "อะคริลิกสแตนดี้พร้อมคำอวยพรจากองค์เทพีแบบสุ่ม",
+              "อะคริลิกสแตนดี้พร้อมการ์ดคำอวยพรจากองค์เทพีแบบสุ่ม",
               "ขนาด 10x8 cm"
             ],
-            "summary": "อะคริลิกสแตนดี้พร้อมคำอวยพรจากองค์เทพีแบบสุ่ม · ขนาด 10x8 cm"
+            "summary": "อะคริลิกสแตนดี้พร้อมการ์ดคำอวยพรจากองค์เทพีแบบสุ่ม · ขนาด 10x8 cm"
           },
           {
             "name": "Mild-R Birthday 2026 - Acrylic Keychain",
             "shortName": "Acrylic Keychain",
-            "price": 350,
+            "price": 390,
             "priceUnit": "ชิ้นละ",
-            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-keychain.webp",
-            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-keychain-thumb.webp",
+            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-keychain-v2.webp",
+            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-keychain-v2-thumb.webp",
             "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-acrylic-keychain",
             "details": [
               "พวงกุญแจอะคริลิก พร้อมแหวนสลักชื่อ Mild-R",
