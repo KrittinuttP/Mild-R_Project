@@ -557,7 +557,7 @@ export function CafeOverview({
 
           <div
             className={cn(
-              "relative flex flex-col px-3 pt-6 pb-5 min-[640px]:px-10 min-[640px]:pt-10 min-[640px]:pb-9",
+              "relative isolate flex flex-col px-3 pt-6 pb-5 min-[640px]:px-10 min-[640px]:pt-10 min-[640px]:pb-9",
               "min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.9fr)] min-[1100px]:items-stretch min-[1100px]:gap-6 min-[1100px]:px-10 min-[1100px]:pt-9 min-[1100px]:pb-10"
             )}
           >
