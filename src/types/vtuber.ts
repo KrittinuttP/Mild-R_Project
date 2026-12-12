@@ -358,6 +358,40 @@ export interface EventHighlight {
   icon?: EventHighlightIcon;
 }
 
+/** One product in an event's goods zone. Text follows the shop page. */
+export interface EventGoodsItem {
+  /** Full product name as the shop lists it. */
+  name: string;
+  /** Short name for the picker and the buy button. */
+  shortName: string;
+  price: number;
+  /** "ชิ้นละ" / "เซตละ", as the shop writes it. */
+  priceUnit: string;
+  image: string;
+  thumb: string;
+  /** Product page on the shop. */
+  url: string;
+  badge?: string;
+  /** Lines above the name (e.g. the set's tagline). */
+  intro?: string[];
+  details: string[];
+  /** One line for the picker row. */
+  summary: string;
+  /** What a set contains; no price = only in the set. */
+  includes?: { name: string; price?: number }[];
+  /** Lines under `includes`. */
+  footnotes?: string[];
+}
+
+/** Goods zone on the event page (pick an item, see it, buy on the shop). */
+export interface EventGoods {
+  title: string;
+  shop: string;
+  items: EventGoodsItem[];
+  notesTitle?: string;
+  notes?: string[];
+}
+
 export interface CalendarEvent {
   id: string;
   kind: EventKind;
@@ -366,6 +400,8 @@ export interface CalendarEvent {
   tickets?: EventTicket[];
   /** Line under the ticket table, e.g. what the Special room includes. */
   ticketsNote?: string;
+  /** Merch / goods zone; its shop pages stay out of the post gallery. */
+  goods?: EventGoods;
   /** Ticket shop; when set the main button becomes "ซื้อบัตร". */
   ticketUrl?: string;
   highlights?: EventHighlight[];

@@ -56,11 +56,22 @@ import { bangkokTodayYmd, resolveEvents, sortEvents } from "@/lib/events";
 const eventInputs = (events as { events: CalendarEventInput[] }).events;
 const eventGalleryById = eventGallery as Record<string, EventGalleryImage[]>;
 
+/** Shop pages shown in an event's goods zone; their images stay out of the post gallery. */
+const goodsUrlsById = new Map(
+  eventInputs.map((event) => [event.id, new Set((event.goods?.items ?? []).map((item) => item.url))])
+);
+
+function postGallery(id: string): EventGalleryImage[] {
+  const images = eventGalleryById[id] ?? [];
+  const goodsUrls = goodsUrlsById.get(id);
+  return goodsUrls?.size ? images.filter((image) => !goodsUrls.has(image.sourceUrl)) : images;
+}
+
 /** Events with `status` derived from today's Bangkok date — call per render. */
 export function getEventsBoard(now: Date = new Date()): EventsBoard {
   const events = resolveEvents(eventInputs, bangkokTodayYmd(now)).map((event) => ({
     ...event,
-    galleryCount: eventGalleryById[event.id]?.length ?? 0,
+    galleryCount: postGallery(event.id).length,
   }));
   return { events, liveWeeks: [] };
 }
@@ -81,7 +92,7 @@ export function getEventById(
 }
 
 export function getEventGallery(id: string): EventGalleryImage[] {
-  return eventGalleryById[id] ?? [];
+  return postGallery(id);
 }
 
 const eventMeetById = eventMeets as Record<string, EventMeet>;

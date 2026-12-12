@@ -156,6 +156,12 @@
           "time": "20:00 น.",
           "label": "ไลฟ์วันเกิดของ Mild-R",
           "note": "【Mild-R's Birthday】เทพีองค์นี้จะพาท่านไปยังสวรรค์ที่แสนงดงามเอง"
+        },
+        {
+          "date": "2026-12-12",
+          "endDate": "2027-01-12",
+          "label": "พรีออเดอร์สินค้าวันเกิด",
+          "note": "Lumina Project Shop"
         }
       ],
       "lives": [
@@ -181,8 +187,125 @@
         {
           "label": "ทีเซอร์ของ Mild-R",
           "url": "https://x.com/MildRWorldEnd/status/2131343254667022558"
+        },
+        {
+          "label": "หน้าสินค้าวันเกิด",
+          "url": "https://lumina-project.ezdn.shop/collections/bd-mild-r-2026"
         }
-      ]
+      ],
+      "goods": {
+        "title": "สินค้าวันเกิด",
+        "shop": "Lumina Project Shop",
+        "items": [
+          {
+            "name": "Mild-R Birthday 2026 - Complete Set",
+            "shortName": "Complete Set",
+            "price": 2050,
+            "priceUnit": "เซตละ",
+            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-complete-set.webp",
+            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-complete-set-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-complete-set",
+            "badge": "เซต",
+            "intro": [
+              "เทพีองค์นี้จะพาท่านไปยังสวรรค์ที่แสนงดงามเอง",
+              "ตามข้ามาทางนี้สิ 🪽"
+            ],
+            "details": [
+              "รายละเอียดภายในเซตประกอบไปด้วย"
+            ],
+            "summary": "Voice Pack · Mouse Pad · Acrylic Standee · Acrylic Keychain · Postcard",
+            "includes": [
+              {
+                "name": "① Voice Pack",
+                "price": 350
+              },
+              {
+                "name": "② Mouse Pad",
+                "price": 950
+              },
+              {
+                "name": "③ Acrylic Standee",
+                "price": 420
+              },
+              {
+                "name": "④ Acrylic Keychain",
+                "price": 350
+              },
+              {
+                "name": "⑤ Postcard"
+              }
+            ],
+            "footnotes": [
+              "⑤ โปสการ์ดสุดพิเศษแทนคำขอบคุณจาก Mild-R"
+            ]
+          },
+          {
+            "name": "Mild-R Birthday 2026 - Voice Pack",
+            "shortName": "Voice Pack",
+            "price": 350,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-voice-pack.webp",
+            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-voice-pack-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-voice-pack",
+            "details": [
+              "เซตเสียงของ Mild-R มาในรูปแบบ Flash Drive พร้อมสติกเกอร์อาร์ตวันเกิด"
+            ],
+            "summary": "เซตเสียงของ Mild-R มาในรูปแบบ Flash Drive พร้อมสติกเกอร์อาร์ตวันเกิด"
+          },
+          {
+            "name": "Mild-R Birthday 2026 - Mouse Pad",
+            "shortName": "Mouse Pad",
+            "price": 950,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-mouse-pad.webp",
+            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-mouse-pad-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-mouse-pad",
+            "details": [
+              "แผ่นรองเมาส์สกรีนลายอาร์ตวันเกิด",
+              "ขนาด 60x30 cm"
+            ],
+            "summary": "แผ่นรองเมาส์สกรีนลายอาร์ตวันเกิด · ขนาด 60x30 cm"
+          },
+          {
+            "name": "Mild-R Birthday 2026 - Acrylic Standee",
+            "shortName": "Acrylic Standee",
+            "price": 420,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-standee.webp",
+            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-standee-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-acrylic-standee",
+            "details": [
+              "อะคริลิกสแตนดี้พร้อมคำอวยพรจากองค์เทพีแบบสุ่ม",
+              "ขนาด 10x8 cm"
+            ],
+            "summary": "อะคริลิกสแตนดี้พร้อมคำอวยพรจากองค์เทพีแบบสุ่ม · ขนาด 10x8 cm"
+          },
+          {
+            "name": "Mild-R Birthday 2026 - Acrylic Keychain",
+            "shortName": "Acrylic Keychain",
+            "price": 350,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-keychain.webp",
+            "thumb": "/assets/events/gallery/mild-r-birthday-2026/lumina-shop-acrylic-keychain-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-acrylic-keychain",
+            "details": [
+              "พวงกุญแจอะคริลิก พร้อมแหวนสลักชื่อ Mild-R",
+              "ขนาด 5 cm"
+            ],
+            "summary": "พวงกุญแจอะคริลิก พร้อมแหวนสลักชื่อ Mild-R · ขนาด 5 cm"
+          }
+        ],
+        "notesTitle": "เงื่อนไขพรีออเดอร์",
+        "notes": [
+          "เปิดพรีออเดอร์ Sat 12 Dec 2026 – Tue 12 Jan 2027",
+          "สินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วง Mar 2027 เป็นต้นไป",
+          "ค่าส่งเริ่มต้น 50 บาท คิดตามจำนวนชิ้น",
+          "สินค้าในแต่ละออเดอร์ จะถูกจัดส่งพร้อมกันหมด โดยจะจัดส่งเมื่อสินค้าทุกชิ้นในออเดอร์พร้อมจัดส่ง",
+          "กรุณาแยกออเดอร์ในการสั่งซื้อ หากต้องการให้สินค้าที่พร้อมจัดส่ง จัดส่งมาก่อน",
+          "ภาพสินค้าเป็นเพียงแค่ภาพตัวอย่างเท่านั้น สินค้าจริงอาจมีความแตกต่างจากภาพตัวอย่าง",
+          "สินค้าจัดส่งภายในประเทศไทยเท่านั้น These items are ONLY AVAILABLE in Thailand"
+        ]
+      }
     },
     {
       "id": "lumina-expo13-halloween-2026",

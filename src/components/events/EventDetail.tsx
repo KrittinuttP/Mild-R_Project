@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { CoverImage } from "@/components/cards/CoverCard";
+import { EventGoods } from "@/components/events/EventGoods";
 import { EventKindChip } from "@/components/events/EventKindChip";
 import { EventStatusBadge } from "@/components/events/EventStatusBadge";
 import { BackLink } from "@/components/layout/BackLink";
@@ -477,6 +478,15 @@ export function EventDetail({ event, gallery, lives = [], older, newer, hasMeet 
     timelineSection
   );
 
+  const goodsSection = event.goods?.items.length ? (
+    <Section id="event-goods" title={event.goods.title} aside={event.goods.shop}>
+      <EventGoods
+        goods={event.goods}
+        notes={event.goods.notes?.length ? <NotesBox title={event.goods.notesTitle ?? "หมายเหตุ"} notes={event.goods.notes} /> : null}
+      />
+    </Section>
+  ) : null;
+
   const postsSection = tiles.length ? (
     <Section
       id="event-gallery"
@@ -562,10 +572,10 @@ export function EventDetail({ event, gallery, lives = [], older, newer, hasMeet 
 
   const body: ReactNode[] =
     kind === "meet"
-      ? [highlightsSection, ticketsBlock, notesOnly, detailsSection, livesSection, postsSection, linksSection]
+      ? [highlightsSection, ticketsBlock, notesOnly, detailsSection, livesSection, goodsSection, postsSection, linksSection]
       : kind === "campaign"
-        ? [stepsSection, detailsSection, ticketsBlock, livesSection, postsSection, linksSection]
-        : [livesSection, highlightsSection, ticketsBlock, notesOnly, detailsSection, postsSection, linksSection];
+        ? [stepsSection, detailsSection, ticketsBlock, livesSection, goodsSection, postsSection, linksSection]
+        : [livesSection, highlightsSection, ticketsBlock, notesOnly, detailsSection, goodsSection, postsSection, linksSection];
 
   return (
     <article className="relative mx-auto max-w-6xl">

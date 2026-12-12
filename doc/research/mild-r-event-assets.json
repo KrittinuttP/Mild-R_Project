@@ -5,9 +5,9 @@
   "totals": {
     "eventCollections": 19,
     "supportingCollections": 2,
-    "sources": 108,
-    "images": 132,
-    "imageBytes": 134299110
+    "sources": 113,
+    "images": 137,
+    "imageBytes": 141931547
   },
   "collections": [
     {
@@ -1073,7 +1073,7 @@
       "id": "mild-r-birthday-2026",
       "title": "Mild-R Birthday 2026",
       "collectionType": "event",
-      "imageCount": 2,
+      "imageCount": 7,
       "sources": [
         {
           "url": "https://x.com/MildRWorldEnd/status/2131584826465542630",
@@ -1110,6 +1110,96 @@
               "kind": "post-image",
               "mediaId": "HZJ6OPdasAMN92n",
               "remoteUrl": "https://pbs.twimg.com/media/HZJ6OPdasAMN92n.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-complete-set",
+          "sourceType": "shop",
+          "title": "Mild-R Birthday 2026 - Complete Set",
+          "text": "เทพีองค์นี้จะพาท่านไปยังสวรรค์ที่แสนงดงามเอง\nตามข้ามาทางนี้สิ 🪽\n.\nMild-R Birthday 2026 - Complete Set\nเซตละ 2050 บาท\nรายละเอียดภายในเซตประกอบไปด้วย\n① Mild-R Birthday 2026 - Voice Pack\n② Mild-R Birthday 2026 - Mouse Pad\n③ Mild-R Birthday 2026 - Acrylic Standee\n④ Mild-R Birthday 2026 - Acrylic Keychain\n⑤ Mild-R Birthday 2026 - Postcard\nโปสการ์ดสุดพิเศษแทนคำขอบคุณจาก Mild-R\n.\nเปิดพรีออเดอร์ 12/12/2026 - 12/01/2027\nสินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วงเดือนมีนาคม 2027 เป็นต้นไป",
+          "group": "สินค้าวันเกิด",
+          "images": [
+            {
+              "path": "/assets/events/archive/mild-r-birthday-2026/lumina-shop-complete-set.png",
+              "width": 1080,
+              "height": 1080,
+              "bytes": 1603554,
+              "sha256": "cb692a7d58a7819e5394c6a5767391f3cd5467559a48e57eda4373d8f993f614",
+              "kind": "page-image",
+              "remoteUrl": "https://nozomi.easydonate.app/ezdn-prod/shop/bdc9nhcu7ajbzj9ka7bcluqz/product/s9d1d01rq2nygghjjxxl0x4s.png"
+            }
+          ]
+        },
+        {
+          "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-voice-pack",
+          "sourceType": "shop",
+          "title": "Mild-R Birthday 2026 - Voice Pack",
+          "text": "① Mild-R Birthday 2026 - Voice Pack\nชิ้นละ 350 บาท\nเซตเสียงของ Mild-R มาในรูปแบบ Flash Drive พร้อมสติกเกอร์อาร์ตวันเกิด\n.\nเปิดพรีออเดอร์ 12/12/2026 - 12/01/2027\nสินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วงเดือนมีนาคม 2027 เป็นต้นไป",
+          "group": "สินค้าวันเกิด",
+          "images": [
+            {
+              "path": "/assets/events/archive/mild-r-birthday-2026/lumina-shop-voice-pack.png",
+              "width": 1080,
+              "height": 1080,
+              "bytes": 1486494,
+              "sha256": "18e02170beb40d478415c563ffd9c9277830d9bd1738d29bef0e0f068b800de4",
+              "kind": "page-image",
+              "remoteUrl": "https://nozomi.easydonate.app/ezdn-prod/shop/bdc9nhcu7ajbzj9ka7bcluqz/product/mnzer3ug9g530dn1zpa10tkn.png"
+            }
+          ]
+        },
+        {
+          "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-mouse-pad",
+          "sourceType": "shop",
+          "title": "Mild-R Birthday 2026 - Mouse Pad",
+          "text": "② Mild-R Birthday 2026 - Mouse Pad\nชิ้นละ 950 บาท\nแผ่นรองเมาส์สกรีนลายอาร์ตวันเกิด\nขนาด 60x30 cm\n.\nเปิดพรีออเดอร์ 12/12/2026 - 12/01/2027\nสินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วงเดือนมีนาคม 2027 เป็นต้นไป",
+          "group": "สินค้าวันเกิด",
+          "images": [
+            {
+              "path": "/assets/events/archive/mild-r-birthday-2026/lumina-shop-mouse-pad.png",
+              "width": 1080,
+              "height": 1080,
+              "bytes": 1520709,
+              "sha256": "0a15d72b0c0b9fc92a8724d8ad8573e89e391c9d4732b7b1a821e324bd6026ef",
+              "kind": "page-image",
+              "remoteUrl": "https://nozomi.easydonate.app/ezdn-prod/shop/bdc9nhcu7ajbzj9ka7bcluqz/product/vk00twrc4dq8hq7aydzj2n27.png"
+            }
+          ]
+        },
+        {
+          "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-acrylic-standee",
+          "sourceType": "shop",
+          "title": "Mild-R Birthday 2026 - Acrylic Standee",
+          "text": "③ Mild-R Birthday 2026 - Acrylic Standee\nชิ้นละ 420 บาท\nอะคริลิกสแตนดี้พร้อมคำอวยพรจากองค์เทพีแบบสุ่ม\nขนาด 10x8 cm\n.\nเปิดพรีออเดอร์ 12/12/2026 - 12/01/2027\nสินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วงเดือนมีนาคม 2027 เป็นต้นไป",
+          "group": "สินค้าวันเกิด",
+          "images": [
+            {
+              "path": "/assets/events/archive/mild-r-birthday-2026/lumina-shop-acrylic-standee.png",
+              "width": 1080,
+              "height": 1080,
+              "bytes": 1519294,
+              "sha256": "a732600e56c74991dfa48e95d057b6ff7b64e98762194be546b6980c8e7c46d8",
+              "kind": "page-image",
+              "remoteUrl": "https://nozomi.easydonate.app/ezdn-prod/shop/bdc9nhcu7ajbzj9ka7bcluqz/product/qi0bb1a6tdnmxih0laar9lkm.png"
+            }
+          ]
+        },
+        {
+          "url": "https://lumina-project.ezdn.shop/mild-r-birthday-2026-acrylic-keychain",
+          "sourceType": "shop",
+          "title": "Mild-R Birthday 2026 - Acrylic Keychain",
+          "text": "④ Mild-R Birthday 2026 - Acrylic Keychain\nชิ้นละ 350 บาท\nพวงกุญแจอะคริลิก พร้อมแหวนสลักชื่อ Mild-R\nขนาด 5 cm\n.\nเปิดพรีออเดอร์ 12/12/2026 - 12/01/2027\nสินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วงเดือนมีนาคม 2027 เป็นต้นไป",
+          "group": "สินค้าวันเกิด",
+          "images": [
+            {
+              "path": "/assets/events/archive/mild-r-birthday-2026/lumina-shop-acrylic-keychain.png",
+              "width": 1080,
+              "height": 1080,
+              "bytes": 1502386,
+              "sha256": "237869e192f130598b30d35971e61478d96d34382e56e1b0b197924831fd0d17",
+              "kind": "page-image",
+              "remoteUrl": "https://nozomi.easydonate.app/ezdn-prod/shop/bdc9nhcu7ajbzj9ka7bcluqz/product/x8vlxup3r1boqk1s0oox7pmg.png"
             }
           ]
         }
