@@ -104,17 +104,17 @@ export function Footer({ data, minimal = false }: FooterProps) {
           </div>
 
           {minimal ? null : (
-          <nav aria-label="Footer navigation" className="flex flex-col gap-1.5 text-sm md:items-end md:text-right">
+          <nav aria-label="Footer navigation" className="flex flex-col gap-1.5 text-sm md:justify-between md:self-stretch">
             <span className="text-xs tracking-[0.2em] text-r-acc uppercase">Explore</span>
-            {/* Phones: taller rows so links are easy to tap. */}
-            <ul className="-mx-1 grid grid-cols-4 md:mx-0 md:flex md:max-w-md md:flex-wrap md:justify-end md:gap-x-4 md:gap-y-1">
+            {/* Phones: taller rows so links are easy to tap. Columns size to their longest label (no cramped "Welcome" on phones). md+: EXPLORE sits over the first column; justify-between puts row 1 level with the unit line and row 2 level with the social links (12 Dec). */}
+            <ul className="-mx-1 grid grid-cols-[repeat(4,auto)] justify-between gap-x-2 md:mx-0 md:justify-start md:gap-x-6 md:gap-y-4">
               {FOOTER_NAV.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     className="inline-flex min-h-10 items-center rounded px-1 text-r-text/85 transition hover:text-r-pri focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-r-acc md:min-h-0 md:px-0"
                   >
-                    {link.href === "/welcome" ? <Compass aria-hidden className="mr-1 size-3.5 shrink-0 text-r-acc" /> : null}
+                    {link.href === "/welcome" ? <Compass aria-hidden className="mr-1 size-3.5 shrink-0 -translate-y-px text-r-acc" /> : null}
                     {link.label}
                   </Link>
                 </li>
@@ -127,8 +127,7 @@ export function Footer({ data, minimal = false }: FooterProps) {
         <div className="mt-10 space-y-5 border-t border-r-text-2/10 pt-8 text-xs leading-relaxed text-r-text-3 sm:text-sm">
           {/* One disclaimer (5 Nov) — "not affiliated" sits right after "unofficial". */}
           <p>
-            Unofficial fan site — not affiliated with Lumina Project.
-            <br className="hidden sm:block" /> {data.basic.name} and related assets belong to their respective owners.
+            Unofficial fan site — not affiliated with Lumina Project. {data.basic.name} and related assets belong to their respective owners.
           </p>
 
           <div className="flex flex-col gap-3 text-xs leading-none tracking-wide sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-2">
