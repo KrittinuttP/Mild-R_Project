@@ -13,6 +13,7 @@ import { loadGate } from "@/lib/cafe-gate-store";
 import {
   isCafeDomainOnlyPath,
   isPathAllowedOnSite,
+  isMainSiteHost,
   SITE_HOME,
   siteForHost,
   type HostSite,
@@ -151,8 +152,8 @@ export async function proxy(request: NextRequest) {
     if (gated) return gated;
   }
 
-  // Main domain: first visit to `/` goes to /welcome once (src/lib/welcome-gate.ts).
-  if (!site) {
+  // Main domain only (not any subdomain): first visit to `/` goes to /welcome once (src/lib/welcome-gate.ts).
+  if (!site && isMainSiteHost(request.headers.get("x-forwarded-host") ?? request.headers.get("host"))) {
     const welcomed = welcomeGate(request);
     if (welcomed) return welcomed;
   }

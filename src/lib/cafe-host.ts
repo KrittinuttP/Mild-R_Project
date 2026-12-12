@@ -47,6 +47,17 @@ function devSiteFor(name: string): HostSite | null {
   return Object.keys(siteHosts()).includes(site) ? (site as HostSite) : null;
 }
 
+/**
+ * The main domain itself (mildhoneycomb.com / www.mildhoneycomb.com) or localhost: the only
+ * hosts that get the first-visit /welcome page. Any other subdomain (hbd2026., a new one not yet
+ * listed above, *.vercel.app previews) never does, even before its own env value is set.
+ */
+export function isMainSiteHost(host: string | null) {
+  const name = hostnameOf(host ?? "").replace(/^www\./, "");
+  if (!name || name === "localhost" || /^[\d.]+$/.test(name) || name.startsWith("[")) return true;
+  return name.split(".").length <= 2;
+}
+
 /** Which single-purpose domain a request came in on, if any. */
 export function siteForHost(host: string | null): HostSite | null {
   const name = hostnameOf(host ?? "");
