@@ -5,9 +5,9 @@
   "totals": {
     "eventCollections": 19,
     "supportingCollections": 2,
-    "sources": 107,
-    "images": 131,
-    "imageBytes": 133104703
+    "sources": 108,
+    "images": 132,
+    "imageBytes": 134299110
   },
   "collections": [
     {
@@ -1073,8 +1073,27 @@
       "id": "mild-r-birthday-2026",
       "title": "Mild-R Birthday 2026",
       "collectionType": "event",
-      "imageCount": 1,
+      "imageCount": 2,
       "sources": [
+        {
+          "url": "https://x.com/MildRWorldEnd/status/2131584826465542630",
+          "publishedAt": "2026-12-12T10:00+07:00",
+          "text": "เมื่อเส้นทางของสวรรค์เปิดออก ข้าจะรอต้อนรับท่านเอง 🌟\n12/12/26 | 20.00 น.\nที่ช่อง Live : https://youtube.com/live/HA3V-5bvH7s\n.\n#MildReverse #MildRBirthday2026",
+          "relation": "livestream-announcement",
+          "relatedVideoUrl": "https://www.youtube.com/watch?v=HA3V-5bvH7s",
+          "images": [
+            {
+              "path": "/assets/events/archive/mild-r-birthday-2026/2131584826465542630-01-HZJ8jZEaYAAAFlu.jpg",
+              "width": 1080,
+              "height": 1920,
+              "bytes": 1194407,
+              "sha256": "09d49040fd3b3da2eaa4b0ed49890507e0fca7146b1bae592653d7fc949a368d",
+              "kind": "post-image",
+              "mediaId": "HZJ8jZEaYAAAFlu",
+              "remoteUrl": "https://pbs.twimg.com/media/HZJ8jZEaYAAAFlu.jpg?name=orig"
+            }
+          ]
+        },
         {
           "url": "https://x.com/MildRWorldEnd/status/2131343254667022558",
           "publishedAt": "2026-12-11T18:00+07:00",
@@ -1095,7 +1114,7 @@
           ]
         }
       ],
-      "suggestedCover": "/assets/events/archive/mild-r-birthday-2026/2131343254667022558-01-HZJ6OPdasAMN92n.jpg",
+      "suggestedCover": "/assets/events/archive/mild-r-birthday-2026/2131584826465542630-01-HZJ8jZEaYAAAFlu.jpg",
       "livestreamUrl": "https://www.youtube.com/watch?v=HA3V-5bvH7s",
       "eventDate": "2026-12-12"
     },

@@ -61,7 +61,8 @@ export function HeaderLivePill({ live, onNavigate, className }: HeaderLivePillPr
       />
       {soon && live.clock ? (
         <>
-          <span className="text-r-text-2/85">เริ่มใน</span>
+          {/* lg–xl: clock only, so the countdown fits the header's left column. */}
+          <span className="text-r-text-2/85 lg:max-xl:hidden">เริ่มใน</span>
           <b className="font-r-mono font-bold tabular-nums text-r-pri-hover [text-shadow:0_0_12px_color-mix(in_srgb,var(--r-pri)_60%,transparent)]">
             {live.clock}
           </b>

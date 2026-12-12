@@ -251,7 +251,8 @@ export function Header({ data }: HeaderProps) {
           : "border-b border-transparent bg-transparent"
       )}
     >
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)] sm:h-16 sm:px-5 lg:px-10 xl:max-w-[76rem]">
+      {/* 12 Dec: lg+ is a 3-column grid so the menu stays put whether or not the live pill shows (the pill shrinks inside the left column). md keeps the flex row: its left column is too narrow for the pill. */}
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] pt-[env(safe-area-inset-top)] sm:h-16 sm:px-5 lg:px-10 xl:max-w-[76rem]">
         <div className="flex min-w-0 items-center gap-2 lg:gap-4">
           <Link
             href={onHome ? "#top" : "/"}
@@ -277,7 +278,7 @@ export function Header({ data }: HeaderProps) {
           ) : null}
         </div>
 
-        <nav ref={primaryNavRef} className="hidden items-center gap-0.5 md:flex lg:gap-1" aria-label="Primary">
+        <nav ref={primaryNavRef} className="hidden items-center gap-0.5 md:flex lg:justify-self-center lg:gap-1" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             if (!hasDropdown(item)) {
               const href = resolveHref(item);
@@ -392,7 +393,7 @@ export function Header({ data }: HeaderProps) {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 lg:justify-self-end">
           {shownLive ? <HeaderLivePill live={shownLive} onNavigate={handleNavClick} className="md:hidden" /> : null}
           {/* Home (12 Dec · design H2): same round look as the social buttons; on the home page it scrolls to the top. */}
           <Link

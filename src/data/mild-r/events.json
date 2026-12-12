@@ -141,11 +141,15 @@
         "birthday"
       ],
       "url": "https://www.youtube.com/watch?v=HA3V-5bvH7s",
-      "summary": "ประตูของสรวงสวรรค์กำลังจะเปิดออก",
+      "summary": "เมื่อเส้นทางของสวรรค์เปิดออก ข้าจะรอต้อนรับท่านเอง",
       "schedule": [
         {
           "date": "2026-12-11",
           "label": "ทีเซอร์วันเกิด"
+        },
+        {
+          "date": "2026-12-12",
+          "label": "Mild-R ประกาศไลฟ์"
         },
         {
           "date": "2026-12-12",
@@ -159,12 +163,16 @@
           "videoId": "HA3V-5bvH7s"
         }
       ],
-      "cover": "/assets/events/gallery/mild-r-birthday-2026/2131343254667022558-01-HZJ6OPdasAMN92n.webp",
-      "coverAlt": "ภาพทีเซอร์วันเกิด Mild-R 11 ธ.ค. 2026",
+      "cover": "/assets/events/gallery/mild-r-birthday-2026/2131584826465542630-01-HZJ8jZEaYAAAFlu.webp",
+      "coverAlt": "ภาพประกาศไลฟ์วันเกิด Mild-R 12 ธ.ค. 2026",
       "sources": [
         {
           "label": "ไลฟ์วันเกิดบนช่อง Mild-R",
           "url": "https://www.youtube.com/watch?v=HA3V-5bvH7s"
+        },
+        {
+          "label": "ประกาศไลฟ์ของ Mild-R",
+          "url": "https://x.com/MildRWorldEnd/status/2131584826465542630"
         },
         {
           "label": "วิดีโอทีเซอร์",
