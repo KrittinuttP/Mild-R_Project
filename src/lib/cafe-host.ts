@@ -5,6 +5,7 @@
  *   CAFE_HOST    cafe.example.com    → /cafe (with the time lock, proxy.ts)
  *   FANART_HOST  fanart.example.com  → /upload/fanart
  *   HBD_HOST     hbd.example.com     → /upload/hbd
+ *   HBD2026_HOST hbd2026.example.com → /hbd/2026/wishes (read the birthday cards, credit footer only)
  *   ADMIN_HOST   admin.example.com   → /admin (team tools)
  *   CHRISTMAS_HOST christmas.example.com → tickets + meet rounds of Christmas Light 2026 (no site menu)
  *
@@ -12,7 +13,7 @@
  * and the main domain serve every route. In `next dev`, `<site>.localhost` works too.
  */
 
-export type HostSite = "cafe" | "fanart" | "hbd" | "admin" | "christmas";
+export type HostSite = "cafe" | "fanart" | "hbd" | "hbd2026" | "admin" | "christmas";
 
 /** Hostname only. Uses the first value when a proxy sends a comma-separated list. */
 function hostnameOf(host: string) {
@@ -30,6 +31,7 @@ function siteHosts(): Record<HostSite, string[]> {
     cafe: hostsFrom(process.env.CAFE_HOST),
     fanart: hostsFrom(process.env.FANART_HOST),
     hbd: hostsFrom(process.env.HBD_HOST),
+    hbd2026: hostsFrom(process.env.HBD2026_HOST),
     admin: hostsFrom(process.env.ADMIN_HOST),
     christmas: hostsFrom(process.env.CHRISTMAS_HOST),
   };
@@ -104,6 +106,7 @@ export const SITE_HOME: Record<HostSite, string> = {
   cafe: "/cafe",
   fanart: "/upload/fanart",
   hbd: "/upload/hbd",
+  hbd2026: "/hbd/2026/wishes",
   admin: "/admin",
   christmas: "/events/lumina-christmas-light-2026/tickets",
 };
@@ -122,6 +125,8 @@ const SITE_PATHS: Record<HostSite, string[]> = {
   // upload-url hands out the signed upload links, submit records the entry.
   fanart: ["/upload/fanart", "/api/fanart/upload-url", "/api/fanart/submit"],
   hbd: ["/upload/hbd", "/api/hbd/submit"],
+  // The reading page and each card's download link.
+  hbd2026: ["/hbd/2026/wishes", "/api/hbd/wishes"],
   admin: [
     "/admin",
     "/live/ops",

@@ -74,6 +74,11 @@ export const GATE_SPARKLES: Array<[string, string, number, string, number]> = [
 type HbdScrollProps = {
   data: VtuberProfile;
   hbd: HbdPage;
+  /**
+   * Own-domain reading page (hbd2026.): no site menu above it, so no back link
+   * and no "send a card" links (sending closed on 8 Dec).
+   */
+  standalone?: boolean;
 };
 
 function prefersReducedMotion() {
@@ -132,7 +137,7 @@ function BackEnvelope({ slot }: { slot: "back-1" | "back-2" }) {
   );
 }
 
-export function HbdScroll({ data, hbd }: HbdScrollProps) {
+export function HbdScroll({ data, hbd, standalone = false }: HbdScrollProps) {
   const wishes = hbd.wishes;
   const total = wishes.length;
 
@@ -329,7 +334,10 @@ export function HbdScroll({ data, hbd }: HbdScrollProps) {
       {/* ── Gate ─────────────────────────────────────────────── */}
       <header
         ref={gateRef}
-        className="relative flex min-h-[100dvh] flex-col overflow-hidden pt-24 pb-14 sm:pt-28"
+        className={cn(
+          "relative flex min-h-[100dvh] flex-col overflow-hidden pb-14",
+          standalone ? "pt-10 sm:pt-14" : "pt-24 sm:pt-28"
+        )}
       >
         <div
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_42%,rgba(242,67,125,0.24),transparent_70%)]"
@@ -337,19 +345,21 @@ export function HbdScroll({ data, hbd }: HbdScrollProps) {
         />
         <Sparkles items={GATE_SPARKLES} />
 
-        <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-10 lg:px-16">
-          <Link
-            href={backHref}
-            data-hbd-intro
-            className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] text-r-text-2 ring-1 ring-r-text-2/25 transition-colors ring-inset hover:text-r-text hover:ring-r-pri/50",
-              FOCUS
-            )}
-          >
-            <ArrowLeft className="size-3.5" aria-hidden />
-            {backLabel}
-          </Link>
-        </div>
+        {standalone ? null : (
+          <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-10 lg:px-16">
+            <Link
+              href={backHref}
+              data-hbd-intro
+              className={cn(
+                "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] text-r-text-2 ring-1 ring-r-text-2/25 transition-colors ring-inset hover:text-r-text hover:ring-r-pri/50",
+                FOCUS
+              )}
+            >
+              <ArrowLeft className="size-3.5" aria-hidden />
+              {backLabel}
+            </Link>
+          </div>
+        )}
 
         <div className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 pt-8 text-center sm:px-10">
           <p
@@ -469,19 +479,21 @@ export function HbdScroll({ data, hbd }: HbdScrollProps) {
           ) : (
             <>
               <p data-gate-after className="mt-10 text-[0.9375rem] text-[#f7d7de] sm:text-base">
-                ยังไม่มีการ์ดอวยพร · มาเป็นคนแรกที่ส่งการ์ดกัน
+                {standalone ? "ยังไม่มีการ์ดอวยพร" : "ยังไม่มีการ์ดอวยพร · มาเป็นคนแรกที่ส่งการ์ดกัน"}
               </p>
-              <div data-gate-after className="mt-6">
-                <Link href={UPLOAD_HREF} prefetch={false} className={cn("hbd-start", FOCUS)}>
-                  <span className="hbd-start__shine" aria-hidden />
-                  <Heart className="hbd-beat size-[18px] fill-current" aria-hidden />
-                  ส่งการ์ดอวยพร
-                </Link>
-              </div>
+              {standalone ? null : (
+                <div data-gate-after className="mt-6">
+                  <Link href={UPLOAD_HREF} prefetch={false} className={cn("hbd-start", FOCUS)}>
+                    <span className="hbd-start__shine" aria-hidden />
+                    <Heart className="hbd-beat size-[18px] fill-current" aria-hidden />
+                    ส่งการ์ดอวยพร
+                  </Link>
+                </div>
+              )}
             </>
           )}
 
-          {total > 0 && !opened ? (
+          {total > 0 && !opened && !standalone ? (
             <p data-gate-after className="mt-5 text-[13px] text-r-text-3">
               อยากอวยพรด้วย?{" "}
               <Link
