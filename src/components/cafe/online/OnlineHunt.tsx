@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 
 import { LABEL, SERIF, TYPE } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, KeyholeSlot, WaxSeal } from "@/components/cafe/hunt/HuntFrame";
+import { HuntCelebrate } from "@/components/cafe/hunt/HuntCelebrate";
 import { HuntStampModal } from "@/components/cafe/hunt/HuntStampModal";
 import { SceneViewer, type SceneMarker, type SeekSide } from "@/components/cafe/online/SceneViewer";
 import { THAI_BREAK } from "@/components/common/ThaiPhrases";
@@ -410,6 +411,21 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   };
 
   const closeStamp = () => setStamped(null);
+  const celebrateCopy = {
+    message: (
+      <>
+        {done.message[0]}
+        <br />
+        {done.message[1]}
+      </>
+    ),
+    primaryLabel: done.enter,
+    primaryHref: enterHref,
+    primaryNewTab: true,
+    bookLabel: done.again,
+  };
+  /** The "case solved" screen again, from the panel under the photo. */
+  const [showSolved, setShowSolved] = useState(false);
 
   const go = (to: string) => {
     if (fading) return;
@@ -630,15 +646,14 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
       {complete ? (
         <div className="mt-6 flex flex-col items-center gap-3 border-y border-cafe-gold/30 bg-cafe-deep/70 px-5 py-6 text-center">
           <p className={cn(SERIF, "text-lg font-bold tracking-[0.14em] text-cafe-gold-soft")}>CASE SOLVED</p>
-          <p className="text-[15px] leading-[1.7] text-cafe-text">{done.message[1]}</p>
-          <a
-            href={enterHref}
-            target="_blank"
-            rel="noopener noreferrer"
+          <p className="text-[15px] leading-[1.7] text-cafe-text">{done.solvedNote}</p>
+          <button
+            type="button"
+            onClick={() => setShowSolved(true)}
             className={cn(GOLD_BUTTON, "min-h-14 max-w-sm text-lg font-bold")}
           >
-            {done.enter}
-          </a>
+            {done.solvedButton}
+          </button>
         </div>
       ) : null}
 
@@ -660,19 +675,15 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
           title="เจอมายด์แล้ว!"
           onPrimary={closeStamp}
           onBook={closeStamp}
-          celebrate={{
-            message: (
-              <>
-                {done.message[0]}
-                <br />
-                {done.message[1]}
-              </>
-            ),
-            primaryLabel: done.enter,
-            primaryHref: enterHref,
-            primaryNewTab: true,
-            bookLabel: done.again,
-          }}
+          celebrate={celebrateCopy}
+        />
+      ) : null}
+      {showSolved && !stamped ? (
+        <HuntCelebrate
+          total={SPOT_IDS.length}
+          onPrimary={() => setShowSolved(false)}
+          onBook={() => setShowSolved(false)}
+          {...celebrateCopy}
         />
       ) : null}
     </div>

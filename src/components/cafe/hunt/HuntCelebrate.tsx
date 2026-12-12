@@ -174,14 +174,14 @@ export function HuntCelebrate({
     >
       <div
         data-ce-shake
-        className="relative mx-auto flex min-h-full w-full max-w-[420px] flex-col items-center px-6 pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]"
+        className="relative mx-auto flex min-h-full w-full max-w-[420px] flex-col items-center px-6 pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[960px] lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_auto_auto_1fr] lg:items-center lg:justify-items-center lg:gap-x-14"
       >
-        <p className={cn(LABEL, "text-[11px]")}>
+        <p className={cn(LABEL, "text-[11px] lg:col-start-2 lg:row-start-2 lg:mb-3.5")}>
           Evidence Hunt · Case Closed
         </p>
 
         <div
-          className="relative mt-3 h-[min(40svh,320px)] shrink-0"
+          className="relative mt-3 h-[min(40svh,320px)] shrink-0 lg:col-start-1 lg:row-[1/7] lg:mt-0 lg:h-[min(58svh,440px)]"
           style={{ aspectRatio: ART_CROP.aspect }}
         >
           <div
@@ -246,13 +246,13 @@ export function HuntCelebrate({
 
         <ul
           aria-label={`ตราประทับครบ ${total} จุด`}
-          className="mt-12 flex w-full max-w-[342px] justify-between"
+          className="mt-12 flex w-full max-w-[342px] justify-between lg:col-start-2 lg:row-start-3 lg:mt-0 lg:max-w-[300px]"
         >
           {Array.from({ length: total }, (_, index) => (
             <li
               key={index}
               data-ce-mini
-              className="size-[56px]"
+              className="size-[56px] lg:size-12"
               style={{ transform: `rotate(${MINI_TURNS[index % MINI_TURNS.length]}deg)` }}
             >
               <WaxSeal label={String(index + 1).padStart(2, "0")} className="size-full" />
@@ -260,14 +260,14 @@ export function HuntCelebrate({
           ))}
         </ul>
 
-        <div data-ce-copy className="mt-6 text-center">
+        <div data-ce-copy className="mt-6 text-center lg:col-start-2 lg:row-start-4 lg:mt-5">
           <h2
             id="hunt-celebrate-title"
-            className="text-[28px] leading-[1.3] font-bold text-cafe-cream"
+            className="text-[28px] leading-[1.3] font-bold text-cafe-cream lg:text-[36px]"
           >
             ไขปริศนาสำเร็จ!
           </h2>
-          <p className="mt-2 text-[15px] leading-[1.7]">
+          <p className="mt-2 text-[15px] leading-[1.7] lg:text-[17px]">
             {message ?? (
               <>
                 ขอบคุณที่ช่วยนักสืบ Mild-R เก็บหลักฐานครบทั้ง {total} จุด
@@ -278,7 +278,7 @@ export function HuntCelebrate({
           </p>
         </div>
 
-        <div data-ce-actions className="mt-auto w-full pt-7">
+        <div data-ce-actions className="mt-auto w-full pt-7 lg:col-start-2 lg:row-start-5 lg:mt-6 lg:max-w-[372px] lg:border-t lg:border-cafe-gold/30 lg:pt-6">
           {primaryHref ? (
             <a
               href={primaryHref}
