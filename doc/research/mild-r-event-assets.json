@@ -3,11 +3,11 @@
   "scope": "56 unique X posts supplied by the user, 8 linked posts in the Lumina campaign thread, 6 unique Facebook posts supplied by the user, 2 linked Ticketmelon event pages, and 7 official YouTube video pages; one further YouTube recap is linked from an X post",
   "notes": "Image research manifest for the local event archive. The event gallery JSON is generated from these local image paths; every source retains its original URL.",
   "totals": {
-    "eventCollections": 18,
+    "eventCollections": 19,
     "supportingCollections": 2,
-    "sources": 106,
-    "images": 130,
-    "imageBytes": 132189705
+    "sources": 107,
+    "images": 131,
+    "imageBytes": 133104703
   },
   "collections": [
     {
@@ -1068,6 +1068,36 @@
       "eventDate": "2025-12-12",
       "livestreamStartedAt": "2025-12-12T20:01:33+07:00",
       "livestreamEndedAt": "2025-12-13T00:52:33+07:00"
+    },
+    {
+      "id": "mild-r-birthday-2026",
+      "title": "Mild-R Birthday 2026",
+      "collectionType": "event",
+      "imageCount": 1,
+      "sources": [
+        {
+          "url": "https://x.com/MildRWorldEnd/status/2131343254667022558",
+          "publishedAt": "2026-12-11T18:00+07:00",
+          "text": "【Mild-R's Birthday Teaser】ประตูของสรวงสวรรค์กำลังจะเปิดออก\n.\nhttps://youtu.be/5qVewg44Low\n.\n#MildReverse #MildRBirthday2026",
+          "relation": "birthday-teaser",
+          "relatedVideoUrl": "https://www.youtube.com/watch?v=5qVewg44Low",
+          "images": [
+            {
+              "path": "/assets/events/archive/mild-r-birthday-2026/2131343254667022558-01-HZJ6OPdasAMN92n.jpg",
+              "width": 1920,
+              "height": 1080,
+              "bytes": 914998,
+              "sha256": "823b2e0660f749a81ea8fe80b238b0880a1ea54b83be58fa39532b7ba2240eb9",
+              "kind": "post-image",
+              "mediaId": "HZJ6OPdasAMN92n",
+              "remoteUrl": "https://pbs.twimg.com/media/HZJ6OPdasAMN92n.jpg?name=orig"
+            }
+          ]
+        }
+      ],
+      "suggestedCover": "/assets/events/archive/mild-r-birthday-2026/2131343254667022558-01-HZJ6OPdasAMN92n.jpg",
+      "livestreamUrl": "https://www.youtube.com/watch?v=HA3V-5bvH7s",
+      "eventDate": "2026-12-12"
     },
     {
       "id": "mild-r-debut-2024",
