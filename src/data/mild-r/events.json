@@ -127,6 +127,56 @@
       "ticketUrl": "https://paikanpa.com/events/christmas-light-2026-df6987fe"
     },
     {
+      "id": "mild-r-birthday-2026",
+      "kind": "live",
+      "mildR": {
+        "label": "ไลฟ์วันเกิดของ Mild-R เอง"
+      },
+      "title": "Mild-R's Birthday 2026",
+      "date": "2026-12-12",
+      "timeLabel": "20:00 น.",
+      "platform": "YouTube",
+      "format": "online",
+      "themes": [
+        "birthday"
+      ],
+      "url": "https://www.youtube.com/watch?v=HA3V-5bvH7s",
+      "summary": "ประตูของสรวงสวรรค์กำลังจะเปิดออก",
+      "schedule": [
+        {
+          "date": "2026-12-11",
+          "label": "ทีเซอร์วันเกิด"
+        },
+        {
+          "date": "2026-12-12",
+          "time": "20:00 น.",
+          "label": "ไลฟ์วันเกิดของ Mild-R",
+          "note": "【Mild-R's Birthday】เทพีองค์นี้จะพาท่านไปยังสวรรค์ที่แสนงดงามเอง"
+        }
+      ],
+      "lives": [
+        {
+          "videoId": "HA3V-5bvH7s"
+        }
+      ],
+      "cover": "/assets/events/gallery/mild-r-birthday-2026/2131343254667022558-01-HZJ6OPdasAMN92n.webp",
+      "coverAlt": "ภาพทีเซอร์วันเกิด Mild-R 11 ธ.ค. 2026",
+      "sources": [
+        {
+          "label": "ไลฟ์วันเกิดบนช่อง Mild-R",
+          "url": "https://www.youtube.com/watch?v=HA3V-5bvH7s"
+        },
+        {
+          "label": "วิดีโอทีเซอร์",
+          "url": "https://www.youtube.com/watch?v=5qVewg44Low"
+        },
+        {
+          "label": "ทีเซอร์ของ Mild-R",
+          "url": "https://x.com/MildRWorldEnd/status/2131343254667022558"
+        }
+      ]
+    },
+    {
       "id": "lumina-expo13-halloween-2026",
       "kind": "campaign",
       "mildR": {
