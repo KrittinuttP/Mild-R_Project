@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, House, Menu, X } from "lucide-react";
 
 import { SocialIconButton } from "@/components/icons/SocialIconButton";
 import {
@@ -394,6 +394,20 @@ export function Header({ data }: HeaderProps) {
 
         <div className="flex shrink-0 items-center gap-2">
           {shownLive ? <HeaderLivePill live={shownLive} onNavigate={handleNavClick} className="md:hidden" /> : null}
+          {/* Home (12 Dec · design H2): same round look as the social buttons; on the home page it scrolls to the top. */}
+          <Link
+            href={onHome ? "#top" : "/"}
+            onClick={(event) => handleNavClick(event, onHome ? "#top" : "/")}
+            aria-label="หน้าแรก"
+            title="หน้าแรก"
+            className={cn(
+              "hidden size-[34px] shrink-0 items-center justify-center rounded-full border border-r-text-2/22 bg-r-text/[0.03] text-r-text transition md:inline-flex",
+              "hover:border-r-pri/50 hover:bg-r-pri/10 hover:text-r-pri active:bg-r-pri/15",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-r-acc"
+            )}
+          >
+            <House aria-hidden className="size-4" />
+          </Link>
           {youtube ? (
             <SocialIconButton platform="youtube" href={youtube.url} label={youtube.label} size="sm" className="hidden lg:inline-flex" />
           ) : null}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { KeyRound } from "lucide-react";
+import { Compass, KeyRound } from "lucide-react";
 
 import { SocialPlatformIcon } from "@/components/icons/SocialPlatformIcon";
 import { heroNameFont } from "@/lib/hero-fonts";
@@ -14,6 +14,8 @@ type FooterProps = {
 
 /** One list in header order (5 Nov): no duplicate "Media", About / Member scroll on the home page. */
 const FOOTER_NAV = [
+  // 12 Dec: the site tour lives here (not in the header menu).
+  { href: "/welcome", label: "Welcome" },
   { href: "/#lore", label: "About" },
   { href: "/live", label: "Live" },
   { href: "/media", label: "Media" },
@@ -112,6 +114,7 @@ export function Footer({ data, minimal = false }: FooterProps) {
                     href={link.href}
                     className="inline-flex min-h-10 items-center rounded px-1 text-r-text/85 transition hover:text-r-pri focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-r-acc md:min-h-0 md:px-0"
                   >
+                    {link.href === "/welcome" ? <Compass aria-hidden className="mr-1 size-3.5 shrink-0 text-r-acc" /> : null}
                     {link.label}
                   </Link>
                 </li>

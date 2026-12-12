@@ -14,7 +14,7 @@ import {
 
 import { GALLERY_CATEGORIES, type GalleryCategoryKey } from "@/components/gallery/gallery-categories";
 
-export type NavKey = "welcome" | "about" | "live" | "media" | "gallery" | "events" | "projects";
+export type NavKey = "about" | "live" | "media" | "gallery" | "events" | "projects";
 
 export type NavChild = {
   label: string;
@@ -49,8 +49,7 @@ const GALLERY_ICONS: Record<GalleryCategoryKey, LucideIcon> = {
 
 /** Header menu, in home-page order (project R · header Final). */
 export const NAV_ITEMS: readonly NavItem[] = [
-  // 11 Dec: the site tour, first in the menu (no dropdown, no home section).
-  { key: "welcome", label: "Welcome", href: "/welcome", sections: [] },
+  // 12 Dec: Welcome left the header menu (now in the footer and the phone menu); a home icon sits by the social buttons.
   {
     key: "about",
     label: "About",
