@@ -32,7 +32,7 @@ const DEVELOPER = {
 
 export function DeveloperCredit() {
   return (
-    <p className="m-0 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0 leading-none">
+    <p className="m-0 inline-flex flex-wrap items-center gap-x-1 gap-y-0 leading-none">
       <span>Made with 🩷 by</span>
       <Link
         href={DEVELOPER.xUrl}
@@ -124,14 +124,15 @@ export function Footer({ data, minimal = false }: FooterProps) {
           )}
         </div>
 
-        <div className="mt-10 space-y-5 border-t border-r-text-2/10 pt-8 text-xs leading-relaxed text-r-text-3 sm:text-sm">
+        <div className="mt-10 flex flex-col gap-5 border-t border-r-text-2/10 pt-8 text-xs leading-relaxed text-r-text-3 sm:text-sm lg:flex-row lg:items-baseline lg:justify-between lg:gap-x-8">
           {/* One disclaimer (5 Nov) — "not affiliated" sits right after "unofficial". */}
           <p>
             Unofficial fan site — not affiliated with Lumina Project. {data.basic.name} and related assets belong to their respective owners.
           </p>
 
-          <div className="flex flex-col gap-3 text-xs leading-none tracking-wide sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-2">
-            <p className="m-0 inline-flex items-center gap-1.5 leading-none">
+          {/* 12 Dec: copyright sits with the maker credit on the right (phones: stacked, no dot); lg+: same line as the disclaimer. */}
+          <div className="flex flex-col gap-3 text-xs leading-none tracking-wide sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-x-2 sm:gap-y-2 lg:shrink-0">
+            <p className="m-0 inline-flex items-center gap-1 leading-none">
               <span>© {year}</span>
               {minimal ? null : (
               <Link
@@ -145,6 +146,7 @@ export function Footer({ data, minimal = false }: FooterProps) {
               </Link>
               )}
             </p>
+            <span aria-hidden className="hidden text-r-text-3/60 sm:inline">·</span>
             <DeveloperCredit />
           </div>
         </div>
