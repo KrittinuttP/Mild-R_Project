@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { preload } from "react-dom";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal, preload } from "react-dom";
 
 import { LABEL, SERIF, TYPE } from "@/components/cafe/board/pieces";
 import { GOLD_BUTTON, KeyholeSlot, WaxSeal } from "@/components/cafe/hunt/HuntFrame";
@@ -37,7 +37,7 @@ const { spots, done } = onlineHunt;
 const CLUE_STICKER = "/assets/cafe/online/clue-sticker.webp";
 const CLUE_STICKER_2X = "/assets/cafe/online/clue-sticker@2x.webp";
 /** Time on one scene before each hint step: the hidden Mild-R stickers move a little more at each. */
-const HINT_STEPS_MS = [30_000, 60_000, 90_000];
+const HINT_STEPS_MS = [15_000, 30_000, 45_000];
 const HINT_ANIMATION = ["", "motion-safe:animate-cafe-hint-1", "motion-safe:animate-cafe-hint-2", "motion-safe:animate-cafe-hint-3"];
 const SPOT_IDS = spots.map((spot) => spot.id);
 const FADE_MS = 280;
@@ -54,6 +54,24 @@ function prefersReducedMotion() {
 }
 
 /** The picture zoomed in on one clue, as in the QR scanner at the cafe. */
+function subscribeFullscreen(onChange: () => void) {
+  document.addEventListener("fullscreenchange", onChange);
+  return () => document.removeEventListener("fullscreenchange", onChange);
+}
+
+/**
+ * In full screen only the full-screen element (the viewer) is drawn, so the scan,
+ * stamp and case-solved windows move into it there; otherwise they stay in place.
+ */
+function OverFullscreen({ children }: { children: ReactNode }) {
+  const host = useSyncExternalStore(
+    subscribeFullscreen,
+    () => document.fullscreenElement,
+    () => null
+  );
+  return host ? createPortal(children, host) : children;
+}
+
 function ScanOverlay({ spot }: { spot: OnlineSpot }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const scene = sceneById(spot.scene);
@@ -384,7 +402,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  // 30s / 60s / 90s on the same scene → its hidden stickers tilt, then hop, then hop and wave.
+  // 15s / 30s / 45s on the same scene → its hidden stickers tilt, then hop, then hop and wave.
   // Changing scene starts the count again.
   const [hintAt, setHintAt] = useState({ scene: "", level: 0 });
   const hintLevel = hintAt.scene === sceneId ? hintAt.level : 0;
@@ -397,8 +415,6 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
 
   const inspect = (spot: OnlineSpot) => {
     if (scanning || stamped || found.includes(spot.id)) return;
-    // The scan and stamp windows sit outside the picture, so leave full screen to show them.
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     setScanning(spot);
     timer.current = window.setTimeout(
       () => {
@@ -659,6 +675,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
 
       <p className="mt-2 text-center text-xs text-cafe-muted">ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้</p>
 
+      <OverFullscreen>
       {scanning ? <ScanOverlay spot={scanning} /> : null}
       {stamped ? (
         <HuntStampModal
@@ -686,6 +703,7 @@ export function OnlineHunt({ enterHref }: { enterHref: string }) {
           {...celebrateCopy}
         />
       ) : null}
+      </OverFullscreen>
     </div>
   );
 }
