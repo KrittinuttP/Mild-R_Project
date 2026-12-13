@@ -403,10 +403,11 @@ export interface EventGoodsItem {
   /** One line for the picker row. */
   summary: string;
   /** What a set contains; no price = only in the set. */
-  includes?: { name: string; price?: number; note?: string }[];
+  includes?: { name: string; price?: number; note?: string; /** Shop page of this piece (`perPiece`). */ url?: string }[];
   /**
    * Each piece in `includes` is sold on its own: the picker and the price line show every
-   * piece's price ("250 · 690"), and the pieces show as cards (name, `note`, price).
+   * piece's price ("250 · 690"), and the pieces show as cards (name, `note`, price). When every
+   * piece has its own `url`, each card has its own buy button in place of the item's one.
    */
   perPiece?: boolean;
   /** Lines under `includes`. */

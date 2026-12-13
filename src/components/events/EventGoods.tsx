@@ -178,6 +178,18 @@ export function EventGoods({ goods, notes }: { goods: EventGoodsData; notes?: Re
                             <span className="text-lg font-semibold text-r-text">{baht(part.price)}</span> บาท
                           </span>
                         ) : null}
+                        {part.url ? (
+                          <Link
+                            href={part.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`สั่งซื้อ ${goodsItem.shortName} ${part.name} ที่ ${goods.shop} (เปิดแท็บใหม่)`}
+                            className={cn(R_CTA_PRIMARY_CLASS, "mt-3 h-10 px-4 text-sm")}
+                          >
+                            สั่งซื้อ
+                            <ExternalLink className="size-3.5" aria-hidden />
+                          </Link>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -198,6 +210,7 @@ export function EventGoods({ goods, notes }: { goods: EventGoodsData; notes?: Re
                     {line}
                   </p>
                 ))}
+                {goodsItem.perPiece && goodsItem.includes?.every((part) => part.url) ? null : (
                 <div className="mt-auto flex flex-col pt-2">
                   <Link
                     href={goodsItem.url}
@@ -210,6 +223,7 @@ export function EventGoods({ goods, notes }: { goods: EventGoodsData; notes?: Re
                     <ExternalLink className="size-4" aria-hidden />
                   </Link>
                 </div>
+                )}
               </div>
             );
           })}

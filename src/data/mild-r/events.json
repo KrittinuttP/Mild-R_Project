@@ -156,142 +156,152 @@
           "url": "https://x.com/LuminaVProject/status/2132128414194618640"
         },
         {
-          "label": "Lumina Project Shop",
-          "url": "https://lumina-project.ezdn.shop/"
+          "label": "หน้าสินค้า World End | New Costume 2026",
+          "url": "https://lumina-project.ezdn.shop/collections/world-end-new-costume-2026"
         }
       ],
       "goods": {
-        "title": "สินค้าชุดใหม่ World End",
+        "title": "สินค้า World End | New Costume 2026",
         "shop": "Lumina Project Shop",
         "items": [
           {
-            "name": "World End - Mild-R",
+            "name": "Mild-R - New Costume 2026",
             "shortName": "Mild-R",
             "price": 250,
             "priceUnit": "ชิ้นละ",
             "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-05-HZZPCsHa8AAJlQb.webp",
             "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-05-HZZPCsHa8AAJlQb-thumb.webp",
-            "url": "https://lumina-project.ezdn.shop/",
+            "url": "https://lumina-project.ezdn.shop/collections/world-end-new-costume-2026",
             "details": [],
             "summary": "Acrylic Keychain · Acrylic Standee",
             "includes": [
               {
                 "name": "Acrylic Keychain",
                 "note": "6 cm",
-                "price": 250
+                "price": 250,
+                "url": "https://lumina-project.ezdn.shop/mild-r-new-costume-2026-acrylic-keychain"
               },
               {
                 "name": "Acrylic Standee",
                 "note": "20 cm",
-                "price": 690
+                "price": 690,
+                "url": "https://lumina-project.ezdn.shop/mild-r-new-costume-2026-acrylic-standee"
               }
             ],
             "perPiece": true
           },
           {
-            "name": "World End - Xonebu",
+            "name": "Xonebu X'thulhu - New Costume 2026",
             "shortName": "Xonebu",
             "price": 250,
             "priceUnit": "ชิ้นละ",
             "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-01-HZZO-FnaIAAdYWX.webp",
             "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-01-HZZO-FnaIAAdYWX-thumb.webp",
-            "url": "https://lumina-project.ezdn.shop/",
+            "url": "https://lumina-project.ezdn.shop/collections/world-end-new-costume-2026",
             "details": [],
             "summary": "Acrylic Keychain · Acrylic Standee",
             "includes": [
               {
                 "name": "Acrylic Keychain",
                 "note": "6 cm",
-                "price": 250
+                "price": 250,
+                "url": "https://lumina-project.ezdn.shop/xonebu-xthulhu-new-costume-2026-acrylic-keychain"
               },
               {
                 "name": "Acrylic Standee",
                 "note": "20 cm",
-                "price": 690
+                "price": 690,
+                "url": "https://lumina-project.ezdn.shop/xonebu-xthulhu-new-costume-2026-acrylic-standee"
               }
             ],
             "perPiece": true
           },
           {
-            "name": "World End - AMI",
+            "name": "Beta AMI - New Costume 2026",
             "shortName": "AMI",
             "price": 250,
             "priceUnit": "ชิ้นละ",
             "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-02-HZZO_7Ra4AAXUEX.webp",
             "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-02-HZZO_7Ra4AAXUEX-thumb.webp",
-            "url": "https://lumina-project.ezdn.shop/",
+            "url": "https://lumina-project.ezdn.shop/collections/world-end-new-costume-2026",
             "details": [],
             "summary": "Acrylic Keychain · Acrylic Standee",
             "includes": [
               {
                 "name": "Acrylic Keychain",
                 "note": "6 cm",
-                "price": 250
+                "price": 250,
+                "url": "https://lumina-project.ezdn.shop/beta-ami-new-costume-2026-acrylic-keychain"
               },
               {
                 "name": "Acrylic Standee",
                 "note": "20 cm",
-                "price": 690
+                "price": 690,
+                "url": "https://lumina-project.ezdn.shop/beta-ami-new-costume-2026-acrylic-standee"
               }
             ],
             "perPiece": true
           },
           {
-            "name": "World End - Ashyra",
+            "name": "T-reina Ashyra - New Costume 2026",
             "shortName": "Ashyra",
             "price": 250,
             "priceUnit": "ชิ้นละ",
             "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-03-HZZPA8AaUAA-WKX.webp",
             "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-03-HZZPA8AaUAA-WKX-thumb.webp",
-            "url": "https://lumina-project.ezdn.shop/",
+            "url": "https://lumina-project.ezdn.shop/collections/world-end-new-costume-2026",
             "details": [],
             "summary": "Acrylic Keychain · Acrylic Standee",
             "includes": [
               {
                 "name": "Acrylic Keychain",
                 "note": "6 cm",
-                "price": 250
+                "price": 250,
+                "url": "https://lumina-project.ezdn.shop/t-reina-ashyra-new-costume-2026-acrylic-keychain"
               },
               {
                 "name": "Acrylic Standee",
                 "note": "20 cm",
-                "price": 690
+                "price": 690,
+                "url": "https://lumina-project.ezdn.shop/t-reina-ashyra-new-costume-2026-acrylic-standee"
               }
             ],
             "perPiece": true
           },
           {
-            "name": "World End - Tsururu",
+            "name": "Kumoku Tsururu - New Costume 2026",
             "shortName": "Tsururu",
             "price": 250,
             "priceUnit": "ชิ้นละ",
             "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-04-HZZPBxOaoAAMxkG.webp",
             "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-04-HZZPBxOaoAAMxkG-thumb.webp",
-            "url": "https://lumina-project.ezdn.shop/",
+            "url": "https://lumina-project.ezdn.shop/collections/world-end-new-costume-2026",
             "details": [],
             "summary": "Acrylic Keychain · Acrylic Standee",
             "includes": [
               {
                 "name": "Acrylic Keychain",
                 "note": "6 cm",
-                "price": 250
+                "price": 250,
+                "url": "https://lumina-project.ezdn.shop/kumoku-tsururu-new-costume-2026-acrylic-keychain"
               },
               {
                 "name": "Acrylic Standee",
                 "note": "20 cm",
-                "price": 690
+                "price": 690,
+                "url": "https://lumina-project.ezdn.shop/kumoku-tsururu-new-costume-2026-acrylic-standee"
               }
             ],
             "perPiece": true
           },
           {
-            "name": "Special Comic | World End",
+            "name": "World End New Costume 2026 | Comic Book",
             "shortName": "Special Comic",
             "price": 350,
             "priceUnit": "เล่มละ",
             "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-06-HZZPDt1agAE27sV.webp",
             "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-06-HZZPDt1agAE27sV-thumb.webp",
-            "url": "https://lumina-project.ezdn.shop/",
+            "url": "https://lumina-project.ezdn.shop/world-end-new-costume-2026-comic-book",
             "details": [
               "คอมิคปกแข็ง ด้านในประกอบด้วยภาพสี กับเรื่องราวก่อนที่โลกจะถึงจุดจบของ Lumina World End",
               "ขนาดเล่ม 12.5 x 17.6 cm (B6)"
@@ -303,6 +313,7 @@
         "notes": [
           "เปิดพรีออเดอร์ Sun 13 Dec 2026 – Fri 1 Jan 2027",
           "สินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วง Mar 2027 เป็นต้นไป",
+          "ค่าส่งเริ่มต้น 50 บาท คิดตามจำนวนชิ้น",
           "สินค้าในแต่ละออเดอร์ จะถูกจัดส่งพร้อมกันหมด โดยจะจัดส่งเมื่อสินค้าทุกชิ้นในออเดอร์พร้อมจัดส่ง",
           "กรุณาแยกออเดอร์ในการสั่งซื้อ หากต้องการให้สินค้าที่พร้อมจัดส่ง จัดส่งมาก่อน",
           "ภาพสินค้าเป็นเพียงแค่ภาพตัวอย่างเท่านั้น สินค้าจริงอาจมีความแตกต่างจากภาพตัวอย่าง",
