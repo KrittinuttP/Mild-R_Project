@@ -1817,7 +1817,8 @@ export function LiveWeekTable({
           );
           const headerInner = (
             <>
-              <div className="flex items-center gap-1">
+              {/* Short rows: fixed weekday and date widths so every OFFLINE badge lines up. */}
+              <div className={cn("flex items-center gap-1", compactRow && "w-9 sm:w-11")}>
                 {isToday ? <span className={skin.todayDot} /> : null}
                 <span
                   className={cn(
@@ -1828,7 +1829,7 @@ export function LiveWeekTable({
                   {englishWeekday(date)}
                 </span>
               </div>
-              <span className={isToday ? skin.dayDateToday : skin.dayDate}>
+              <span className={cn(isToday ? skin.dayDateToday : skin.dayDate, compactRow && "min-w-14 sm:min-w-16")}>
                 {formatLiveShortDate(iso)}
               </span>
               {isToday ? <span className={skin.todayBadge}>วันนี้</span> : null}
