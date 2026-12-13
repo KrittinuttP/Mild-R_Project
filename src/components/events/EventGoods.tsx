@@ -41,7 +41,7 @@ function GoodsPicker({
       {items.map((item, index) => {
         const selected = index === active;
         return (
-          <li key={item.url} className={list ? "md:min-h-0 md:flex-1" : "shrink-0"}>
+          <li key={item.name} className={list ? "md:min-h-0 md:flex-1" : "shrink-0"}>
             <button
               type="button"
               onClick={(e) => {
@@ -79,7 +79,7 @@ function GoodsPicker({
               </span>
               <span className={cn("shrink-0 tabular-nums", list ? "text-right text-[1.0625rem] text-r-text" : "text-xs text-r-text-2")}>
                 {list ? <span className="block text-xs text-r-text-3">{item.priceUnit}</span> : null}
-                {baht(item.price)} <span className="text-r-text-3">บาท</span>
+                {piecePrices(item)} <span className="text-r-text-3">บาท</span>
               </span>
             </button>
           </li>
@@ -87,6 +87,12 @@ function GoodsPicker({
       })}
     </ul>
   );
+}
+
+/** "250" or, for pieces sold on their own, every piece's price ("250 · 690"). */
+function piecePrices(item: EventGoodsItem) {
+  const prices = item.perPiece ? (item.includes ?? []).flatMap((part) => (part.price ? [part.price] : [])) : [];
+  return prices.length ? prices.map(baht).join(" · ") : baht(item.price);
 }
 
 /** Goods zone: pick an item on the right (strip under the image on phones), see it on the left, buy on the shop. */
@@ -139,7 +145,7 @@ export function EventGoods({ goods, notes }: { goods: EventGoodsData; notes?: Re
             const shown = index === active;
             return (
               <div
-                key={goodsItem.url}
+                key={goodsItem.name}
                 aria-hidden={!shown}
                 className={cn("col-start-1 row-start-1 flex flex-col gap-2", !shown && "invisible")}
               >
@@ -151,7 +157,7 @@ export function EventGoods({ goods, notes }: { goods: EventGoodsData; notes?: Re
                   <h3 className="text-lg text-r-text">{goodsItem.name}</h3>
                   <p className="shrink-0 text-r-text">
                     <span className="text-sm text-r-text-2">{goodsItem.priceUnit}</span>{" "}
-                    <span className="text-2xl font-semibold tabular-nums">{baht(goodsItem.price)}</span>{" "}
+                    <span className="text-2xl font-semibold tabular-nums">{piecePrices(goodsItem)}</span>{" "}
                     <span className="text-[0.9375rem] text-r-text-2">บาท</span>
                   </p>
                 </div>
@@ -160,7 +166,22 @@ export function EventGoods({ goods, notes }: { goods: EventGoodsData; notes?: Re
                     {line}
                   </p>
                 ))}
-                {goodsItem.includes?.length ? (
+                {goodsItem.perPiece && goodsItem.includes?.length ? (
+                  // Pieces sold on their own: one card each, so a long name never squeezes the price.
+                  <ul className="grid grid-cols-2 gap-2.5">
+                    {goodsItem.includes.map((part) => (
+                      <li key={part.name} className="flex flex-col gap-0.5 rounded-xl bg-white/[0.04] px-3.5 py-3 ring-1 ring-r-line">
+                        <span className="text-[0.9375rem] leading-snug text-r-text">{part.name}</span>
+                        {part.note ? <span className="text-xs text-r-text-3">{part.note}</span> : null}
+                        {part.price ? (
+                          <span className="mt-1 text-sm tabular-nums text-r-text-2">
+                            <span className="text-lg font-semibold text-r-text">{baht(part.price)}</span> บาท
+                          </span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : goodsItem.includes?.length ? (
                   <ul className="space-y-1 text-sm text-r-text-2 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-1 lg:space-y-0">
                     {goodsItem.includes.map((part) => (
                       <li key={part.name} className="flex justify-between gap-4">

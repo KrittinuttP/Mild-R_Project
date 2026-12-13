@@ -127,6 +127,190 @@
       "ticketUrl": "https://paikanpa.com/events/christmas-light-2026-df6987fe"
     },
     {
+      "id": "world-end-new-outfit-2026",
+      "kind": "campaign",
+      "mildR": {
+        "label": "มีพวงกุญแจและสแตนดี้อาร์ตชุดใหม่ของ Mild-R"
+      },
+      "title": "World End New Outfit 2026",
+      "date": "2026-12-13",
+      "endDate": "2027-01-01",
+      "platform": "Lumina Project Shop",
+      "format": "online",
+      "themes": [],
+      "url": "https://x.com/LuminaVProject/status/2132128414194618640",
+      "summary": "💥 เปิดตัวชุดใหม่ของ World End ! กับ Special Merchandise ชุดใหม่ของสาว ๆ ทั้ง 5 คนให้ทุกคนสะสมแล้ววันนี้ ✨",
+      "schedule": [
+        {
+          "date": "2026-12-13",
+          "endDate": "2027-01-01",
+          "label": "พรีออเดอร์สินค้าชุดใหม่ World End",
+          "note": "Lumina Project Shop"
+        }
+      ],
+      "cover": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-05-HZZPCsHa8AAJlQb.webp",
+      "coverAlt": "สินค้าชุดใหม่ World End ของ Mild-R: พวงกุญแจ 6 cm 250 บาท และสแตนดี้ 2 ชิ้น 20 cm 690 บาท · Pre-order 13 Dec 2026 - 01 Jan 2027",
+      "sources": [
+        {
+          "label": "ประกาศชุดใหม่ World End ของ Lumina",
+          "url": "https://x.com/LuminaVProject/status/2132128414194618640"
+        },
+        {
+          "label": "Lumina Project Shop",
+          "url": "https://lumina-project.ezdn.shop/"
+        }
+      ],
+      "goods": {
+        "title": "สินค้าชุดใหม่ World End",
+        "shop": "Lumina Project Shop",
+        "items": [
+          {
+            "name": "World End - Mild-R",
+            "shortName": "Mild-R",
+            "price": 250,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-05-HZZPCsHa8AAJlQb.webp",
+            "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-05-HZZPCsHa8AAJlQb-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/",
+            "details": [],
+            "summary": "Acrylic Keychain · Acrylic Standee",
+            "includes": [
+              {
+                "name": "Acrylic Keychain",
+                "note": "6 cm",
+                "price": 250
+              },
+              {
+                "name": "Acrylic Standee",
+                "note": "20 cm",
+                "price": 690
+              }
+            ],
+            "perPiece": true
+          },
+          {
+            "name": "World End - Xonebu",
+            "shortName": "Xonebu",
+            "price": 250,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-01-HZZO-FnaIAAdYWX.webp",
+            "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-01-HZZO-FnaIAAdYWX-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/",
+            "details": [],
+            "summary": "Acrylic Keychain · Acrylic Standee",
+            "includes": [
+              {
+                "name": "Acrylic Keychain",
+                "note": "6 cm",
+                "price": 250
+              },
+              {
+                "name": "Acrylic Standee",
+                "note": "20 cm",
+                "price": 690
+              }
+            ],
+            "perPiece": true
+          },
+          {
+            "name": "World End - AMI",
+            "shortName": "AMI",
+            "price": 250,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-02-HZZO_7Ra4AAXUEX.webp",
+            "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-02-HZZO_7Ra4AAXUEX-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/",
+            "details": [],
+            "summary": "Acrylic Keychain · Acrylic Standee",
+            "includes": [
+              {
+                "name": "Acrylic Keychain",
+                "note": "6 cm",
+                "price": 250
+              },
+              {
+                "name": "Acrylic Standee",
+                "note": "20 cm",
+                "price": 690
+              }
+            ],
+            "perPiece": true
+          },
+          {
+            "name": "World End - Ashyra",
+            "shortName": "Ashyra",
+            "price": 250,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-03-HZZPA8AaUAA-WKX.webp",
+            "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-03-HZZPA8AaUAA-WKX-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/",
+            "details": [],
+            "summary": "Acrylic Keychain · Acrylic Standee",
+            "includes": [
+              {
+                "name": "Acrylic Keychain",
+                "note": "6 cm",
+                "price": 250
+              },
+              {
+                "name": "Acrylic Standee",
+                "note": "20 cm",
+                "price": 690
+              }
+            ],
+            "perPiece": true
+          },
+          {
+            "name": "World End - Tsururu",
+            "shortName": "Tsururu",
+            "price": 250,
+            "priceUnit": "ชิ้นละ",
+            "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-04-HZZPBxOaoAAMxkG.webp",
+            "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-04-HZZPBxOaoAAMxkG-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/",
+            "details": [],
+            "summary": "Acrylic Keychain · Acrylic Standee",
+            "includes": [
+              {
+                "name": "Acrylic Keychain",
+                "note": "6 cm",
+                "price": 250
+              },
+              {
+                "name": "Acrylic Standee",
+                "note": "20 cm",
+                "price": 690
+              }
+            ],
+            "perPiece": true
+          },
+          {
+            "name": "Special Comic | World End",
+            "shortName": "Special Comic",
+            "price": 350,
+            "priceUnit": "เล่มละ",
+            "image": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-06-HZZPDt1agAE27sV.webp",
+            "thumb": "/assets/events/gallery/world-end-new-outfit-2026/2132128414194618640-06-HZZPDt1agAE27sV-thumb.webp",
+            "url": "https://lumina-project.ezdn.shop/",
+            "details": [
+              "คอมิคปกแข็ง ด้านในประกอบด้วยภาพสี กับเรื่องราวก่อนที่โลกจะถึงจุดจบของ Lumina World End",
+              "ขนาดเล่ม 12.5 x 17.6 cm (B6)"
+            ],
+            "summary": "คอมิคปกแข็ง ภาพสี · ขนาด B6"
+          }
+        ],
+        "notesTitle": "เงื่อนไขพรีออเดอร์",
+        "notes": [
+          "เปิดพรีออเดอร์ Sun 13 Dec 2026 – Fri 1 Jan 2027",
+          "สินค้าเป็นสินค้า Pre-Order จะเริ่มจัดส่งในช่วง Mar 2027 เป็นต้นไป",
+          "สินค้าในแต่ละออเดอร์ จะถูกจัดส่งพร้อมกันหมด โดยจะจัดส่งเมื่อสินค้าทุกชิ้นในออเดอร์พร้อมจัดส่ง",
+          "กรุณาแยกออเดอร์ในการสั่งซื้อ หากต้องการให้สินค้าที่พร้อมจัดส่ง จัดส่งมาก่อน",
+          "ภาพสินค้าเป็นเพียงแค่ภาพตัวอย่างเท่านั้น สินค้าจริงอาจมีความแตกต่างจากภาพตัวอย่าง",
+          "สินค้าจัดส่งภายในประเทศไทยเท่านั้น These items are ONLY AVAILABLE in Thailand"
+        ]
+      }
+    },
+    {
       "id": "mild-r-birthday-2026",
       "kind": "live",
       "mildR": {
