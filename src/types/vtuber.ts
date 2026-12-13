@@ -52,6 +52,27 @@ export interface CharacterCompanion {
   description?: string;
 }
 
+/** A later outfit (new costume set) with its own credits, shown under the debut team in About. */
+export interface CharacterOutfit {
+  id: string;
+  /** Chip text, e.g. "ชุดใหม่" */
+  label: string;
+  name: string;
+  /** Release day `YYYY-MM-DD` (Asia/Bangkok) */
+  releasedAt: string;
+  /** Full image + thumbnail under /public */
+  image: string;
+  thumb: string;
+  imageAlt: string;
+  /** Head-and-shoulders crop for the About profile card (same framing as the debut photo) */
+  profileImage?: string;
+  /** Outfit reveal stream */
+  liveUrl?: string;
+  /** Post that first showed the outfit */
+  sourceUrl?: string;
+  credits: StaffCredit[];
+}
+
 export interface CharacterDesign {
   illustrator: CreditPerson;
   rigger: CreditPerson;
@@ -68,6 +89,10 @@ export interface CharacterDesign {
   /** One-line caption for the companion group */
   companionGroupTagline?: string;
   companions?: CharacterCompanion[];
+  /** Debut set label in the team box when `outfits` exist */
+  debutOutfitLabel?: string;
+  /** New outfits after the debut model, newest last */
+  outfits?: CharacterOutfit[];
   notes?: string;
 }
 
@@ -378,7 +403,12 @@ export interface EventGoodsItem {
   /** One line for the picker row. */
   summary: string;
   /** What a set contains; no price = only in the set. */
-  includes?: { name: string; price?: number }[];
+  includes?: { name: string; price?: number; note?: string }[];
+  /**
+   * Each piece in `includes` is sold on its own: the picker and the price line show every
+   * piece's price ("250 · 690"), and the pieces show as cards (name, `note`, price).
+   */
+  perPiece?: boolean;
   /** Lines under `includes`. */
   footnotes?: string[];
 }

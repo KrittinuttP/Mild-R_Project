@@ -83,5 +83,49 @@
       "image": "/assets/image/profile/Mymeluna.jpg"
     }
   ],
+  "debutOutfitLabel": "ชุดเปิดตัว",
+  "outfits": [
+    {
+      "id": "outfit-2026-12",
+      "label": "ชุดใหม่",
+      "name": "ชุดที่ 2",
+      "releasedAt": "2026-12-13",
+      "image": "/assets/image/outfits/mild-r-outfit-2026-12.webp",
+      "thumb": "/assets/image/outfits/mild-r-outfit-2026-12-thumb.webp",
+      "imageAlt": "Mild-R ชุดใหม่",
+      "profileImage": "/assets/image/outfits/mild-r-outfit-2026-12-profile.webp",
+      "liveUrl": "https://www.youtube.com/live/W7K2c_upcqE",
+      "sourceUrl": "https://x.com/MildRWorldEnd/status/2132140417974243700",
+      "credits": [
+        {
+          "id": "outfit-2026-12-papa",
+          "role": "Papa",
+          "roleLocal": "Papa · ริกโมเดล",
+          "name": "こなまつ",
+          "handle": "@kona_matsu",
+          "url": "https://x.com/kona_matsu",
+          "image": "/assets/image/profile/kona_matsu.jpg"
+        },
+        {
+          "id": "outfit-2026-12-bgm-1",
+          "role": "BGM",
+          "roleLocal": "BGM",
+          "name": "DAMA",
+          "handle": "@damahysk",
+          "url": "https://x.com/damahysk",
+          "image": "/assets/image/profile/damahysk.jpg"
+        },
+        {
+          "id": "outfit-2026-12-bgm-2",
+          "role": "BGM",
+          "roleLocal": "BGM",
+          "name": "なぐもりず",
+          "handle": "@nagumorizu",
+          "url": "https://x.com/nagumorizu",
+          "image": "/assets/image/profile/nagumorizu.jpg"
+        }
+      ]
+    }
+  ],
   "notes": "Mama: illustrator · Papa: rigger · LoVe = eye companions Lo + Ve"
 }

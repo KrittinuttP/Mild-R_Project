@@ -15,6 +15,11 @@ export type CreditEntry = {
   zone: CreditZone;
   /** What they made, in Thai (Mama / Papa only) */
   note?: string;
+  /** Picture instead of a person (e.g. an outfit): rounded square, opens `onOpen` instead of a link. */
+  square?: boolean;
+  onOpen?: () => void;
+  /** Accessible name for the `onOpen` button */
+  openLabel?: string;
 };
 
 function isLoadingCredit(id: string, role: string) {
@@ -91,8 +96,23 @@ export function DesignCredits({
 
 const APLUS_ZONE_LABEL = R_LABEL_CLASS; // Art / Credits / Loading (4 Nov: no uppercase tracked pink)
 
-function AplusPersonLink({ entry, className, children }: { entry: CreditEntry; className?: string; children: ReactNode }) {
+export function AplusPersonLink({ entry, className, children }: { entry: CreditEntry; className?: string; children: ReactNode }) {
   const title = `${entry.role} · ${entry.person.handle ?? entry.person.name}`;
+  if (entry.onOpen) {
+    return (
+      <button
+        type="button"
+        onClick={entry.onOpen}
+        aria-label={entry.openLabel ?? title}
+        className={cn(
+          "w-full cursor-zoom-in rounded-2xl transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-r-acc",
+          className
+        )}
+      >
+        {children}
+      </button>
+    );
+  }
   if (!entry.person.url) {
     return (
       <div className={className} title={title}>
@@ -116,7 +136,7 @@ function AplusPersonLink({ entry, className, children }: { entry: CreditEntry; c
   );
 }
 
-function AplusAvatar({ entry, big = false }: { entry: CreditEntry; big?: boolean }) {
+export function AplusAvatar({ entry, big = false }: { entry: CreditEntry; big?: boolean }) {
   const dim = big ? "size-[68px]" : "size-12";
   const ring = big
     ? "ring-[1.5px] ring-r-acc ring-offset-2 ring-offset-r-bg"
@@ -126,7 +146,7 @@ function AplusAvatar({ entry, big = false }: { entry: CreditEntry; big?: boolean
       src={entry.person.image}
       alt=""
       loading="lazy"
-      className={cn(dim, ring, "shrink-0 rounded-full object-cover")}
+      className={cn(dim, ring, "shrink-0 object-cover", entry.square ? "rounded-2xl" : "rounded-full")}
     />
   ) : (
     <span
@@ -138,13 +158,16 @@ function AplusAvatar({ entry, big = false }: { entry: CreditEntry; big?: boolean
   );
 }
 
-function AplusCredits({
+export function AplusCredits({
   grouped,
   zones,
+  spacerZones = [],
   className,
 }: {
   grouped: Record<CreditZone, CreditEntry[]>;
   zones: CreditZone[];
+  /** Empty columns kept on desktop so a second team row lines up with the first. */
+  spacerZones?: CreditZone[];
   className?: string;
 }) {
   const cols: Record<CreditZone, string> = {
@@ -212,6 +235,9 @@ function AplusCredits({
             </ul>
           )}
         </div>
+      ))}
+      {spacerZones.map((zone) => (
+        <div key={`spacer-${zone}`} aria-hidden className={cn("hidden lg:block lg:border-l-0!", cols[zone])} />
       ))}
     </div>
   );

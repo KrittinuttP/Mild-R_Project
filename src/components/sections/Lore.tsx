@@ -1,20 +1,22 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import { Section } from "@/components/common/Section";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { DesignCredits } from "@/components/sections/DesignCredits";
+import { OutfitCredits } from "@/components/sections/OutfitCredits";
 import { useDebutDay } from "@/hooks/useDebutDay";
 import { gsap, registerGsapPlugins, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import type { VtuberProfile } from "@/types/vtuber";
-import { R_CARD_TITLE_CLASS } from "@/lib/site-ui";
+import { R_CARD_TITLE_CLASS, R_CHIP_SOFT_CLASS } from "@/lib/site-ui";
 
 registerGsapPlugins();
 
 const PROFILE_IMAGE = "/assets/mild/image/Mild_R.jpg";
+const PHOTO_INTERVAL_MS = 5000;
 const LOVE_IMAGE = "/assets/mild/image/Mild-R LoVe.png";
 
 /** Small spaced label at the top of each box */
@@ -82,6 +84,29 @@ type LoreProps = {
  */
 export function Lore({ data }: LoreProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const outfits = data.characterDesign.outfits ?? [];
+  // Profile photo: debut art + each later outfit that has a profile crop; the newest shows first.
+  const photos = [
+    { id: "debut", label: data.characterDesign.debutOutfitLabel ?? "ชุดเปิดตัว", src: PROFILE_IMAGE, alt: data.basic.name },
+    ...outfits.flatMap((outfit) =>
+      outfit.profileImage
+        ? [{ id: outfit.id, label: outfit.label, src: outfit.profileImage, alt: `${data.basic.name} · ${outfit.label}` }]
+        : []
+    ),
+  ];
+  const [photoIndex, setPhotoIndex] = useState(photos.length - 1);
+  const [photoPaused, setPhotoPaused] = useState(false);
+  // Bumped on every manual pick so the auto-advance timer starts over.
+  const [photoTick, setPhotoTick] = useState(0);
+  const photoCount = photos.length;
+
+  // Profile photo cycles by itself every 5 s; held while hovered / focused, off for reduced motion.
+  useEffect(() => {
+    if (photoCount < 2 || photoPaused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setPhotoIndex((i) => (i + 1) % photoCount), PHOTO_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [photoCount, photoPaused, photoTick]);
   const { basic, fan, lore, characterDesign: design } = data;
 
   // STORY: pull quote + the first three lines that aren't the quote (the LoVe line has its own box).
@@ -142,16 +167,53 @@ export function Lore({ data }: LoreProps) {
             {/* tablet–laptop: the card matches the record + story column, so the photo grows to fill it */}
             <div
               data-protect-media
+              onMouseEnter={() => setPhotoPaused(true)}
+              onMouseLeave={() => setPhotoPaused(false)}
+              onFocus={() => setPhotoPaused(true)}
+              onBlur={() => setPhotoPaused(false)}
               className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_40%,var(--r-text),color-mix(in_srgb,var(--r-text-2)_45%,var(--r-text)))] md:aspect-auto md:min-h-72 md:flex-1 xl:aspect-square xl:flex-none"
             >
-              <Image
-                src={PROFILE_IMAGE}
-                alt={basic.name}
-                fill
-                draggable={false}
-                sizes="(min-width: 1280px) 388px, (min-width: 768px) 330px, 100vw"
-                className="object-cover object-[50%_30%] select-none"
-              />
+              {photos.map((item, index) => (
+                <Image
+                  key={item.id}
+                  src={item.src}
+                  alt={index === photoIndex ? item.alt : ""}
+                  aria-hidden={index !== photoIndex}
+                  fill
+                  draggable={false}
+                  sizes="(min-width: 1280px) 388px, (min-width: 768px) 330px, 100vw"
+                  className={cn(
+                    "object-cover object-[50%_30%] transition-opacity duration-700 ease-out select-none motion-reduce:transition-none",
+                    index === photoIndex ? "opacity-100" : "opacity-0"
+                  )}
+                />
+              ))}
+              {photos.length > 1 ? (
+                // phones crop the photo to 4:3, so the switch sits at the top there and stays off the face
+                <div
+                  role="group"
+                  aria-label="เลือกชุด"
+                  className="absolute top-2.5 left-2.5 flex gap-1 rounded-full bg-black/45 p-1 backdrop-blur-sm md:top-auto md:bottom-2.5"
+                >
+                  {photos.map((item, index) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={index === photoIndex}
+                      onClick={() => {
+                        setPhotoIndex(index);
+                        setPhotoTick((t) => t + 1);
+                      }}
+                      className={cn(
+                        "h-7 rounded-full px-3 text-xs transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-r-acc",
+                        index === photoIndex ? "bg-r-pri text-r-on-pri" : "text-white/85 hover:bg-white/10"
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
             <div className="mt-auto flex items-center justify-between gap-3 pt-[18px]">
               <div className="min-w-0 flex-1">
@@ -294,7 +356,16 @@ export function Lore({ data }: LoreProps) {
           className="r-card rounded-2xl px-5 py-6 sm:px-7 md:col-span-2"
         >
           <p className={cn(R_CARD_TITLE_CLASS, "mb-[18px]")}>TEAM · ทีมผู้สร้าง</p>
+          {design.outfits?.length && design.debutOutfitLabel ? (
+            <p className="mb-4 flex items-center gap-2 text-[0.8125rem] text-r-text-3">
+              <span className={R_CHIP_SOFT_CLASS}>{design.debutOutfitLabel}</span>
+              <span className="tabular-nums">เดบิวต์ {formatYmd(basic.debutDate)}</span>
+            </p>
+          ) : null}
           <DesignCredits design={design} />
+          {design.outfits?.map((outfit) => (
+            <OutfitCredits key={outfit.id} outfit={outfit} />
+          ))}
         </section>
       </div>
     </Section>
