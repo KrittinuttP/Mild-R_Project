@@ -241,8 +241,9 @@ function luminaHeadline(post: LuminaPostForAlert, room: AlertRoom, groupName: st
     return withWeek(`📅 ตารางไลฟ์ ${groupName} สัปดาห์ใหม่มาแล้ว`, post.posted_at);
   }
   // One category per post (lumina-x-rules.ts): Lumina News → event → goods → announcement.
+  // Events read as announcements (Mos, 18 Dec: many are follow-up details, not a new event);
+  // they still beat goods, so a ticket post with prices never shows as goods.
   if (post.is_lumina_news) return "📺 Lumina News รอบใหม่";
-  if (post.is_event) return "🎪 อีเวนต์ใหม่จาก Lumina";
   if (post.is_goods) return "🛍️ กู๊ดใหม่จาก Lumina";
   return "📢 ประกาศใหม่จาก Lumina";
 }
@@ -262,11 +263,9 @@ export function buildLuminaPayload(post: LuminaPostForAlert, room: AlertRoom): R
     ? `📅 ตารางไลฟ์ ${info.name}`
     : post.is_lumina_news
       ? "📺 Lumina News"
-      : post.is_event
-        ? "🎪 อีเวนต์จาก Lumina"
-        : post.is_goods
-          ? "🛍️ กู๊ดจาก Lumina"
-          : "📢 ประกาศจาก Lumina";
+      : post.is_goods
+        ? "🛍️ กู๊ดจาก Lumina"
+        : "📢 ประกาศจาก Lumina";
   const body = cleanText(post.text);
   const embed: Record<string, unknown> = {
     author: {

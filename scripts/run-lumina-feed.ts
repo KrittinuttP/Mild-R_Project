@@ -3,7 +3,7 @@
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts sync   # one lumina-incremental run
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test   # samples to the mildr-schedule test room only
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test-all   # one test message per room (no honey rooms)
- *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test-alert # lumina alert room: announcement, Lumina News, event, goods
+ *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test-alert # lumina alert room: announcement, Lumina News, goods
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts reclassify # re-sort stored posts with the current rules (no Discord, no credits)
  * "sync" sends to Discord only when LUMINA_DISCORD_MODE=live is set as a Supabase secret;
  * otherwise it only records what would be sent. "test" ignores the mode and posts up to 3

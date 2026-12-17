@@ -1452,7 +1452,7 @@ async function runLuminaIncremental() {
  * Test messages, run by hand only (scripts/run-lumina-feed.ts).
  *   default: 3 samples (World End schedule, Lumina alert, Mild-R schedule) to mildr-schedule only
  *   all: one message per configured room (lumina alert, every gen room, mildr-schedule)
- *   alert-types: lumina alert room only, one per headline type (announcement, Lumina News, event, goods)
+ *   alert-types: lumina alert room only, one per headline type (announcement, Lumina News, goods)
  *   Honey rooms are never included.
  */
 async function runLuminaTest(mode: "mildr" | "all" | "alert-types") {
@@ -1537,7 +1537,6 @@ async function runLuminaTest(mode: "mildr" | "all" | "alert-types") {
     const kinds: Array<[string, (q: ReturnType<typeof base>) => ReturnType<typeof base>]> = [
       ["announcement", (q) => q.eq("is_lumina_news", false).eq("is_event", false).eq("is_goods", false)],
       ["lumina-news", (q) => q.eq("is_lumina_news", true)],
-      ["event", (q) => q.eq("is_event", true)],
       ["goods", (q) => q.eq("is_goods", true)],
     ];
     for (const [sample, apply] of kinds) {
