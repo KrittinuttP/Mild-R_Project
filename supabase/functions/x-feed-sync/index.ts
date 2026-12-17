@@ -1445,7 +1445,8 @@ async function runLuminaTest(allRooms: boolean) {
   const sent: Array<{ room: string; sample: string; tweet: string | null; ok: boolean; reason?: string }> = [];
   const mark = (payload: Record<string, unknown>) => ({
     ...payload,
-    content: "🧪 ข้อความทดสอบ",
+    // Keep the real headline so the test shows exactly what fans will see.
+    content: `🧪 ข้อความทดสอบ\n${typeof payload.content === "string" ? payload.content : ""}`.trim(),
     allowed_mentions: { parse: [] },
   });
 

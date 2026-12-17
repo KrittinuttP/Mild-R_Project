@@ -177,13 +177,73 @@ function postUrl(p: { original_url: string | null; author_username: string | nul
   return p.original_url || `https://x.com/${p.author_username || fallbackUser}/status/${p.tweet_id}`;
 }
 
-function withMention(room: AlertRoom, payload: Record<string, unknown>): Record<string, unknown> {
+/**
+ * `content` = one short line above the card (also the phone notification text).
+ * Honey rooms start it with the @ฮันนี่ role mention.
+ */
+function withHeadline(room: AlertRoom, headline: string, payload: Record<string, unknown>): Record<string, unknown> {
   const roleId = room.honey ? honeyRoleId() : undefined;
   if (roleId) {
     // Mentions only ping from `content` (not embeds); allow exactly this role.
-    return { ...payload, content: `<@&${roleId}>`, allowed_mentions: { roles: [roleId] } };
+    return { ...payload, content: `<@&${roleId}> ${headline}`, allowed_mentions: { roles: [roleId] } };
   }
-  return { ...payload, allowed_mentions: { parse: [] } };
+  return { ...payload, content: headline, allowed_mentions: { parse: [] } };
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * Week a schedule post covers, e.g. "Sun 13 – Sat 19 Dec" (dates in English, Bangkok time).
+ * Same rule as the Mild-R live schedule registry (scheduleWeekStartFromPostedAt): a post on
+ * Saturday is for the next Sun–Sat week; any other day, the Sun–Sat week it falls in
+ * (e.g. Fri 11 Dec World End update = Sun 6 – Sat 12 Dec).
+ */
+export function scheduleWeekLabel(postedAt: string | null | undefined): string | null {
+  if (!postedAt) return null;
+  const ms = new Date(postedAt).getTime();
+  if (!Number.isFinite(ms)) return null;
+  const ymd = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(ms));
+  const [y, m, d] = ymd.split("-").map(Number);
+  const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const startOffset = day === 6 ? 1 : -day;
+  const start = new Date(Date.UTC(y, m - 1, d + startOffset));
+  const end = new Date(Date.UTC(y, m - 1, d + startOffset + 6));
+  const fmt = (dt: Date, withMonth: boolean) =>
+    `${WEEKDAYS[dt.getUTCDay()]} ${dt.getUTCDate()}${withMonth ? ` ${MONTHS[dt.getUTCMonth()]}` : ""}`;
+  const sameMonth = start.getUTCMonth() === end.getUTCMonth();
+  return `${fmt(start, !sameMonth)} – ${fmt(end, true)}`;
+}
+
+function withWeek(line: string, postedAt: string | null): string {
+  const week = scheduleWeekLabel(postedAt);
+  return week ? `${line} · ${week}` : line;
+}
+
+/** Line above the card for a Lumina post (copy chosen by Mos, 17 Dec 2026). */
+function luminaHeadline(post: LuminaPostForAlert, room: AlertRoom, groupName: string): string {
+  if (post.is_live_schedule) {
+    if (room.honey && post.schedule_group === WORLD_END_GROUP) {
+      return withWeek("ตารางไลฟ์ World End สัปดาห์ใหม่มาแล้ว 🌍", post.posted_at);
+    }
+    return withWeek(`📅 ตารางไลฟ์ ${groupName} สัปดาห์ใหม่มาแล้ว`, post.posted_at);
+  }
+  if (post.is_lumina_news) return "📺 Lumina News รอบใหม่";
+  if (post.is_event) return "🎪 อีเวนต์ใหม่จาก Lumina";
+  return "📢 ประกาศใหม่จาก Lumina";
+}
+
+/** Line above the card for Mild-R's own schedule post. */
+function mildrScheduleHeadline(room: AlertRoom, postedAt: string | null): string {
+  return withWeek(
+    room.honey ? "ตารางไลฟ์ของมายด์อาร์มาแล้ว เจอกันในไลฟ์นะ 💖" : "📅 ตารางไลฟ์มายด์อาร์สัปดาห์ใหม่",
+    postedAt
+  );
 }
 
 export function buildLuminaPayload(post: LuminaPostForAlert, room: AlertRoom): Record<string, unknown> {
@@ -213,7 +273,7 @@ export function buildLuminaPayload(post: LuminaPostForAlert, room: AlertRoom): R
   if (image) embed.image = { url: image };
   if (post.posted_at) embed.timestamp = post.posted_at;
   // No username: each room shows its own webhook name and avatar (set in Discord).
-  return withMention(room, { embeds: [embed] });
+  return withHeadline(room, luminaHeadline(post, room, info.name), { embeds: [embed] });
 }
 
 export function buildMildrSchedulePayload(post: MildrSchedulePostForAlert, room: AlertRoom): Record<string, unknown> {
@@ -237,7 +297,7 @@ export function buildMildrSchedulePayload(post: MildrSchedulePostForAlert, room:
   const image = post.schedule_image_url || firstImage(post.media_urls);
   if (image) embed.image = { url: image };
   if (post.posted_at) embed.timestamp = post.posted_at;
-  return withMention(room, { embeds: [embed] });
+  return withHeadline(room, mildrScheduleHeadline(room, post.posted_at), { embeds: [embed] });
 }
 
 // ── Sending ──────────────────────────────────────────────────────────────
