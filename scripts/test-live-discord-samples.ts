@@ -1,5 +1,6 @@
 /**
  * Send all 4 LIVE Discord alert styles using a stream from a Bangkok date.
+ * Sends to LIVE_DISCORD_WEBHOOK_URL only — never to the @ฮันนี่ channel (LIVE_DISCORD_HONEY_WEBHOOK_URL).
  *   npx tsx --env-file=.env scripts/test-live-discord-samples.ts
  *   npx tsx --env-file=.env scripts/test-live-discord-samples.ts 2026-09-20
  */
@@ -91,6 +92,11 @@ function buildPayload(
     lines.push(when.full);
   }
   lines.push(entry.videoUrl);
+  if (kind === "scheduled_new" || kind === "rescheduled") {
+    // Same line as supabase/functions/_shared/live-discord-alert.ts
+    const page = process.env.LIVE_SCHEDULE_PAGE_URL?.trim() || "https://www.mildhoneycomb.com/live#this-week";
+    lines.push(`🗓️ ดูตารางไลฟ์ทั้งสัปดาห์ → ${page}`);
+  }
 
   const coverUrl = resolveCoverUrl(entry);
   const embed: Record<string, unknown> = {

@@ -35,6 +35,7 @@ const SOURCE_TITLE: Record<string, string> = {
   "edge-x-search-gap": "X · การค้นหาพลาดโพสต์ | Search Gap",
   "edge-unknown": "YouTube · คำสั่งไม่ถูกต้อง | Invalid Action",
   "edge-error": "YouTube · ข้อผิดพลาดระบบ | System Error",
+  "edge-live-discord-honey": "Discord · แจ้งเตือนไลฟ์ช่อง @ฮันนี่ ส่งไม่ได้ | Honey Channel Down",
   "agent-live-schedule": "Live Schedule Agent",
   "test-discord-webhook": "ทดสอบระบบ | Smoke Test",
 };

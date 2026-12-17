@@ -1,8 +1,15 @@
 /**
  * Fan-facing Discord alerts for upcoming / live streams.
- * Uses LIVE_DISCORD_WEBHOOK_URL (falls back to Live_DISCORD_WEBHOOK_URL).
- * Separate from ops job alerts (DISCORD_WEBHOOK_URL).
+ * Channels:
+ *   LIVE_DISCORD_WEBHOOK_URL (falls back to Live_DISCORD_WEBHOOK_URL) — the original live channel.
+ *   LIVE_DISCORD_HONEY_WEBHOOK_URL — a second channel; each message there pings the role in
+ *   LIVE_DISCORD_HONEY_ROLE_ID (@ฮันนี่).
+ * Schedule alerts (new / moved) also link the fan site's live schedule (LIVE_SCHEDULE_PAGE_URL).
+ * Separate from ops job alerts (DISCORD_WEBHOOK_URL). When the @ฮันนี่ channel fails, the ops
+ * channel gets an error alert; failures never go to the live channels themselves.
  */
+
+import { notifyJobDiscord } from "./discord-job-alert.ts";
 
 export type LiveDiscordAlertKind =
   | "scheduled_new"
@@ -59,12 +66,34 @@ const TITLES: Record<LiveDiscordAlertKind, string> = {
   live_now: "🔴 LIVE NOW · การถ่ายทอดสดเริ่มต้นแล้ว!",
 };
 
-function liveWebhookUrl(): string | undefined {
-  return (
+/** Live schedule on the fan site, linked from schedule alerts (new / moved). */
+const DEFAULT_SCHEDULE_PAGE_URL = "https://www.mildhoneycomb.com/live#this-week";
+
+function schedulePageUrl(): string {
+  return Deno.env.get("LIVE_SCHEDULE_PAGE_URL")?.trim() || DEFAULT_SCHEDULE_PAGE_URL;
+}
+
+type LiveWebhookTarget = {
+  /** Shown in logs instead of the URL. */
+  label: string;
+  url: string;
+  /** Role pinged at the top of every message to this channel. */
+  roleId?: string;
+};
+
+function liveWebhookTargets(): LiveWebhookTarget[] {
+  const main =
     Deno.env.get("LIVE_DISCORD_WEBHOOK_URL")?.trim() ||
     Deno.env.get("Live_DISCORD_WEBHOOK_URL")?.trim() ||
-    undefined
-  );
+    undefined;
+  const honey = Deno.env.get("LIVE_DISCORD_HONEY_WEBHOOK_URL")?.trim() || undefined;
+  const roleRaw = Deno.env.get("LIVE_DISCORD_HONEY_ROLE_ID")?.trim();
+  const roleId = roleRaw && /^\d{5,25}$/.test(roleRaw) ? roleRaw : undefined;
+
+  const targets: LiveWebhookTarget[] = [];
+  if (main) targets.push({ label: "live", url: main });
+  if (honey && honey !== main) targets.push({ label: "honey", url: honey, roleId });
+  return targets;
 }
 
 function bangkokParts(iso: string | null | undefined): {
@@ -96,7 +125,10 @@ function bangkokParts(iso: string | null | undefined): {
   };
 }
 
-export function buildLiveDiscordPayload(entry: LiveDiscordAlertInput) {
+export function buildLiveDiscordPayload(
+  entry: LiveDiscordAlertInput,
+  options: { mentionRoleId?: string } = {}
+) {
   const when = bangkokParts(entry.scheduledStart);
   const prev = bangkokParts(entry.previousStart);
   const lines: string[] = [`**${entry.title}**`];
@@ -117,6 +149,10 @@ export function buildLiveDiscordPayload(entry: LiveDiscordAlertInput) {
 
   lines.push(entry.videoUrl);
 
+  if (entry.kind === "scheduled_new" || entry.kind === "rescheduled") {
+    lines.push(`🗓️ ดูตารางไลฟ์ทั้งสัปดาห์ → ${schedulePageUrl()}`);
+  }
+
   const coverUrl = resolveLiveCoverUrl(entry);
   const embed: Record<string, unknown> = {
     title: TITLES[entry.kind],
@@ -129,43 +165,70 @@ export function buildLiveDiscordPayload(entry: LiveDiscordAlertInput) {
     embed.image = { url: coverUrl };
   }
 
-  return {
+  const payload: Record<string, unknown> = {
     username: "Mild-R Live",
     embeds: [embed],
   };
+  if (options.mentionRoleId) {
+    // Mentions only ping from `content` (not embeds); allow exactly this role.
+    payload.content = `<@&${options.mentionRoleId}>`;
+    payload.allowed_mentions = { roles: [options.mentionRoleId] };
+  }
+  return payload;
 }
 
-/** Never throws. No-ops if LIVE webhook unset. */
-export async function notifyLiveDiscord(
-  entry: LiveDiscordAlertInput
-): Promise<boolean> {
-  const webhookUrl = liveWebhookUrl();
-  if (!webhookUrl) {
+/**
+ * POST one payload to one channel. Never throws. A failure is written to the function log
+ * (channel label, never the URL) and returned as a short reason.
+ */
+async function postLiveWebhook(
+  target: LiveWebhookTarget,
+  payload: Record<string, unknown>
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  try {
+    const res = await fetch(target.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      console.error(`[live-discord] ${target.label} webhook HTTP`, res.status, body.slice(0, 200));
+      return { ok: false, reason: `HTTP ${res.status} ${body.slice(0, 120)}`.trim() };
+    }
+    return { ok: true };
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    console.error(`[live-discord] ${target.label}`, reason);
+    return { ok: false, reason: reason.slice(0, 160) };
+  }
+}
+
+/**
+ * Send the alert to every configured live channel at once; one failing channel does not stop
+ * the others. Never throws. True when at least one channel got it; no-ops if none is set.
+ */
+export async function notifyLiveDiscord(entry: LiveDiscordAlertInput): Promise<boolean> {
+  const targets = liveWebhookTargets();
+  if (targets.length === 0) {
     console.warn("[live-discord] LIVE_DISCORD_WEBHOOK_URL unset — skip");
     return false;
   }
 
-  try {
-    const res = await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildLiveDiscordPayload(entry)),
+  const results = await Promise.all(
+    targets.map((target) => postLiveWebhook(target, buildLiveDiscordPayload(entry, { mentionRoleId: target.roleId })))
+  );
+
+  // @ฮันนี่ channel down → tell the ops channel (DISCORD_WEBHOOK_URL), never the live channels.
+  for (const [index, result] of results.entries()) {
+    if (result.ok || targets[index].label !== "honey") continue;
+    await notifyJobDiscord({
+      source: "edge-live-discord-honey",
+      status: "error",
+      message: `ส่งแจ้งเตือนไลฟ์เข้าช่อง @ฮันนี่ ไม่สำเร็จ: ${result.reason}`,
+      meta: { kind: entry.kind, title: entry.title, video: entry.videoUrl },
     });
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      console.error(
-        "[live-discord] webhook HTTP",
-        res.status,
-        body.slice(0, 200)
-      );
-      return false;
-    }
-    return true;
-  } catch (err) {
-    console.error(
-      "[live-discord]",
-      err instanceof Error ? err.message : err
-    );
-    return false;
   }
+
+  return results.some((result) => result.ok);
 }
