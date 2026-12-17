@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { notifyJobDiscord } from "../_shared/discord-job-alert.ts";
-import { classifyLuminaPost, groupInfo, LUMINA_GROUPS, WORLD_END_GROUP } from "../_shared/lumina-x-rules.ts";
+import { classifyLuminaPost, groupInfo, linkHosts, LUMINA_GROUPS, WORLD_END_GROUP } from "../_shared/lumina-x-rules.ts";
 import {
   type AlertItem,
   type AlertRoom,
@@ -1224,12 +1224,23 @@ type LuminaPostRow = {
   is_related: boolean;
   is_event: boolean;
   is_lumina_news: boolean;
+  is_goods: boolean;
+  site_visible: boolean;
   raw: Record<string, unknown> | null;
   updated_at: string;
 };
 
 const LUMINA_ALERT_COLUMNS =
-  "tweet_id, author_name, author_username, author_avatar, text, media_urls, posted_at, original_url, is_live_schedule, schedule_group, is_event, is_lumina_news";
+  "tweet_id, author_name, author_username, author_avatar, text, media_urls, posted_at, original_url, is_live_schedule, schedule_group, is_event, is_lumina_news, is_goods";
+
+/** Real targets of the post's own t.co links (ticket sites, shops). */
+function expandedUrls(tweet: ApiTweet): string[] {
+  const list = (tweet.entities as Record<string, unknown> | undefined)?.urls;
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((u) => (u && typeof u === "object" ? (u as Record<string, unknown>).expanded_url : null))
+    .filter((u): u is string => typeof u === "string" && u.length > 0);
+}
 
 /** Native retweets are skipped (the query also filters them); quotes keep their own text. */
 function mapLuminaTweet(tweet: ApiTweet): LuminaPostRow | null {
@@ -1237,7 +1248,7 @@ function mapLuminaTweet(tweet: ApiTweet): LuminaPostRow | null {
   if (!id || classify(tweet) === "retweet") return null;
   const text = tweet.text ?? null;
   const media_urls = extractMediaUrls(tweet);
-  const c = classifyLuminaPost(foldStylizedLatin(text ?? ""), media_urls.length);
+  const c = classifyLuminaPost(foldStylizedLatin(text ?? ""), media_urls.length, linkHosts(expandedUrls(tweet)));
   const username = tweet.author?.userName ?? LUMINA_USER_NAME;
   return {
     tweet_id: id,
@@ -1253,6 +1264,8 @@ function mapLuminaTweet(tweet: ApiTweet): LuminaPostRow | null {
     is_related: c.isRelated,
     is_event: c.isEvent,
     is_lumina_news: c.isLuminaNews,
+    is_goods: c.isGoods,
+    site_visible: c.siteVisible,
     raw: tweet as Record<string, unknown>,
     updated_at: new Date().toISOString(),
   };
@@ -1439,7 +1452,7 @@ async function runLuminaIncremental() {
  * Test messages, run by hand only (scripts/run-lumina-feed.ts).
  *   default: 3 samples (World End schedule, Lumina alert, Mild-R schedule) to mildr-schedule only
  *   all: one message per configured room (lumina alert, every gen room, mildr-schedule)
- *   alert-types: lumina alert room only, one per headline type (announcement, Lumina News, event)
+ *   alert-types: lumina alert room only, one per headline type (announcement, Lumina News, event, goods)
  *   Honey rooms are never included.
  */
 async function runLuminaTest(mode: "mildr" | "all" | "alert-types") {
@@ -1522,9 +1535,10 @@ async function runLuminaTest(mode: "mildr" | "all" | "alert-types") {
     const base = () =>
       supabase.from(LUMINA_VIEW).select(LUMINA_ALERT_COLUMNS).eq("is_live_schedule", false);
     const kinds: Array<[string, (q: ReturnType<typeof base>) => ReturnType<typeof base>]> = [
-      ["announcement", (q) => q.eq("is_lumina_news", false).eq("is_event", false)],
+      ["announcement", (q) => q.eq("is_lumina_news", false).eq("is_event", false).eq("is_goods", false)],
       ["lumina-news", (q) => q.eq("is_lumina_news", true)],
-      ["event", (q) => q.eq("is_lumina_news", false).eq("is_event", true)],
+      ["event", (q) => q.eq("is_event", true)],
+      ["goods", (q) => q.eq("is_goods", true)],
     ];
     for (const [sample, apply] of kinds) {
       const { data } = await apply(base()).order("posted_at", { ascending: false }).limit(1).maybeSingle();
@@ -1548,6 +1562,48 @@ async function runLuminaTest(mode: "mildr" | "all" | "alert-types") {
     await new Promise((r) => setTimeout(r, 600));
   }
   return { action: "lumina-test" as const, mode, sent };
+}
+
+/**
+ * Re-sort every stored Lumina post with the current rules, from the stored raw post (no X calls,
+ * no credits). Run by hand after the rules change; site_hidden and the alert log are untouched.
+ */
+async function runLuminaReclassify() {
+  const PAGE = 200;
+  let scanned = 0;
+  let updated = 0;
+  const categories: Record<string, number> = {};
+  let siteVisible = 0;
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from(LUMINA_VIEW)
+      .select("tweet_id, raw")
+      .order("tweet_id", { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`lumina reclassify read: ${error.message}`);
+    const rows = (data ?? []) as Array<{ tweet_id: string; raw: ApiTweet | null }>;
+    scanned += rows.length;
+    const mapped = rows
+      .map((r) => (r.raw ? mapLuminaTweet(r.raw) : null))
+      .filter((r): r is LuminaPostRow => r != null);
+    for (const r of mapped) {
+      const cat = r.is_live_schedule
+        ? "schedule"
+        : r.is_lumina_news
+          ? "news"
+          : r.is_event
+            ? "event"
+            : r.is_goods
+              ? "goods"
+              : "announcement";
+      categories[cat] = (categories[cat] ?? 0) + 1;
+      if (r.site_visible) siteVisible += 1;
+    }
+    await upsertLuminaPosts(mapped);
+    updated += mapped.length;
+    if (rows.length < PAGE) break;
+  }
+  return { action: "lumina-reclassify" as const, scanned, updated, categories, siteVisible };
 }
 
 Deno.serve(async (req) => {
@@ -1646,6 +1702,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    if (action === "lumina-reclassify") {
+      const result = await runLuminaReclassify();
+      return new Response(JSON.stringify({ success: true, ...result }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     if (action === "lumina-test") {
       const rooms = (body as { rooms?: string }).rooms;
       const result = await runLuminaTest(rooms === "all" ? "all" : rooms === "alert-types" ? "alert-types" : "mildr");
@@ -1684,12 +1747,12 @@ Deno.serve(async (req) => {
     await writeSyncLog({
       source: "edge-x-unknown",
       status: "error",
-      message: 'Invalid action. Use "backfill", "incremental", "lumina-incremental", "lumina-test", "live-covers" or "credits".',
+      message: 'Invalid action. Use "backfill", "incremental", "lumina-incremental", "lumina-reclassify", "lumina-test", "live-covers" or "credits".',
     });
 
     return new Response(
       JSON.stringify({
-        error: 'Invalid action. Use "backfill", "incremental", "lumina-incremental", "lumina-test", "live-covers" or "credits".',
+        error: 'Invalid action. Use "backfill", "incremental", "lumina-incremental", "lumina-reclassify", "lumina-test", "live-covers" or "credits".',
       }),
       { status: 400, headers: { "Content-Type": "application/json" } }
     );

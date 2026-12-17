@@ -152,6 +152,7 @@ export type LuminaPostForAlert = {
   schedule_group: string | null;
   is_event: boolean;
   is_lumina_news: boolean;
+  is_goods: boolean;
 };
 
 export type MildrSchedulePostForAlert = {
@@ -239,8 +240,10 @@ function luminaHeadline(post: LuminaPostForAlert, room: AlertRoom, groupName: st
     }
     return withWeek(`📅 ตารางไลฟ์ ${groupName} สัปดาห์ใหม่มาแล้ว`, post.posted_at);
   }
+  // One category per post (lumina-x-rules.ts): Lumina News → event → goods → announcement.
   if (post.is_lumina_news) return "📺 Lumina News รอบใหม่";
   if (post.is_event) return "🎪 อีเวนต์ใหม่จาก Lumina";
+  if (post.is_goods) return "🛍️ กู๊ดใหม่จาก Lumina";
   return "📢 ประกาศใหม่จาก Lumina";
 }
 
@@ -261,7 +264,9 @@ export function buildLuminaPayload(post: LuminaPostForAlert, room: AlertRoom): R
       ? "📺 Lumina News"
       : post.is_event
         ? "🎪 อีเวนต์จาก Lumina"
-        : "📢 ประกาศจาก Lumina";
+        : post.is_goods
+          ? "🛍️ กู๊ดจาก Lumina"
+          : "📢 ประกาศจาก Lumina";
   const body = cleanText(post.text);
   const embed: Record<string, unknown> = {
     author: {
