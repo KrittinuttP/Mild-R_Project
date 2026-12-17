@@ -50,7 +50,7 @@ async function loadHeroPremieres(): Promise<HeroPremiere[]> {
 }
 
 export default async function Home() {
-  const [{ posts: xPosts, retweets: xRetweets }, initialLiveSchedule, fanArt, heroPremieres] =
+  const [{ posts: xPosts, retweets: xRetweets, lumina: xLumina }, initialLiveSchedule, fanArt, heroPremieres] =
     await Promise.all([
       loadXFeedTabs(),
       loadInitialLiveSchedule(),
@@ -91,7 +91,7 @@ export default async function Home() {
         <EventsTeaser board={getEventsBoard()} />
         <Projects data={mildRData} />
         <Membership data={mildRData} />
-        <Socials data={mildRData} xPosts={xPosts} xRetweets={xRetweets} />
+        <Socials data={mildRData} xPosts={xPosts} xRetweets={xRetweets} xLumina={xLumina} />
       </main>
       <Footer data={mildRData} />
       <BackToTop />

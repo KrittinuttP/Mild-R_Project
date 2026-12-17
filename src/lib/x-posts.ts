@@ -2,6 +2,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { firstImageUrl } from "@/lib/x-live-schedule";
 import type {
+  LuminaKind,
   XLiveSchedulePoster,
   XPost,
   XPostType,
@@ -107,16 +108,80 @@ export async function loadXPosts(
   }
 }
 
-/** Follow section bundle: posts tab + retweets tab. */
+type LuminaFeedRow = {
+  tweet_id: string;
+  author_name: string | null;
+  author_username: string | null;
+  author_avatar: string | null;
+  text: string | null;
+  media_urls: string[] | null;
+  posted_at: string | null;
+  original_url: string | null;
+  is_live_schedule: boolean;
+  is_lumina_news: boolean;
+  is_goods: boolean;
+};
+
+function luminaKind(row: LuminaFeedRow): LuminaKind {
+  if (row.is_live_schedule) return "schedule";
+  if (row.is_lumina_news) return "news";
+  if (row.is_goods) return "goods";
+  return "announcement";
+}
+
+/**
+ * Lumina Project posts for the site's Lumina tab (public.mild_r_lumina_feed: World End
+ * schedules, events, Lumina News, Mild-R / World End goods, announcements). No like counts.
+ */
+export async function loadLuminaFeed(limit = 10): Promise<XPost[]> {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("mild_r_lumina_feed")
+      .select(
+        "tweet_id, author_name, author_username, author_avatar, text, media_urls, posted_at, original_url, is_live_schedule, is_lumina_news, is_goods"
+      )
+      .order("posted_at", { ascending: false, nullsFirst: false })
+      .limit(limit);
+    if (error) {
+      console.error("[lumina_feed]", error.message);
+      return [];
+    }
+    return ((data ?? []) as LuminaFeedRow[]).map((row) => ({
+      tweet_id: row.tweet_id,
+      post_type: "tweet",
+      author_name: row.author_name,
+      author_username: row.author_username,
+      author_avatar: row.author_avatar,
+      text: row.text,
+      media_urls: row.media_urls,
+      posted_at: row.posted_at,
+      likes_count: null,
+      retweets_count: null,
+      is_quote: false,
+      quoted_tweet: null,
+      original_url: row.original_url,
+      lumina_kind: luminaKind(row),
+    }));
+  } catch (err) {
+    console.error("[lumina_feed]", err);
+    return [];
+  }
+}
+
+/** Follow section bundle: posts tab + retweets tab + Lumina tab. */
 export async function loadXFeedTabs(): Promise<{
   posts: XPost[];
   retweets: XPost[];
+  lumina: XPost[];
 }> {
-  const [posts, retweets] = await Promise.all([
+  const [posts, retweets, lumina] = await Promise.all([
     loadXPosts({ limit: 10, types: ["tweet", "quote"] }),
     loadXPosts({ limit: 5, types: ["retweet"] }),
+    loadLuminaFeed(10),
   ]);
-  return { posts, retweets };
+  return { posts, retweets, lumina };
 }
 
 /**

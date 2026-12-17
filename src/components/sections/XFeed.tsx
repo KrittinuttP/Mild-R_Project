@@ -5,17 +5,27 @@ import { ChevronRight, ChevronUp, ExternalLink, Heart, Repeat2 } from "lucide-re
 
 import { ImageLightbox } from "@/components/media/ImageLightbox";
 import { cn } from "@/lib/utils";
-import type { XPost, XQuotedTweet } from "@/types/x-post";
+import type { LuminaKind, XPost, XQuotedTweet } from "@/types/x-post";
 import { R_PILL_ACTIVE_CLASS } from "@/lib/site-ui";
 
 type XFeedProps = {
   posts: XPost[];
   retweets: XPost[];
+  /** Lumina Project posts; the Lumina tab shows only when there are some */
+  lumina?: XPost[];
   profileUrl: string;
   className?: string;
 };
 
-type TabId = "posts" | "retweets";
+type TabId = "posts" | "retweets" | "lumina";
+
+/** Label on Lumina cards (events read as announcements). */
+const LUMINA_KIND: Record<LuminaKind, { label: string; className: string }> = {
+  announcement: { label: "ประกาศ", className: "bg-r-collab/15 text-r-collab-text" },
+  news: { label: "Lumina News", className: "bg-r-text-2/12 text-r-text-2" },
+  goods: { label: "กู๊ด", className: "bg-r-pri/15 text-r-pri" },
+  schedule: { label: "ตาราง World End", className: "bg-r-acc/15 text-r-acc" },
+};
 
 /** Tablet/desktop box: 3 first, then +3, then the rest (FW1-b). */
 const WIDE_STEPS = [3, 3];
@@ -107,6 +117,16 @@ function PostCard({ post, tab, onOpenImage, fallbackUrl }: { post: XPost; tab: T
             {[post.author_username ? `@${post.author_username}` : null, dateLabel].filter(Boolean).join(" · ")}
           </p>
         </div>
+        {tab === "lumina" && post.lumina_kind ? (
+          <span
+            className={cn(
+              "ml-auto shrink-0 self-start rounded-full px-2.5 py-0.5 text-xs whitespace-nowrap",
+              LUMINA_KIND[post.lumina_kind].className
+            )}
+          >
+            {LUMINA_KIND[post.lumina_kind].label}
+          </span>
+        ) : null}
       </div>
 
       {bodyText ? (
@@ -130,6 +150,10 @@ function PostCard({ post, tab, onOpenImage, fallbackUrl }: { post: XPost; tab: T
       ) : null}
 
       <div className="mt-3 flex items-center justify-between gap-3 text-[0.8125rem] text-r-text-3">
+        {tab === "lumina" ? (
+          // Lumina posts carry no like / repost counts.
+          <span />
+        ) : (
         <span className="inline-flex gap-3.5">
           <span className="inline-flex items-center gap-[5px]">
             <Heart aria-hidden className="size-3.5" />
@@ -140,6 +164,7 @@ function PostCard({ post, tab, onOpenImage, fallbackUrl }: { post: XPost; tab: T
             {post.retweets_count != null ? post.retweets_count.toLocaleString("en-US") : "—"}
           </span>
         </span>
+        )}
         <a
           href={href}
           target="_blank"
@@ -191,7 +216,19 @@ const XLogo = () => (
 );
 
 /** Feed header: title + posts / reposts switch. */
-function FeedHeader({ tab, setTab, posts, retweets }: { tab: TabId; setTab: (t: TabId) => void; posts: number; retweets: number }) {
+function FeedHeader({
+  tab,
+  setTab,
+  posts,
+  retweets,
+  lumina,
+}: {
+  tab: TabId;
+  setTab: (t: TabId) => void;
+  posts: number;
+  retweets: number;
+  lumina: number;
+}) {
   const tabBtn = (id: TabId, label: string, count: number) => (
     <button
       type="button"
@@ -219,6 +256,7 @@ function FeedHeader({ tab, setTab, posts, retweets }: { tab: TabId; setTab: (t: 
       <div role="tablist" aria-label="ฟีด X" className="inline-flex gap-1 rounded-full p-1 ring-1 ring-r-text-2/15 ring-inset">
         {tabBtn("posts", "โพสต์", posts)}
         {tabBtn("retweets", "รีโพสต์", retweets)}
+        {lumina > 0 ? tabBtn("lumina", "Lumina", lumina) : null}
       </div>
     </div>
   );
@@ -227,7 +265,11 @@ function FeedHeader({ tab, setTab, posts, retweets }: { tab: TabId; setTab: (t: 
 function EmptyFeed({ tab }: { tab: TabId }) {
   return (
     <p className="rounded-2xl border border-dashed border-r-text-2/20 px-5 py-10 text-center text-sm text-r-text-3">
-      {tab === "posts" ? "ยังไม่มีโพสต์ในคลัง" : "ยังไม่มีรีโพสต์ในคลัง — จะขึ้นเมื่อดึงเจอรายการใหม่"}
+      {tab === "posts"
+        ? "ยังไม่มีโพสต์ในคลัง"
+        : tab === "lumina"
+          ? "ยังไม่มีโพสต์จาก Lumina ในคลัง"
+          : "ยังไม่มีรีโพสต์ในคลัง — จะขึ้นเมื่อดึงเจอรายการใหม่"}
     </p>
   );
 }
@@ -236,14 +278,14 @@ function EmptyFeed({ tab }: { tab: TabId }) {
  * Follow · X feed (project R). Tablet/desktop: a 600 px scroll box that grows 3 → +3 → rest.
  * Phones: no inner scroll — 2 posts, then the rest at once with a sticky "ย่อฟีด" pill.
  */
-export function XFeed({ posts, retweets, profileUrl, className }: XFeedProps) {
+export function XFeed({ posts, retweets, lumina = [], profileUrl, className }: XFeedProps) {
   const [tab, setTab] = useState<TabId>("posts");
   const [wideCount, setWideCount] = useState(WIDE_STEPS[0]);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const phoneTopRef = useRef<HTMLDivElement>(null);
   const wideBoxRef = useRef<HTMLDivElement>(null);
-  const items = tab === "posts" ? posts : retweets;
+  const items = tab === "posts" ? posts : tab === "retweets" ? retweets : lumina;
   const total = items.length;
 
   function switchTab(next: TabId) {
@@ -266,7 +308,7 @@ export function XFeed({ posts, retweets, profileUrl, className }: XFeedProps) {
   );
   const done = (text: string): ReactNode => (
     <p className="py-1 text-center text-[0.78125rem] text-r-text-3">
-      ครบ {total} {tab === "posts" ? "โพสต์" : "รีโพสต์"}ล่าสุดแล้ว · {text}
+      ครบ {total} {tab === "retweets" ? "รีโพสต์" : "โพสต์"}ล่าสุดแล้ว · {text}
     </p>
   );
 
@@ -279,7 +321,7 @@ export function XFeed({ posts, retweets, profileUrl, className }: XFeedProps) {
       {/* tablet + desktop */}
       <div className="hidden lg:block">
         <div className="rounded-3xl bg-white/[0.015] p-[22px] ring-1 ring-r-text-2/15 ring-inset">
-          <FeedHeader tab={tab} setTab={switchTab} posts={posts.length} retweets={retweets.length} />
+          <FeedHeader tab={tab} setTab={switchTab} posts={posts.length} retweets={retweets.length} lumina={lumina.length} />
           {total === 0 ? (
             <EmptyFeed tab={tab} />
           ) : (
@@ -323,7 +365,7 @@ export function XFeed({ posts, retweets, profileUrl, className }: XFeedProps) {
 
       {/* phones + tablets: no box inside the page scroll */}
       <div ref={phoneTopRef} className="scroll-mt-24 lg:hidden">
-        <FeedHeader tab={tab} setTab={switchTab} posts={posts.length} retweets={retweets.length} />
+        <FeedHeader tab={tab} setTab={switchTab} posts={posts.length} retweets={retweets.length} lumina={lumina.length} />
         {total === 0 ? (
           <EmptyFeed tab={tab} />
         ) : (

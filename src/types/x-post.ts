@@ -8,6 +8,9 @@ export type XQuotedTweet = {
 
 export type XPostType = "tweet" | "quote" | "retweet";
 
+/** Lumina Project post type on the site's Lumina tab (events read as announcements). */
+export type LuminaKind = "announcement" | "news" | "goods" | "schedule";
+
 /** Row from public.mild_r_x_posts (and UI feed cards). */
 export type XPost = {
   tweet_id: string;
@@ -29,6 +32,8 @@ export type XPost = {
   schedule_image_source_url?: string | null;
   created_at?: string;
   updated_at?: string;
+  /** Set only for Lumina Project posts (public.mild_r_lumina_feed). */
+  lumina_kind?: LuminaKind;
 };
 
 /** Latest Live Schedule poster for /live. */

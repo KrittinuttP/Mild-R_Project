@@ -15,6 +15,8 @@ type SocialsProps = {
   data: VtuberProfile;
   xPosts?: XPost[];
   xRetweets?: XPost[];
+  /** Lumina Project posts (Lumina tab) */
+  xLumina?: XPost[];
 };
 
 const PRIMARY_SOCIAL_IDS = new Set(["youtube", "x"]);
@@ -118,7 +120,7 @@ function SongCard({ song, fallbackUrl }: { song: NonNullable<VtuberProfile["basi
 }
 
 /** Home · ติดตาม (project R · FW1-b desktop / FO1-b phone). Stronger corner light (CI A+). */
-export function Socials({ data, xPosts = [], xRetweets = [] }: SocialsProps) {
+export function Socials({ data, xPosts = [], xRetweets = [], xLumina = [] }: SocialsProps) {
   const song = data.basic.originalSong;
   const hasHashtags = data.hashtags.some((group) => group.tags.length > 0);
   const primary = data.socials.filter((social) => PRIMARY_SOCIAL_IDS.has(social.id));
@@ -154,7 +156,7 @@ export function Socials({ data, xPosts = [], xRetweets = [] }: SocialsProps) {
         </ScrollReveal>
 
         <ScrollReveal delay={0.08} className="min-w-0 max-lg:mt-4">
-          <XFeed posts={xPosts} retweets={xRetweets} profileUrl={xProfile} />
+          <XFeed posts={xPosts} retweets={xRetweets} lumina={xLumina} profileUrl={xProfile} />
         </ScrollReveal>
       </div>
     </Section>
