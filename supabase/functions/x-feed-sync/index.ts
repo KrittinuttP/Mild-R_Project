@@ -1322,7 +1322,7 @@ async function dispatchLuminaAlerts(seed: boolean): Promise<DispatchSummary> {
 
 /**
  * Mild-R's own live schedule posts (already stored and flagged by the Mild-R sync) →
- * mildr-schedule (+ honey schedule). The first run only marks what exists as handled.
+ * mildr-schedule (+ honey Mild-R schedule). The first run only marks what exists as handled.
  */
 async function dispatchMildrScheduleAlerts(): Promise<DispatchSummary> {
   const seed = !(await sourceHasAlertRows(supabase, "mildr"));
@@ -1438,10 +1438,11 @@ async function runLuminaIncremental() {
 /**
  * Test messages, run by hand only (scripts/run-lumina-feed.ts).
  *   default: 3 samples (World End schedule, Lumina alert, Mild-R schedule) to mildr-schedule only
- *   allRooms: one message per configured room (lumina alert, every gen room, mildr-schedule);
- *             honey rooms are never included
+ *   all: one message per configured room (lumina alert, every gen room, mildr-schedule)
+ *   alert-types: lumina alert room only, one per headline type (announcement, Lumina News, event)
+ *   Honey rooms are never included.
  */
-async function runLuminaTest(allRooms: boolean) {
+async function runLuminaTest(mode: "mildr" | "all" | "alert-types") {
   const sent: Array<{ room: string; sample: string; tweet: string | null; ok: boolean; reason?: string }> = [];
   const mark = (payload: Record<string, unknown>) => ({
     ...payload,
@@ -1471,7 +1472,7 @@ async function runLuminaTest(allRooms: boolean) {
   type Job = { room: AlertRoom; sample: string; tweet: string | null; payload: Record<string, unknown> | null };
   const jobs: Job[] = [];
 
-  if (!allRooms) {
+  if (mode === "mildr") {
     const we = await latestLumina(true, WORLD_END_GROUP);
     const announcement = await latestLumina(false);
     jobs.push(
@@ -1479,7 +1480,7 @@ async function runLuminaTest(allRooms: boolean) {
       { room: ROOM_MILDR_SCHEDULE, sample: "lumina-alert", tweet: announcement?.tweet_id ?? null, payload: announcement ? buildLuminaPayload(announcement, ROOM_MILDR_SCHEDULE) : null },
       { room: ROOM_MILDR_SCHEDULE, sample: "mildr-schedule", tweet: mildrSchedule?.tweet_id ?? null, payload: mildrSchedule ? buildMildrSchedulePayload(mildrSchedule, ROOM_MILDR_SCHEDULE) : null }
     );
-  } else {
+  } else if (mode === "all") {
     const announcement = await latestLumina(false);
     jobs.push({
       room: ROOM_LUMINA_ALERT,
@@ -1517,6 +1518,26 @@ async function runLuminaTest(allRooms: boolean) {
     });
   }
 
+  if (mode === "alert-types") {
+    const base = () =>
+      supabase.from(LUMINA_VIEW).select(LUMINA_ALERT_COLUMNS).eq("is_live_schedule", false);
+    const kinds: Array<[string, (q: ReturnType<typeof base>) => ReturnType<typeof base>]> = [
+      ["announcement", (q) => q.eq("is_lumina_news", false).eq("is_event", false)],
+      ["lumina-news", (q) => q.eq("is_lumina_news", true)],
+      ["event", (q) => q.eq("is_lumina_news", false).eq("is_event", true)],
+    ];
+    for (const [sample, apply] of kinds) {
+      const { data } = await apply(base()).order("posted_at", { ascending: false }).limit(1).maybeSingle();
+      const post = (data as LuminaPostForAlert | null) ?? null;
+      jobs.push({
+        room: ROOM_LUMINA_ALERT,
+        sample,
+        tweet: post?.tweet_id ?? null,
+        payload: post ? buildLuminaPayload(post, ROOM_LUMINA_ALERT) : null,
+      });
+    }
+  }
+
   for (const job of jobs) {
     if (!job.payload) {
       sent.push({ room: job.room.destination, sample: job.sample, tweet: job.tweet, ok: false, reason: "no stored post" });
@@ -1526,7 +1547,7 @@ async function runLuminaTest(allRooms: boolean) {
     sent.push({ room: job.room.destination, sample: job.sample, tweet: job.tweet, ...result });
     await new Promise((r) => setTimeout(r, 600));
   }
-  return { action: "lumina-test" as const, allRooms, sent };
+  return { action: "lumina-test" as const, mode, sent };
 }
 
 Deno.serve(async (req) => {
@@ -1576,7 +1597,7 @@ Deno.serve(async (req) => {
         meta: result,
       });
       await reportSyncFailures(result);
-      // Mild-R's own live schedule posts → mildr-schedule (+ honey schedule). Never breaks the sync.
+      // Mild-R's own live schedule posts → mildr-schedule (+ honey Mild-R schedule). Never breaks the sync.
       let scheduleAlerts: DispatchSummary | { error: string };
       try {
         scheduleAlerts = await dispatchMildrScheduleAlerts();
@@ -1626,7 +1647,8 @@ Deno.serve(async (req) => {
     }
 
     if (action === "lumina-test") {
-      const result = await runLuminaTest((body as { rooms?: string }).rooms === "all");
+      const rooms = (body as { rooms?: string }).rooms;
+      const result = await runLuminaTest(rooms === "all" ? "all" : rooms === "alert-types" ? "alert-types" : "mildr");
       return new Response(JSON.stringify({ success: true, ...result }), {
         headers: { "Content-Type": "application/json" },
       });

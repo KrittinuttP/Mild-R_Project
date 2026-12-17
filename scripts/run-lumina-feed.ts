@@ -3,6 +3,7 @@
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts sync   # one lumina-incremental run
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test   # samples to the mildr-schedule test room only
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test-all   # one test message per room (no honey rooms)
+ *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test-alert # lumina alert room: announcement, Lumina News, event
  * "sync" sends to Discord only when LUMINA_DISCORD_MODE=live is set as a Supabase secret;
  * otherwise it only records what would be sent. "test" ignores the mode and posts up to 3
  * samples (World End schedule, Lumina alert, Mild-R schedule) to mildr-schedule — no other room.
@@ -10,13 +11,19 @@
  * room, mildr-schedule). Honey rooms are never tested.
  */
 
-const ACTIONS = { sync: "lumina-incremental", test: "lumina-test", "test-all": "lumina-test" } as const;
+const ACTIONS = {
+  sync: "lumina-incremental",
+  test: "lumina-test",
+  "test-all": "lumina-test",
+  "test-alert": "lumina-test",
+} as const;
+const TEST_ROOMS: Record<string, string> = { "test-all": "all", "test-alert": "alert-types" };
 
 async function main() {
   const arg = (process.argv[2] ?? "") as keyof typeof ACTIONS;
   const action = ACTIONS[arg];
   if (!action) {
-    console.error("Usage: tsx --env-file=.env scripts/run-lumina-feed.ts <sync|test|test-all>");
+    console.error("Usage: tsx --env-file=.env scripts/run-lumina-feed.ts <sync|test|test-all|test-alert>");
     process.exit(1);
   }
 
@@ -34,7 +41,7 @@ async function main() {
       "Content-Type": "application/json",
       Authorization: `Bearer ${serviceRole}`,
     },
-    body: JSON.stringify(arg === "test-all" ? { action, rooms: "all" } : { action }),
+    body: JSON.stringify(TEST_ROOMS[arg] ? { action, rooms: TEST_ROOMS[arg] } : { action }),
   });
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
 

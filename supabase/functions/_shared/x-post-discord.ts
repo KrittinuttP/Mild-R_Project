@@ -9,7 +9,8 @@
  *                                               (Mild-R's X)
  *   Phase 2, each message pings LUMINA_DISCORD_HONEY_ROLE_ID (@ฮันนี่):
  *   LUMINA_DISCORD_HONEY_WEBHOOK_URL            same posts as lumina alert
- *   LUMINA_DISCORD_HONEY_SCHEDULE_WEBHOOK_URL   Mild-R schedule (Mild-R's X) + World End schedule (Lumina's X)
+ *   LUMINA_DISCORD_HONEY_MILDR_SCHEDULE_WEBHOOK_URL      honey Mild-R schedule (Mild-R's X)
+ *   LUMINA_DISCORD_HONEY_WORLD_END_SCHEDULE_WEBHOOK_URL  honey World End schedule (Lumina's X)
  *
  * LUMINA_DISCORD_MODE: "live" sends; anything else (default) is a dry run that only records what
  * would be sent. Every (post, room) pair is recorded in mild_r.discord_post_alerts, so a post is
@@ -96,9 +97,14 @@ export const ROOM_MILDR_SCHEDULE: AlertRoom = {
   destination: "mildr-schedule",
   envName: "LUMINA_DISCORD_MILDR_SCHEDULE_WEBHOOK_URL",
 };
-export const ROOM_HONEY_SCHEDULE: AlertRoom = {
-  destination: "honey-schedule",
-  envName: "LUMINA_DISCORD_HONEY_SCHEDULE_WEBHOOK_URL",
+export const ROOM_HONEY_MILDR_SCHEDULE: AlertRoom = {
+  destination: "honey-mildr-schedule",
+  envName: "LUMINA_DISCORD_HONEY_MILDR_SCHEDULE_WEBHOOK_URL",
+  honey: true,
+};
+export const ROOM_HONEY_WORLD_END_SCHEDULE: AlertRoom = {
+  destination: "honey-world-end-schedule",
+  envName: "LUMINA_DISCORD_HONEY_WORLD_END_SCHEDULE_WEBHOOK_URL",
   honey: true,
 };
 
@@ -116,9 +122,9 @@ export function luminaRooms(post: { is_live_schedule: boolean; schedule_group: s
     return [ROOM_LUMINA_ALERT, ROOM_HONEY_ALERT];
   }
   const rooms = [genScheduleRoom(post.schedule_group)];
-  // World End schedules also go to honey schedule; mildr-schedule is Mild-R's own posts only.
+  // World End schedules also go to the honey World End schedule room; mildr-schedule is Mild-R's own posts only.
   if (post.schedule_group === WORLD_END_GROUP) {
-    rooms.push(ROOM_HONEY_SCHEDULE);
+    rooms.push(ROOM_HONEY_WORLD_END_SCHEDULE);
   }
   // A group not in LUMINA_GROUPS may be a new gen, or a post that only looks like a schedule
   // (e.g. a campaign tag in the same spot). Also send it to the alert rooms so it is never lost.
@@ -129,7 +135,7 @@ export function luminaRooms(post: { is_live_schedule: boolean; schedule_group: s
 }
 
 /** Rooms for one of Mild-R's own live schedule posts. */
-export const MILDR_SCHEDULE_ROOMS: AlertRoom[] = [ROOM_MILDR_SCHEDULE, ROOM_HONEY_SCHEDULE];
+export const MILDR_SCHEDULE_ROOMS: AlertRoom[] = [ROOM_MILDR_SCHEDULE, ROOM_HONEY_MILDR_SCHEDULE];
 
 // ── Payloads ─────────────────────────────────────────────────────────────
 
