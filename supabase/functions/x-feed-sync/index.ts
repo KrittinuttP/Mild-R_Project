@@ -1453,9 +1453,10 @@ async function runLuminaIncremental() {
  *   default: 3 samples (World End schedule, Lumina alert, Mild-R schedule) to mildr-schedule only
  *   all: one message per configured room (lumina alert, every gen room, mildr-schedule)
  *   alert-types: lumina alert room only, one per headline type (announcement, Lumina News, goods)
+ *   latest: lumina alert room only, the newest Lumina post that is not a live schedule
  *   Honey rooms are never included.
  */
-async function runLuminaTest(mode: "mildr" | "all" | "alert-types") {
+async function runLuminaTest(mode: "mildr" | "all" | "alert-types" | "latest") {
   const sent: Array<{ room: string; sample: string; tweet: string | null; ok: boolean; reason?: string }> = [];
   const mark = (payload: Record<string, unknown>) => ({
     ...payload,
@@ -1528,6 +1529,16 @@ async function runLuminaTest(mode: "mildr" | "all" | "alert-types") {
       sample: "mildr-schedule",
       tweet: mildrSchedule?.tweet_id ?? null,
       payload: mildrSchedule ? buildMildrSchedulePayload(mildrSchedule, ROOM_MILDR_SCHEDULE) : null,
+    });
+  }
+
+  if (mode === "latest") {
+    const post = await latestLumina(false);
+    jobs.push({
+      room: ROOM_LUMINA_ALERT,
+      sample: "latest",
+      tweet: post?.tweet_id ?? null,
+      payload: post ? buildLuminaPayload(post, ROOM_LUMINA_ALERT) : null,
     });
   }
 
@@ -1710,7 +1721,9 @@ Deno.serve(async (req) => {
 
     if (action === "lumina-test") {
       const rooms = (body as { rooms?: string }).rooms;
-      const result = await runLuminaTest(rooms === "all" ? "all" : rooms === "alert-types" ? "alert-types" : "mildr");
+      const result = await runLuminaTest(
+        rooms === "all" || rooms === "alert-types" || rooms === "latest" ? rooms : "mildr"
+      );
       return new Response(JSON.stringify({ success: true, ...result }), {
         headers: { "Content-Type": "application/json" },
       });

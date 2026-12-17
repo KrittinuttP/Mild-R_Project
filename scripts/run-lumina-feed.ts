@@ -4,6 +4,7 @@
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test   # samples to the mildr-schedule test room only
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test-all   # one test message per room (no honey rooms)
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test-alert # lumina alert room: announcement, Lumina News, goods
+ *   npx tsx --env-file=.env scripts/run-lumina-feed.ts test-latest # lumina alert room: the newest Lumina post only
  *   npx tsx --env-file=.env scripts/run-lumina-feed.ts reclassify # re-sort stored posts with the current rules (no Discord, no credits)
  * "sync" sends to Discord only when LUMINA_DISCORD_MODE=live is set as a Supabase secret;
  * otherwise it only records what would be sent. "test" ignores the mode and posts up to 3
@@ -17,15 +18,20 @@ const ACTIONS = {
   test: "lumina-test",
   "test-all": "lumina-test",
   "test-alert": "lumina-test",
+  "test-latest": "lumina-test",
   reclassify: "lumina-reclassify",
 } as const;
-const TEST_ROOMS: Record<string, string> = { "test-all": "all", "test-alert": "alert-types" };
+const TEST_ROOMS: Record<string, string> = {
+  "test-all": "all",
+  "test-alert": "alert-types",
+  "test-latest": "latest",
+};
 
 async function main() {
   const arg = (process.argv[2] ?? "") as keyof typeof ACTIONS;
   const action = ACTIONS[arg];
   if (!action) {
-    console.error("Usage: tsx --env-file=.env scripts/run-lumina-feed.ts <sync|test|test-all|test-alert|reclassify>");
+    console.error("Usage: tsx --env-file=.env scripts/run-lumina-feed.ts <sync|test|test-all|test-alert|test-latest|reclassify>");
     process.exit(1);
   }
 
