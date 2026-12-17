@@ -1,5 +1,24 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { notifyJobDiscord } from "../_shared/discord-job-alert.ts";
+import { classifyLuminaPost, groupInfo, LUMINA_GROUPS, WORLD_END_GROUP } from "../_shared/lumina-x-rules.ts";
+import {
+  type AlertItem,
+  type AlertRoom,
+  buildLuminaPayload,
+  buildMildrSchedulePayload,
+  dispatchPostAlerts,
+  type DispatchSummary,
+  genScheduleRoom,
+  type LuminaPostForAlert,
+  luminaRooms,
+  markSourceSeeded,
+  MILDR_SCHEDULE_ROOMS,
+  type MildrSchedulePostForAlert,
+  ROOM_LUMINA_ALERT,
+  ROOM_MILDR_SCHEDULE,
+  sendTestToRoom,
+  sourceHasAlertRows,
+} from "../_shared/x-post-discord.ts";
 
 const TWITTERAPI_IO_KEY = Deno.env.get("TWITTERAPI_IO_KEY") || "";
 const X_USER_ID = Deno.env.get("X_USER_ID") || "";
@@ -32,6 +51,14 @@ const MIN_CREDITS_PER_CALL = 15;
 const ALERT_DEDUPE_MS = 6 * 60 * 60 * 1000;
 const BACKFILL_TARGET = 60;
 const MEDIA_BUCKET = "x-media";
+/** Lumina Project's X account; its posts live in mild_r.lumina_x_posts (never x_posts). */
+const LUMINA_USER_NAME = "LuminaVProject";
+const LUMINA_VIEW = "mild_r_lumina_x_posts";
+/** First run (empty table) stores this many days back, then only marks them as handled. */
+const LUMINA_SEED_DAYS = 30;
+const LUMINA_SEED_MAX_PAGES = 5;
+/** Discord alerts look at posts this recent (covers retries and late-indexed posts). */
+const ALERT_WINDOW_HOURS = 72;
 /** Stored posts re-scanned for live covers after each sync (catches lives tracked late). */
 const LIVE_COVER_RESCAN_LIMIT = 60;
 const LIVE_COVER_MIN_WIDTH = 1280;
@@ -1179,6 +1206,328 @@ async function runIncremental() {
   };
 }
 
+// ── Lumina Project (@LuminaVProject) ──────────────────────────────────────
+// Stored in mild_r.lumina_x_posts (never in mild_r.x_posts). Rules: _shared/lumina-x-rules.ts.
+// Discord rooms and dry-run mode: _shared/x-post-discord.ts.
+
+type LuminaPostRow = {
+  tweet_id: string;
+  author_name: string | null;
+  author_username: string | null;
+  author_avatar: string | null;
+  text: string | null;
+  media_urls: string[];
+  posted_at: string | null;
+  original_url: string | null;
+  is_live_schedule: boolean;
+  schedule_group: string | null;
+  is_related: boolean;
+  is_event: boolean;
+  is_lumina_news: boolean;
+  raw: Record<string, unknown> | null;
+  updated_at: string;
+};
+
+const LUMINA_ALERT_COLUMNS =
+  "tweet_id, author_name, author_username, author_avatar, text, media_urls, posted_at, original_url, is_live_schedule, schedule_group, is_event, is_lumina_news";
+
+/** Native retweets are skipped (the query also filters them); quotes keep their own text. */
+function mapLuminaTweet(tweet: ApiTweet): LuminaPostRow | null {
+  const id = tweet.id?.trim();
+  if (!id || classify(tweet) === "retweet") return null;
+  const text = tweet.text ?? null;
+  const media_urls = extractMediaUrls(tweet);
+  const c = classifyLuminaPost(foldStylizedLatin(text ?? ""), media_urls.length);
+  const username = tweet.author?.userName ?? LUMINA_USER_NAME;
+  return {
+    tweet_id: id,
+    author_name: tweet.author?.name ?? null,
+    author_username: username,
+    author_avatar: tweet.author?.profilePicture ?? null,
+    text,
+    media_urls,
+    posted_at: parsePostedAt(tweet.createdAt),
+    original_url: tweet.url?.trim() || `https://x.com/${username}/status/${id}`,
+    is_live_schedule: c.isLiveSchedule,
+    schedule_group: c.group,
+    is_related: c.isRelated,
+    is_event: c.isEvent,
+    is_lumina_news: c.isLuminaNews,
+    raw: tweet as Record<string, unknown>,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function fetchLuminaSearchPage(sinceUnix: number, cursor: string) {
+  const params = new URLSearchParams({
+    query: `from:${LUMINA_USER_NAME} since_time:${sinceUnix} -filter:replies -filter:retweets`,
+    queryType: "Latest",
+    cursor,
+  });
+  return fetchTweetsPage(`${SEARCH_URL}?${params.toString()}`);
+}
+
+async function latestLuminaPostedUnix(): Promise<number | null> {
+  const { data, error } = await supabase
+    .from(LUMINA_VIEW)
+    .select("posted_at")
+    .not("posted_at", "is", null)
+    .order("posted_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  const ms = data?.posted_at ? Date.parse(data.posted_at as string) : NaN;
+  return Number.isFinite(ms) ? Math.floor(ms / 1000) : null;
+}
+
+async function existingLuminaIds(ids: string[]): Promise<Set<string>> {
+  const found = new Set<string>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await supabase
+      .from(LUMINA_VIEW)
+      .select("tweet_id")
+      .in("tweet_id", ids.slice(i, i + 200));
+    if (error) throw error;
+    for (const row of data || []) found.add(row.tweet_id as string);
+  }
+  return found;
+}
+
+async function upsertLuminaPosts(rows: LuminaPostRow[]) {
+  if (rows.length === 0) return;
+  // site_hidden is never sent, so an upsert keeps the admin's choice.
+  const { error } = await supabase.from(LUMINA_VIEW).upsert(rows, { onConflict: "tweet_id" });
+  if (error) throw error;
+}
+
+/** Recent Lumina posts → their rooms (handles retries; the alert log stops repeats). */
+async function dispatchLuminaAlerts(seed: boolean): Promise<DispatchSummary> {
+  const sinceIso = new Date(Date.now() - ALERT_WINDOW_HOURS * 3600_000).toISOString();
+  const { data, error } = await supabase
+    .from(LUMINA_VIEW)
+    .select(LUMINA_ALERT_COLUMNS)
+    .gte("posted_at", sinceIso)
+    .order("posted_at", { ascending: true })
+    .limit(100);
+  if (error) throw new Error(`lumina alerts read: ${error.message}`);
+  const posts = (data ?? []) as LuminaPostForAlert[];
+  const items: AlertItem[] = posts.map((post) => ({
+    source: "lumina",
+    tweetId: post.tweet_id,
+    rooms: luminaRooms(post),
+    payload: (room) => buildLuminaPayload(post, room),
+  }));
+  return dispatchPostAlerts(supabase, items, { seed });
+}
+
+/**
+ * Mild-R's own live schedule posts (already stored and flagged by the Mild-R sync) →
+ * mildr-schedule (+ honey schedule). The first run only marks what exists as handled.
+ */
+async function dispatchMildrScheduleAlerts(): Promise<DispatchSummary> {
+  const seed = !(await sourceHasAlertRows(supabase, "mildr"));
+  const sinceIso = new Date(Date.now() - ALERT_WINDOW_HOURS * 3600_000).toISOString();
+  const { data, error } = await supabase
+    .from("mild_r_x_posts")
+    .select(
+      "tweet_id, author_name, author_username, author_avatar, text, media_urls, schedule_image_url, posted_at, original_url"
+    )
+    .eq("is_live_schedule", true)
+    .eq("post_type", "tweet")
+    .gte("posted_at", sinceIso)
+    .order("posted_at", { ascending: true })
+    .limit(20);
+  if (error) throw new Error(`mild-r schedule alerts read: ${error.message}`);
+  const posts = (data ?? []) as MildrSchedulePostForAlert[];
+  const items: AlertItem[] = posts.map((post) => ({
+    source: "mildr",
+    tweetId: post.tweet_id,
+    rooms: MILDR_SCHEDULE_ROOMS,
+    payload: (room) => buildMildrSchedulePayload(post, room),
+  }));
+  const summary = await dispatchPostAlerts(supabase, items, { seed });
+  if (seed) await markSourceSeeded(supabase, "mildr");
+  return summary;
+}
+
+async function runLuminaIncremental() {
+  let pages = 0;
+  let fetched = 0;
+  let creditsUsed = 0;
+  let upserted = 0;
+  let newCount = 0;
+  let scheduleCount = 0;
+  let relatedCount = 0;
+  const groups: Record<string, number> = {};
+
+  const latest = await latestLuminaPostedUnix();
+  const seeding = latest == null;
+  const now = new Date();
+  const nowUnix = Math.floor(now.getTime() / 1000);
+  const catchup = !seeding && now.getUTCHours() === SEARCH_CATCHUP_UTC_HOUR;
+  const since = seeding
+    ? nowUnix - LUMINA_SEED_DAYS * 24 * 60 * 60
+    : catchup
+      ? Math.min(latest + 1, nowUnix - SEARCH_CATCHUP_SECONDS)
+      : latest + 1;
+  const maxPages = seeding ? LUMINA_SEED_MAX_PAGES : MAX_PAGES;
+
+  let cursor = "";
+  let stoppedReason: StopReason = "end";
+  for (let page = 1; ; page += 1) {
+    const res = await fetchLuminaSearchPage(since, cursor);
+    pages += 1;
+    fetched += res.tweets.length;
+    creditsUsed += callCredits(res.tweets.length);
+
+    const rows = res.tweets
+      .filter((t) => t.isReply !== true)
+      .map(mapLuminaTweet)
+      .filter((r): r is LuminaPostRow => r != null);
+    const existing = await existingLuminaIds(rows.map((r) => r.tweet_id));
+    const pageNew = rows.filter((r) => !existing.has(r.tweet_id)).length;
+    newCount += pageNew;
+    for (const r of rows) {
+      if (r.is_live_schedule) {
+        scheduleCount += 1;
+        const g = r.schedule_group ?? "?";
+        groups[g] = (groups[g] ?? 0) + 1;
+      }
+      if (r.is_related) relatedCount += 1;
+    }
+    await upsertLuminaPosts(rows);
+    upserted += rows.length;
+
+    // A short page is the last one; fetching the (empty) next page still costs 15 credits.
+    if (res.tweets.length < SEARCH_FULL_PAGE || !res.has_next_page || !res.next_cursor) {
+      stoppedReason = "end";
+      break;
+    }
+    if (pageNew === 0) {
+      stoppedReason = "overlap";
+      break;
+    }
+    if (page >= maxPages) {
+      stoppedReason = "max_pages";
+      break;
+    }
+    cursor = res.next_cursor;
+    await new Promise((r) => setTimeout(r, 5500));
+  }
+
+  const alerts = await dispatchLuminaAlerts(seeding);
+
+  return {
+    action: "lumina-incremental" as const,
+    seeding,
+    catchup,
+    pages,
+    fetched,
+    creditsUsed,
+    upserted,
+    newCount,
+    scheduleCount,
+    relatedCount,
+    groups,
+    alerts,
+    stoppedReason,
+    maxPages,
+  };
+}
+
+/**
+ * Test messages, run by hand only (scripts/run-lumina-feed.ts).
+ *   default: 3 samples (World End schedule, Lumina alert, Mild-R schedule) to mildr-schedule only
+ *   allRooms: one message per configured room (lumina alert, every gen room, mildr-schedule);
+ *             honey rooms are never included
+ */
+async function runLuminaTest(allRooms: boolean) {
+  const sent: Array<{ room: string; sample: string; tweet: string | null; ok: boolean; reason?: string }> = [];
+  const mark = (payload: Record<string, unknown>) => ({
+    ...payload,
+    content: "🧪 ข้อความทดสอบ",
+    allowed_mentions: { parse: [] },
+  });
+
+  async function latestLumina(schedule: boolean, group?: string): Promise<LuminaPostForAlert | null> {
+    let query = supabase.from(LUMINA_VIEW).select(LUMINA_ALERT_COLUMNS).eq("is_live_schedule", schedule);
+    if (group) query = query.eq("schedule_group", group);
+    const { data } = await query.order("posted_at", { ascending: false }).limit(1).maybeSingle();
+    return (data as LuminaPostForAlert | null) ?? null;
+  }
+  const { data: mildrData } = await supabase
+    .from("mild_r_x_posts")
+    .select(
+      "tweet_id, author_name, author_username, author_avatar, text, media_urls, schedule_image_url, posted_at, original_url"
+    )
+    .eq("is_live_schedule", true)
+    .eq("post_type", "tweet")
+    .order("posted_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const mildrSchedule = (mildrData as MildrSchedulePostForAlert | null) ?? null;
+
+  type Job = { room: AlertRoom; sample: string; tweet: string | null; payload: Record<string, unknown> | null };
+  const jobs: Job[] = [];
+
+  if (!allRooms) {
+    const we = await latestLumina(true, WORLD_END_GROUP);
+    const announcement = await latestLumina(false);
+    jobs.push(
+      { room: ROOM_MILDR_SCHEDULE, sample: "world-end-schedule", tweet: we?.tweet_id ?? null, payload: we ? buildLuminaPayload(we, ROOM_MILDR_SCHEDULE) : null },
+      { room: ROOM_MILDR_SCHEDULE, sample: "lumina-alert", tweet: announcement?.tweet_id ?? null, payload: announcement ? buildLuminaPayload(announcement, ROOM_MILDR_SCHEDULE) : null },
+      { room: ROOM_MILDR_SCHEDULE, sample: "mildr-schedule", tweet: mildrSchedule?.tweet_id ?? null, payload: mildrSchedule ? buildMildrSchedulePayload(mildrSchedule, ROOM_MILDR_SCHEDULE) : null }
+    );
+  } else {
+    const announcement = await latestLumina(false);
+    jobs.push({
+      room: ROOM_LUMINA_ALERT,
+      sample: "lumina-alert",
+      tweet: announcement?.tweet_id ?? null,
+      payload: announcement ? buildLuminaPayload(announcement, ROOM_LUMINA_ALERT) : null,
+    });
+    for (const group of Object.keys(LUMINA_GROUPS)) {
+      const room = genScheduleRoom(group);
+      const post = await latestLumina(true, group);
+      const info = groupInfo(group);
+      jobs.push({
+        room,
+        sample: `${group}-schedule`,
+        tweet: post?.tweet_id ?? null,
+        // A gen with no stored schedule yet still gets a short message, to prove the room works.
+        payload: post
+          ? buildLuminaPayload(post, room)
+          : {
+              embeds: [
+                {
+                  title: `📅 ตารางไลฟ์ ${info.name}`,
+                  description: "ห้องนี้พร้อมรับตารางไลฟ์แล้ว (ยังไม่มีโพสต์ตารางของเจนนี้ในระบบ)",
+                  color: info.color,
+                },
+              ],
+            },
+      });
+    }
+    jobs.push({
+      room: ROOM_MILDR_SCHEDULE,
+      sample: "mildr-schedule",
+      tweet: mildrSchedule?.tweet_id ?? null,
+      payload: mildrSchedule ? buildMildrSchedulePayload(mildrSchedule, ROOM_MILDR_SCHEDULE) : null,
+    });
+  }
+
+  for (const job of jobs) {
+    if (!job.payload) {
+      sent.push({ room: job.room.destination, sample: job.sample, tweet: job.tweet, ok: false, reason: "no stored post" });
+      continue;
+    }
+    const result = await sendTestToRoom(job.room, mark(job.payload));
+    sent.push({ room: job.room.destination, sample: job.sample, tweet: job.tweet, ...result });
+    await new Promise((r) => setTimeout(r, 600));
+  }
+  return { action: "lumina-test" as const, allRooms, sent };
+}
+
 Deno.serve(async (req) => {
   try {
     if (!TWITTERAPI_IO_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
@@ -1226,6 +1575,15 @@ Deno.serve(async (req) => {
         meta: result,
       });
       await reportSyncFailures(result);
+      // Mild-R's own live schedule posts → mildr-schedule (+ honey schedule). Never breaks the sync.
+      let scheduleAlerts: DispatchSummary | { error: string };
+      try {
+        scheduleAlerts = await dispatchMildrScheduleAlerts();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        scheduleAlerts = { error: message };
+        await writeSyncLog({ source: "edge-mildr-schedule-alerts", status: "error", message });
+      }
       if (result.timelineReason === "search_error") {
         await writeSyncLog({
           source: "edge-x-search-error",
@@ -1241,6 +1599,33 @@ Deno.serve(async (req) => {
           saved_count: result.searchMissed,
         });
       }
+      return new Response(JSON.stringify({ success: true, ...result, scheduleAlerts }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "lumina-incremental") {
+      let result: Awaited<ReturnType<typeof runLuminaIncremental>>;
+      try {
+        result = await runLuminaIncremental();
+      } catch (err) {
+        throw new Error(`lumina: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      const a = result.alerts;
+      await writeSyncLog({
+        source: "edge-lumina-incremental",
+        status: result.upserted === 0 ? "skipped" : "success",
+        message: `Lumina [${result.seeding ? "seed" : "search"}] upserted ${result.upserted} (new ${result.newCount}, schedule ${result.scheduleCount}, related ${result.relatedCount}, stop=${result.stoppedReason}) · Discord ${a.mode}: sent ${a.sent}, dry ${a.dryRun}, seeded ${a.seeded}, no room ${a.noRoom}, failed ${a.failed} · ~${result.creditsUsed} credits`,
+        saved_count: result.upserted,
+        meta: result,
+      });
+      return new Response(JSON.stringify({ success: true, ...result }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "lumina-test") {
+      const result = await runLuminaTest((body as { rooms?: string }).rooms === "all");
       return new Response(JSON.stringify({ success: true, ...result }), {
         headers: { "Content-Type": "application/json" },
       });
@@ -1276,12 +1661,12 @@ Deno.serve(async (req) => {
     await writeSyncLog({
       source: "edge-x-unknown",
       status: "error",
-      message: 'Invalid action. Use "backfill", "incremental", "live-covers" or "credits".',
+      message: 'Invalid action. Use "backfill", "incremental", "lumina-incremental", "lumina-test", "live-covers" or "credits".',
     });
 
     return new Response(
       JSON.stringify({
-        error: 'Invalid action. Use "backfill", "incremental", "live-covers" or "credits".',
+        error: 'Invalid action. Use "backfill", "incremental", "lumina-incremental", "lumina-test", "live-covers" or "credits".',
       }),
       { status: 400, headers: { "Content-Type": "application/json" } }
     );

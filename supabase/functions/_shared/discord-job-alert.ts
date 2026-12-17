@@ -12,12 +12,14 @@ const STATUS_COLOR: Record<string, number> = {
   success: 5763719,
   skipped: 9807270,
   error: 15548997,
+  notice: 3447003,
 };
 
 const STATUS_EMOJI: Record<string, string> = {
   success: "✅",
   skipped: "⏭️",
   error: "❌",
+  notice: "📣",
 };
 
 const SOURCE_TITLE: Record<string, string> = {
@@ -36,6 +38,10 @@ const SOURCE_TITLE: Record<string, string> = {
   "edge-unknown": "YouTube · คำสั่งไม่ถูกต้อง | Invalid Action",
   "edge-error": "YouTube · ข้อผิดพลาดระบบ | System Error",
   "edge-live-discord-honey": "Discord · แจ้งเตือนไลฟ์ช่อง @ฮันนี่ ส่งไม่ได้ | Honey Channel Down",
+  "edge-lumina-incremental": "X · ซิงค์โพสต์ Lumina | Lumina Sync",
+  "edge-lumina-discord": "Discord · ส่งโพสต์ X เข้าห้องไม่สำเร็จ | X Post Alert Failed",
+  "edge-lumina-no-room": "Discord · ยังไม่มีห้องตารางไลฟ์ | Schedule Room Missing",
+  "edge-mildr-schedule-alerts": "Discord · แจ้งตารางไลฟ์ Mild-R ขัดข้อง | Mild-R Schedule Alert Error",
   "agent-live-schedule": "Live Schedule Agent",
   "test-discord-webhook": "ทดสอบระบบ | Smoke Test",
 };
@@ -158,6 +164,9 @@ function codeDetail(entry: DiscordJobAlertInput): string {
     return `[Error: ${raw.slice(0, 400) || "unknown"}]`;
   }
 
+  // Notices carry their whole text in the summary line.
+  if (status === "notice") return "";
+
   if (entry.source === "edge-live-monitor" && meta) {
     const n30 = num(meta, "notified30") ?? 0;
     const nLive = num(meta, "notifiedLive") ?? 0;
@@ -226,7 +235,7 @@ export function buildDiscordJobPayload(entry: DiscordJobAlertInput) {
   const summary = humanSummary(entry);
   const detail = codeDetail(entry);
   const when = bangkokNow();
-  const description = [summary, detail, when].join("\n").slice(0, 1800);
+  const description = [summary, detail, when].filter(Boolean).join("\n").slice(0, 1800);
 
   return {
     username: "Mild-R Jobs",
@@ -244,8 +253,9 @@ export function buildDiscordJobPayload(entry: DiscordJobAlertInput) {
 export async function notifyJobDiscord(
   entry: DiscordJobAlertInput
 ): Promise<void> {
-  // Temporarily: only surface failures (success/skipped muted)
-  if (String(entry.status || "").toLowerCase() !== "error") return;
+  // Temporarily: only surface failures and notices (success/skipped muted)
+  const status = String(entry.status || "").toLowerCase();
+  if (status !== "error" && status !== "notice") return;
 
   const webhookUrl = Deno.env.get("DISCORD_WEBHOOK_URL")?.trim();
   if (!webhookUrl) return;
