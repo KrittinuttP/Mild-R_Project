@@ -5,11 +5,11 @@
  *   LUMINA_DISCORD_WEBHOOK_URL                  lumina alert: every Lumina post that is not a live schedule
  *   LUMINA_DISCORD_SCHEDULE_WEBHOOK_URL_<GEN>   one room per gen (e.g. _WORLD_END, _FIRST_MYTH); built
  *                                               from the post's group tag, so a new gen only needs a secret
- *   LUMINA_DISCORD_MILDR_SCHEDULE_WEBHOOK_URL   mildr-schedule (test room): Mild-R schedule (Mild-R's X)
- *                                               + World End schedule (Lumina's X)
+ *   LUMINA_DISCORD_MILDR_SCHEDULE_WEBHOOK_URL   mildr-schedule (test room): Mild-R's own schedule only
+ *                                               (Mild-R's X)
  *   Phase 2, each message pings LUMINA_DISCORD_HONEY_ROLE_ID (@ฮันนี่):
  *   LUMINA_DISCORD_HONEY_WEBHOOK_URL            same posts as lumina alert
- *   LUMINA_DISCORD_HONEY_SCHEDULE_WEBHOOK_URL   same posts as mildr-schedule
+ *   LUMINA_DISCORD_HONEY_SCHEDULE_WEBHOOK_URL   Mild-R schedule (Mild-R's X) + World End schedule (Lumina's X)
  *
  * LUMINA_DISCORD_MODE: "live" sends; anything else (default) is a dry run that only records what
  * would be sent. Every (post, room) pair is recorded in mild_r.discord_post_alerts, so a post is
@@ -116,8 +116,9 @@ export function luminaRooms(post: { is_live_schedule: boolean; schedule_group: s
     return [ROOM_LUMINA_ALERT, ROOM_HONEY_ALERT];
   }
   const rooms = [genScheduleRoom(post.schedule_group)];
+  // World End schedules also go to honey schedule; mildr-schedule is Mild-R's own posts only.
   if (post.schedule_group === WORLD_END_GROUP) {
-    rooms.push(ROOM_MILDR_SCHEDULE, ROOM_HONEY_SCHEDULE);
+    rooms.push(ROOM_HONEY_SCHEDULE);
   }
   // A group not in LUMINA_GROUPS may be a new gen, or a post that only looks like a schedule
   // (e.g. a campaign tag in the same spot). Also send it to the alert rooms so it is never lost.
