@@ -5,9 +5,9 @@
   "totals": {
     "eventCollections": 19,
     "supportingCollections": 2,
-    "sources": 113,
-    "images": 137,
-    "imageBytes": 141937803
+    "sources": 114,
+    "images": 139,
+    "imageBytes": 146464072
   },
   "collections": [
     {
@@ -277,6 +277,34 @@
               "kind": "post-image",
               "mediaKey": "HYYMKNXbwAAgfXg",
               "remoteUrl": "https://pbs.twimg.com/media/HYYMKNXbwAAgfXg.jpg?name=orig"
+            }
+          ]
+        },
+        {
+          "url": "https://x.com/LuminaVProject/status/2133532686845399058",
+          "publishedAt": "2026-12-17T19:00+07:00",
+          "text": "✨ เปิดตาราง Fan Meet วันที่ 19 ธันวาคม 2569!\n\n📌 สามารถซื้อบัตรได้ทางเว็บ : https://t.co/PYKkivJIM8\nNormal Fan Meet : 490 บาท \nSpecial Fan Meet : 1,690 บาท  \n*มีจำนวนจำกัด\n\nสิ่งที่คุณจะได้รับจากห้อง Special\n+ ถ่ายรูปกับน้อง\n+ จดหมายเขียนมือส่งให้น้อง\n+ จดหมายดิจิตอลจากน้อง\n+ ถุงเท้าใส่ของขวัญชิ้นเล็กจากน้องให้คุณ\n..........................................................................\n✨🎄  ขั้นตอนการซื้อบัตร 🎄✨\n🎄 ซื้อผ่านเว็บไซต์ https://t.co/KNgy4xEXmL\n🎄 ค้นหาตั๋ว Christmas Light 2026 ✨🎄\n🎄 เลือกรอบ Vtuber ที่คุณต้องการ\n🎄 จองได้เลย!! \n..........................................................................\n\n📆  พบกันในวันที่  วันที่ 19 ธันวาคม 2569\n🚈  ที่ Union Mall Floor 5 (Co-Event Studio)\n\nให้แสงแห่งความสุขพาเรามาพบกันในคริสต์มาสปีนี้! 🎁",
+          "title": "เปิดตาราง Fan Meet วันที่ 19 ธันวาคม 2569",
+          "images": [
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2133532686845399058-01-HZvUPbcbcAAVU9P.jpg",
+              "width": 2000,
+              "height": 2000,
+              "bytes": 3619558,
+              "sha256": "157e4320690d501f899104bee4443102f5b9e0c6bfbec3844bd6f0111364bc87",
+              "kind": "post-image",
+              "mediaKey": "HZvUPbcbcAAVU9P",
+              "remoteUrl": "https://pbs.twimg.com/media/HZvUPbcbcAAVU9P.jpg?name=orig"
+            },
+            {
+              "path": "/assets/events/archive/lumina-christmas-light-2026/2133532686845399058-02-HZvUQ-ebgAAQpan.jpg",
+              "width": 2000,
+              "height": 2000,
+              "bytes": 906711,
+              "sha256": "f1f4fecc06cf6c44e70e7b6a3da1a801ba6ab96cb88a92df86758253698945fe",
+              "kind": "post-image",
+              "mediaKey": "HZvUQ-ebgAAQpan",
+              "remoteUrl": "https://pbs.twimg.com/media/HZvUQ-ebgAAQpan.jpg?name=orig"
             }
           ]
         }

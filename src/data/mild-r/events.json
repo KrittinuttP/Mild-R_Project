@@ -5,12 +5,12 @@
       "kind": "meet",
       "mildR": {
         "label": "มีตได้ 3 รอบ · รอบ 5 · 18 · 25",
-        "note": "Normal 12:30–13:15 · 16:30–17:15 · Special 19:00–19:15 (ตามหน้าขายบัตร paikanpa)"
+        "note": "Normal 12:30–13:15 · 16:30–17:15 (Room 4 ทั้ง 2 รอบ) · Special 19:00–19:15 (ตามตาราง Fan Meet ของ Lumina, 17 Dec)"
       },
       "title": "Christmas Light 2026",
       "titleLocal": "ฉันเก็บแสงไฟไว้ให้เธอ",
       "date": "2026-12-19",
-      "venue": "ยูเนี่ยน มอลล์ (ชั้น 5)",
+      "venue": "ยูเนี่ยน มอลล์ ชั้น 5 (Co-Event Studio)",
       "format": "offline",
       "themes": [
         "christmas",
@@ -38,6 +38,11 @@
           "note": "490 บาท"
         },
         {
+          "date": "2026-12-17",
+          "label": "เปิดตาราง Fan Meet",
+          "note": "Normal 6 รอบ × 5 ห้อง · Special 19 รอบ · Mild-R: Normal Room 4 (12:30 · 16:30) · Special 19:00"
+        },
+        {
           "date": "2026-12-19",
           "label": "Christmas Light 2026",
           "note": "ยูเนี่ยน มอลล์ (ชั้น 5) · 11:00 – 19:15"
@@ -45,7 +50,8 @@
       ],
       "notes": [
         "*มีจำนวนจำกัด",
-        "หมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม"
+        "หมายเหตุ: ลายยังไม่ใช่ Final Design อาจมีการปรับเปลี่ยนเพิ่มเติม",
+        "ขั้นตอนการซื้อบัตร: ซื้อผ่านเว็บไซต์ paikanpa.com · ค้นหาตั๋ว Christmas Light 2026 · เลือกรอบ Vtuber ที่คุณต้องการ · จองได้เลย!!"
       ],
       "cover": "/assets/events/gallery/lumina-christmas-light-2026/2127401384207384622-01-HYYJ15-awAALR2m.webp",
       "coverAlt": "โปสเตอร์ Lumina Christmas Offline Meeting “ฉันเก็บแสงไฟไว้ให้เธอ” · 19 ธันวาคม (วันเสาร์) · ยูเนี่ยน มอลล์ ชั้น 5",
@@ -81,6 +87,10 @@
         {
           "label": "การ์ดและของขวัญห้อง Special Meet (ส่วนที่15/15)",
           "url": "https://x.com/LuminaVProject/status/2127401451874070528"
+        },
+        {
+          "label": "เปิดตาราง Fan Meet (17 Dec)",
+          "url": "https://x.com/LuminaVProject/status/2133532686845399058"
         },
         {
           "label": "หน้าขายบัตร paikanpa",
