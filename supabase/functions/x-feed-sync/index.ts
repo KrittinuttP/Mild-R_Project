@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { notifyJobDiscord } from "../_shared/discord-job-alert.ts";
+import { hasXApiToken, searchRecent, userIdFor, userTweets, usage, X_PAGE_SIZE, XApiError } from "../_shared/x-api.ts";
 import { classifyLuminaPost, groupInfo, linkHosts, LUMINA_GROUPS, WORLD_END_GROUP } from "../_shared/lumina-x-rules.ts";
 import {
   type AlertItem,
@@ -20,16 +21,12 @@ import {
   sourceHasAlertRows,
 } from "../_shared/x-post-discord.ts";
 
-const TWITTERAPI_IO_KEY = Deno.env.get("TWITTERAPI_IO_KEY") || "";
 const X_USER_ID = Deno.env.get("X_USER_ID") || "";
 const X_USER_NAME = Deno.env.get("X_USER_NAME") || "MildRWorldEnd";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SUPABASE_SERVICE_ROLE_KEY =
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
-const API_BASE = "https://api.twitterapi.io/twitter/user/last_tweets";
-const SEARCH_URL = "https://api.twitterapi.io/twitter/tweet/advanced_search";
-const ACCOUNT_INFO_URL = "https://api.twitterapi.io/oapi/my/info";
 const MAX_PAGES = 3;
 /**
  * Re-returned posts are billed again, so hourly runs search strictly after the
@@ -37,16 +34,16 @@ const MAX_PAGES = 3;
  */
 const SEARCH_CATCHUP_SECONDS = 24 * 60 * 60;
 const SEARCH_CATCHUP_UTC_HOUR = 17; // 00:00 Asia/Bangkok
-const SEARCH_FULL_PAGE = 20;
+const SEARCH_FULL_PAGE = X_PAGE_SIZE;
 /**
- * Timeline fallback (300 credits) only runs in the daily catch-up, so a broken
+ * Timeline fallback (up to 100 post reads) only runs in the daily catch-up, so a broken
  * search costs at most one timeline call per day. It also runs when no post is
  * newer than this — search may be silently returning nothing.
  */
 const SEARCH_STALE_SECONDS = 72 * 60 * 60;
-/** twitterapi.io: 15 credits per returned tweet, minimum 15 per call. */
-const CREDITS_PER_TWEET = 15;
-const MIN_CREDITS_PER_CALL = 15;
+/** X API: billed per post returned (once per UTC day); an empty result costs nothing. */
+const CREDITS_PER_TWEET = 1;
+const MIN_CREDITS_PER_CALL = 0;
 /** Same error (source + message) is sent to Discord at most once per window. */
 const ALERT_DEDUPE_MS = 6 * 60 * 60 * 1000;
 const BACKFILL_TARGET = 60;
@@ -211,19 +208,6 @@ type ApiTweet = {
   [key: string]: unknown;
 };
 
-type LastTweetsResponse = {
-  tweets?: ApiTweet[];
-  has_next_page?: boolean;
-  next_cursor?: string;
-  status?: string;
-  message?: string;
-  msg?: string;
-  data?: {
-    tweets?: ApiTweet[];
-    has_next_page?: boolean;
-    next_cursor?: string;
-  };
-};
 
 function isLiveScheduleText(text: string | null | undefined): boolean {
   if (!text) return false;
@@ -342,28 +326,15 @@ function mapTweet(tweet: ApiTweet): XPostRow | null {
   };
 }
 
-function fetchLastTweetsPage(cursor: string) {
-  const params = new URLSearchParams({
-    includeReplies: "false",
-    cursor,
-  });
-  if (X_USER_ID) {
-    params.set("userId", X_USER_ID);
-  } else {
-    params.set("userName", X_USER_NAME);
-  }
-
-  return fetchTweetsPage(`${API_BASE}?${params.toString()}`);
+/** The account's own timeline (no replies), newest first. */
+async function fetchLastTweetsPage(cursor: string): Promise<TweetsPage> {
+  const userId = X_USER_ID || (await userIdFor(X_USER_NAME));
+  return (await userTweets(userId, cursor)) as TweetsPage;
 }
 
-/** Posts (incl. retweets) by the account newer than `sinceUnix`, newest first. */
-function fetchSearchPage(sinceUnix: number, cursor: string) {
-  const params = new URLSearchParams({
-    query: `from:${X_USER_NAME} since_time:${sinceUnix} include:nativeretweets -filter:replies`,
-    queryType: "Latest",
-    cursor,
-  });
-  return fetchTweetsPage(`${SEARCH_URL}?${params.toString()}`);
+/** Posts (incl. retweets) by the account newer than `sinceUnix`, newest first (last 7 days). */
+async function fetchSearchPage(sinceUnix: number, cursor: string): Promise<TweetsPage> {
+  return (await searchRecent(`from:${X_USER_NAME} -is:reply`, sinceUnix, cursor)) as TweetsPage;
 }
 
 type TweetsPage = {
@@ -372,73 +343,29 @@ type TweetsPage = {
   next_cursor: string;
 };
 
+/** Posts billed for one call (kept as `creditsUsed` in logs and meta). */
 function callCredits(returned: number) {
   return Math.max(MIN_CREDITS_PER_CALL, returned * CREDITS_PER_TWEET);
 }
 
-class TwitterApiError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message);
-  }
-}
-
-/** Out of credits / bad key fail the timeline too — falling back would only add noise. */
+/** Bad token / no credits / rate limit fail the timeline too — falling back would only add noise. */
 function isFallbackable(err: unknown): boolean {
-  if (!(err instanceof TwitterApiError)) return false;
-  if ([401, 402, 403].includes(err.status)) return false;
-  return !/credit|recharge|api key|unauthori[sz]ed/i.test(err.message);
+  if (!(err instanceof XApiError)) return false;
+  if ([401, 402, 403, 429].includes(err.status)) return false;
+  return !/credit|usage|unauthori[sz]ed|forbidden/i.test(err.message);
 }
 
-async function fetchTweetsPage(url: string): Promise<TweetsPage> {
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      headers: { "X-API-Key": TWITTERAPI_IO_KEY },
-    });
-  } catch (err) {
-    throw new TwitterApiError(
-      `twitterapi.io network: ${err instanceof Error ? err.message : String(err)}`,
-      0
-    );
-  }
-
-  const body = (await res.json().catch(() => ({}))) as LastTweetsResponse;
-  if (!res.ok || body.status === "error") {
-    const msg =
-      body.message || body.msg || `twitterapi.io HTTP ${res.status}`;
-    throw new TwitterApiError(msg, res.status);
-  }
-
-  const tweets = body.tweets ?? body.data?.tweets ?? [];
-  if (!Array.isArray(tweets)) {
-    throw new TwitterApiError("twitterapi.io: unexpected response shape", res.status);
-  }
-  const has_next_page = Boolean(
-    body.has_next_page ?? body.data?.has_next_page
-  );
-  const next_cursor =
-    body.next_cursor ?? body.data?.next_cursor ?? "";
-
-  return { tweets, has_next_page, next_cursor };
-}
-
-/** Account balance from twitterapi.io — numeric fields only (no account details). */
+/** X API project usage counters (numbers only, no account details). */
 async function fetchAccountCredits() {
-  const res = await fetch(ACCOUNT_INFO_URL, {
-    headers: { "X-API-Key": TWITTERAPI_IO_KEY },
-  });
-  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok || body.status === "error") {
-    const msg = body.message || body.msg || `twitterapi.io HTTP ${res.status}`;
-    throw new Error(String(msg));
-  }
+  const data = await usage();
   const balances: Record<string, number> = {};
-  for (const [key, value] of Object.entries(body)) {
+  for (const [key, value] of Object.entries(data)) {
     if (typeof value === "number" && Number.isFinite(value)) balances[key] = value;
   }
   return {
-    rechargeCredits: balances.recharge_credits ?? null,
-    bonusCredits: balances.total_bonus_credits ?? null,
+    provider: "x-api" as const,
+    rechargeCredits: null,
+    bonusCredits: null,
     balances,
     checkedAt: new Date().toISOString(),
   };
@@ -784,7 +711,7 @@ async function cacheLiveCovers(rows: LiveCoverSourceRow[]) {
   return { matched, cached, failed, failures };
 }
 
-/** Re-scan stored posts (newest `limit`, or all) — no twitterapi.io calls. */
+/** Re-scan stored posts (newest `limit`, or all) — no X API calls. */
 async function cacheLiveCoversFromStored(limit = Number.POSITIVE_INFINITY) {
   const rows: LiveCoverSourceRow[] = [];
   const page = 200;
@@ -1107,7 +1034,7 @@ async function runIncremental() {
     for (let page = 1; ; page += 1) {
       const res = await fetchSearchPage(sinceUnix, cursor);
       const { pageNew } = await ingest(res);
-      // A short page is the last one; fetching the (empty) next page still costs 15 credits.
+      // A short page is the last one; skip asking for an empty next page.
       if (
         res.tweets.length < SEARCH_FULL_PAGE ||
         !res.has_next_page ||
@@ -1271,13 +1198,8 @@ function mapLuminaTweet(tweet: ApiTweet): LuminaPostRow | null {
   };
 }
 
-function fetchLuminaSearchPage(sinceUnix: number, cursor: string) {
-  const params = new URLSearchParams({
-    query: `from:${LUMINA_USER_NAME} since_time:${sinceUnix} -filter:replies -filter:retweets`,
-    queryType: "Latest",
-    cursor,
-  });
-  return fetchTweetsPage(`${SEARCH_URL}?${params.toString()}`);
+async function fetchLuminaSearchPage(sinceUnix: number, cursor: string): Promise<TweetsPage> {
+  return (await searchRecent(`from:${LUMINA_USER_NAME} -is:reply -is:retweet`, sinceUnix, cursor)) as TweetsPage;
 }
 
 async function latestLuminaPostedUnix(): Promise<number | null> {
@@ -1411,7 +1333,7 @@ async function runLuminaIncremental() {
     await upsertLuminaPosts(rows);
     upserted += rows.length;
 
-    // A short page is the last one; fetching the (empty) next page still costs 15 credits.
+    // A short page is the last one; skip asking for an empty next page.
     if (res.tweets.length < SEARCH_FULL_PAGE || !res.has_next_page || !res.next_cursor) {
       stoppedReason = "end";
       break;
@@ -1618,11 +1540,11 @@ async function runLuminaReclassify() {
 
 Deno.serve(async (req) => {
   try {
-    if (!TWITTERAPI_IO_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    if (!hasXApiToken() || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
       return new Response(
         JSON.stringify({
           error:
-            "Missing Edge Function secrets (TWITTERAPI_IO_KEY / SUPABASE_*)",
+            "Missing Edge Function secrets (X_API_BEARER_TOKEN / SUPABASE_*)",
         }),
         { status: 500, headers: { "Content-Type": "application/json" } }
       );
@@ -1658,7 +1580,7 @@ Deno.serve(async (req) => {
       await writeSyncLog({
         source: "edge-x-incremental",
         status: result.upserted === 0 ? "skipped" : "success",
-        message: `Incremental [${result.mode}] upserted ${result.upserted} (new ${result.newCount}, schedule ${result.scheduleFlagged}/${result.scheduleCached}, live covers +${result.liveCovers.cached}, stop=${result.stoppedReason}) · ~${result.creditsUsed} credits`,
+        message: `Incremental [${result.mode}] upserted ${result.upserted} (new ${result.newCount}, schedule ${result.scheduleFlagged}/${result.scheduleCached}, live covers +${result.liveCovers.cached}, stop=${result.stoppedReason}) · ~${result.creditsUsed} post reads`,
         saved_count: result.upserted,
         meta: result,
       });
@@ -1703,7 +1625,7 @@ Deno.serve(async (req) => {
       await writeSyncLog({
         source: "edge-lumina-incremental",
         status: result.upserted === 0 ? "skipped" : "success",
-        message: `Lumina [${result.seeding ? "seed" : "search"}] upserted ${result.upserted} (new ${result.newCount}, schedule ${result.scheduleCount}, related ${result.relatedCount}, stop=${result.stoppedReason}) · Discord ${a.mode}: sent ${a.sent}, dry ${a.dryRun}, seeded ${a.seeded}, no room ${a.noRoom}, failed ${a.failed} · ~${result.creditsUsed} credits`,
+        message: `Lumina [${result.seeding ? "seed" : "search"}] upserted ${result.upserted} (new ${result.newCount}, schedule ${result.scheduleCount}, related ${result.relatedCount}, stop=${result.stoppedReason}) · Discord ${a.mode}: sent ${a.sent}, dry ${a.dryRun}, seeded ${a.seeded}, no room ${a.noRoom}, failed ${a.failed} · ~${result.creditsUsed} post reads`,
         saved_count: result.upserted,
         meta: result,
       });

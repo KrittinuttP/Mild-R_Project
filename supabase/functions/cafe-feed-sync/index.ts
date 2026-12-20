@@ -9,16 +9,15 @@
  * `hidden` / `pinned` are set in /cafe/settings and never touched here.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasXApiToken, searchRecent } from "../_shared/x-api.ts";
 
-const TWITTERAPI_IO_KEY = Deno.env.get("TWITTERAPI_IO_KEY") || "";
 const YOUTUBE_API_KEY = Deno.env.get("YOUTUBE_API_KEY") || "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const X_USER_NAME = Deno.env.get("CAFE_X_USER_NAME") || "Mild_Honeycomb";
 const YT_HANDLE = Deno.env.get("CAFE_YT_HANDLE") || "@Mild-HoneycombProject";
 
-const SEARCH_URL = "https://api.twitterapi.io/twitter/tweet/advanced_search";
-/** First pull reaches back to the start of the cafe promotion. */
+/** First pull reaches back to the start of the cafe promotion (X recent search clamps it to 7 days). */
 const X_FIRST_SINCE = Date.parse("2026-10-01T00:00:00+07:00") / 1000;
 /** Later pulls re-read one day before the newest stored post (late-indexed posts). */
 const X_OVERLAP_SECONDS = 24 * 60 * 60;
@@ -109,28 +108,14 @@ function isOriginalPost(tweet: ApiTweet) {
   return !author || author.toLowerCase() === X_USER_NAME.toLowerCase();
 }
 
+/** X API v2 recent search (see _shared/x-api.ts), original posts only. */
 async function searchPage(sinceUnix: number, cursor: string) {
-  const params = new URLSearchParams({
-    query: `from:${X_USER_NAME} since_time:${sinceUnix} -filter:replies -filter:nativeretweets -filter:quote`,
-    queryType: "Latest",
-    cursor,
-  });
-  const res = await fetch(`${SEARCH_URL}?${params}`, { headers: { "X-API-Key": TWITTERAPI_IO_KEY } });
-  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok || body.status === "error") {
-    throw new Error(String(body.message || body.msg || `twitterapi.io HTTP ${res.status}`));
-  }
-  const data = (body.data ?? {}) as Record<string, unknown>;
-  const tweets = (body.tweets ?? data.tweets ?? []) as ApiTweet[];
-  return {
-    tweets: Array.isArray(tweets) ? tweets : [],
-    hasNext: Boolean(body.has_next_page ?? data.has_next_page),
-    next: String(body.next_cursor ?? data.next_cursor ?? ""),
-  };
+  const page = await searchRecent(`from:${X_USER_NAME} -is:reply -is:retweet -is:quote`, sinceUnix, cursor);
+  return { tweets: page.tweets as ApiTweet[], hasNext: page.has_next_page, next: page.next_cursor };
 }
 
 async function syncX() {
-  if (!TWITTERAPI_IO_KEY) throw new Error("TWITTERAPI_IO_KEY is not set");
+  if (!hasXApiToken()) throw new Error("X_API_BEARER_TOKEN is not set");
   const { data: newest } = await supabase
     .from(POSTS)
     .select("posted_at")
