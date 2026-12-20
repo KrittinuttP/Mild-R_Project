@@ -7,10 +7,16 @@
  *                                               from the post's group tag, so a new gen only needs a secret
  *   LUMINA_DISCORD_MILDR_SCHEDULE_WEBHOOK_URL   mildr-schedule (test room): Mild-R's own schedule only
  *                                               (Mild-R's X)
- *   Phase 2, each message pings LUMINA_DISCORD_HONEY_ROLE_ID (@ฮันนี่):
+ *   Phase 2 honey rooms; only the Mild-R schedule room pings LUMINA_DISCORD_HONEY_ROLE_ID (@ฮันนี่)
+ *   (Mos, 20 Dec 2026: no ping for Lumina posts or World End schedules):
  *   LUMINA_DISCORD_HONEY_WEBHOOK_URL            same posts as lumina alert
  *   LUMINA_DISCORD_HONEY_MILDR_SCHEDULE_WEBHOOK_URL      honey Mild-R schedule (Mild-R's X)
  *   LUMINA_DISCORD_HONEY_WORLD_END_SCHEDULE_WEBHOOK_URL  honey World End schedule (Lumina's X)
+ *
+ * Quiet hours (Mos, 21 Dec 2026): 01:00–07:59 Bangkok, Lumina posts are not sent (Mild-R's own
+ * schedule posts still are). Held pairs are left unrecorded, so the first run from 08:00 sends them
+ * (the 72 h alert window covers the gap). The site still updates all night; ops alerts and
+ * LIVE NOW alerts are not affected.
  *
  * LUMINA_DISCORD_MODE: "live" sends; anything else (default) is a dry run that only records what
  * would be sent. Every (post, room) pair is recorded in mild_r.discord_post_alerts, so a post is
@@ -39,8 +45,10 @@ export type AlertRoom = {
   destination: string;
   /** Secret holding the webhook URL */
   envName: string;
-  /** Ping @ฮันนี่ */
+  /** Honey room (its own headline copy) */
   honey?: boolean;
+  /** Ping @ฮันนี่ in this room */
+  ping?: boolean;
   /** Per-gen schedule room: a missing secret is reported to ops once */
   group?: string;
 };
@@ -60,6 +68,8 @@ export type DispatchSummary = {
   failed: number;
   noRoom: number;
   skipped: number;
+  /** Lumina pairs left for after quiet hours (not recorded, sent from 08:00). */
+  held: number;
 };
 
 const ALERTS_VIEW = "mild_r_discord_post_alerts";
@@ -68,6 +78,15 @@ const SEND_GAP_MS = 400;
 const DONE_STATUSES = new Set(["sent", "dry_run", "seeded", "no_room"]);
 const DEFAULT_SCHEDULE_PAGE_URL = "https://www.mildhoneycomb.com/live#this-week";
 const TCO_RE = /https?:\/\/t\.co\/\S+/g;
+
+/** Lumina alerts stay silent from 01:00 until 08:00 Asia/Bangkok (UTC+7, no DST). */
+const QUIET_FROM_HOUR = 1;
+const QUIET_UNTIL_HOUR = 8;
+
+export function inDiscordQuietHours(now: Date = new Date()): boolean {
+  const bangkokHour = (now.getUTCHours() + 7) % 24;
+  return bangkokHour >= QUIET_FROM_HOUR && bangkokHour < QUIET_UNTIL_HOUR;
+}
 
 export function alertMode(): "live" | "dry_run" {
   return Deno.env.get("LUMINA_DISCORD_MODE")?.trim().toLowerCase() === "live" ? "live" : "dry_run";
@@ -101,6 +120,7 @@ export const ROOM_HONEY_MILDR_SCHEDULE: AlertRoom = {
   destination: "honey-mildr-schedule",
   envName: "LUMINA_DISCORD_HONEY_MILDR_SCHEDULE_WEBHOOK_URL",
   honey: true,
+  ping: true,
 };
 export const ROOM_HONEY_WORLD_END_SCHEDULE: AlertRoom = {
   destination: "honey-world-end-schedule",
@@ -186,10 +206,10 @@ function postUrl(p: { original_url: string | null; author_username: string | nul
 
 /**
  * `content` = one short line above the card (also the phone notification text).
- * Honey rooms start it with the @ฮันนี่ role mention.
+ * Rooms with `ping` start it with the @ฮันนี่ role mention.
  */
 function withHeadline(room: AlertRoom, headline: string, payload: Record<string, unknown>): Record<string, unknown> {
-  const roleId = room.honey ? honeyRoleId() : undefined;
+  const roleId = room.ping ? honeyRoleId() : undefined;
   if (roleId) {
     // Mentions only ping from `content` (not embeds); allow exactly this role.
     return { ...payload, content: `<@&${roleId}> ${headline}`, allowed_mentions: { roles: [roleId] } };
@@ -393,8 +413,9 @@ export async function dispatchPostAlerts(
   options: { seed?: boolean } = {}
 ): Promise<DispatchSummary> {
   const mode = alertMode();
-  const summary: DispatchSummary = { mode, seeded: 0, dryRun: 0, sent: 0, failed: 0, noRoom: 0, skipped: 0 };
+  const summary: DispatchSummary = { mode, seeded: 0, dryRun: 0, sent: 0, failed: 0, noRoom: 0, skipped: 0, held: 0 };
   if (items.length === 0) return summary;
+  const quiet = inDiscordQuietHours();
 
   const existing = await loadAlertRows(supabase, items);
   let sentOnce = false;
@@ -422,6 +443,10 @@ export async function dispatchPostAlerts(
           detail: url ? "room set" : "room not set",
         });
         summary.dryRun += 1;
+        continue;
+      }
+      if (quiet && item.source === "lumina") {
+        summary.held += 1;
         continue;
       }
       if (!url) {

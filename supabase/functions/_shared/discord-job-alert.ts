@@ -46,6 +46,27 @@ const SOURCE_TITLE: Record<string, string> = {
   "test-discord-webhook": "ทดสอบระบบ | Smoke Test",
 };
 
+/** X feed sources (x-feed-sync): Mild-R, Lumina and their Discord dispatch. */
+function isXSource(source: string): boolean {
+  return source.startsWith("edge-x") || source.startsWith("edge-lumina") || source.startsWith("edge-mildr");
+}
+
+/**
+ * X API (pay-per-use) refused the call for money: no credits left or the spend cap is reached.
+ * X's exact wording is not documented, so match the HTTP code (402) and the likely words.
+ */
+function isXCreditError(entry: DiscordJobAlertInput): boolean {
+  if (String(entry.status) !== "error" || !isXSource(entry.source)) return false;
+  const msg = entry.message || "";
+  return /X API 402\b/.test(msg) || /credit|spend cap|usage cap|cap exceeded|purchase more|payment required/i.test(msg);
+}
+
+/** X API refused the Bearer token (wrong, revoked or not set). */
+function isXTokenError(entry: DiscordJobAlertInput): boolean {
+  if (String(entry.status) !== "error" || !isXSource(entry.source)) return false;
+  return /X API 401\b|X_API_BEARER_TOKEN is not set/.test(entry.message || "");
+}
+
 function titleFor(source: string, status: string): string {
   const emoji = STATUS_EMOJI[status] ?? "•";
   const label = SOURCE_TITLE[source] ?? source;
@@ -71,6 +92,15 @@ function humanSummary(entry: DiscordJobAlertInput): string {
   const saved = entry.saved_count ?? 0;
   const meta = entry.meta ?? null;
   const source = entry.source;
+
+  if (isXCreditError(entry)) {
+    return "เครดิต X API หมด หรือถึงเพดานใช้จ่ายแล้ว ฟีด X (Mild-R / Lumina) หยุดดึงโพสต์ใหม่\n" +
+      "เติมเครดิตที่ https://console.x.com → Billing → Credits แล้วรอบถัดไปจะดึงโพสต์ที่ค้างให้เอง (ย้อนได้ไม่เกิน 7 วัน)";
+  }
+  if (isXTokenError(entry)) {
+    return "X API ไม่รับ Bearer Token (ผิด / ถูกยกเลิก / ยังไม่ได้ตั้ง)\n" +
+      "สร้าง token ใหม่ที่ https://console.x.com แล้วตั้ง secret X_API_BEARER_TOKEN ใน Supabase";
+  }
 
   if (status === "error") {
     if (source === "edge-x-live-covers") {
@@ -231,7 +261,11 @@ function codeDetail(entry: DiscordJobAlertInput): string {
 export function buildDiscordJobPayload(entry: DiscordJobAlertInput) {
   const status = String(entry.status || "success");
   const color = STATUS_COLOR[status] ?? 0x5865f2;
-  const title = titleFor(entry.source, status);
+  const title = isXCreditError(entry)
+    ? "💳 X API · เครดิตหมด | Out of Credits"
+    : isXTokenError(entry)
+      ? "🔑 X API · Token ใช้ไม่ได้ | Invalid Token"
+      : titleFor(entry.source, status);
   const summary = humanSummary(entry);
   const detail = codeDetail(entry);
   const when = bangkokNow();

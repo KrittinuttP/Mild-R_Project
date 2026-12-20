@@ -34,6 +34,10 @@ const MAX_PAGES = 3;
  */
 const SEARCH_CATCHUP_SECONDS = 24 * 60 * 60;
 const SEARCH_CATCHUP_UTC_HOUR = 17; // 00:00 Asia/Bangkok
+/** Runs are every 30 min; only the first half hour of that UTC hour is the (single) daily catch-up. */
+function isCatchupRun(now: Date): boolean {
+  return now.getUTCHours() === SEARCH_CATCHUP_UTC_HOUR && now.getUTCMinutes() < 30;
+}
 const SEARCH_FULL_PAGE = X_PAGE_SIZE;
 /**
  * Timeline fallback (up to 100 post reads) only runs in the daily catch-up, so a broken
@@ -1069,7 +1073,7 @@ async function runIncremental() {
 
   const now = new Date();
   const nowUnix = Math.floor(now.getTime() / 1000);
-  const catchup = now.getUTCHours() === SEARCH_CATCHUP_UTC_HOUR;
+  const catchup = isCatchupRun(now);
   let searchError: string | null = null;
   let timelineReason: "empty_db" | "search_error" | "stale_72h" | null = null;
   let searchMissed = 0;
@@ -1299,7 +1303,7 @@ async function runLuminaIncremental() {
   const seeding = latest == null;
   const now = new Date();
   const nowUnix = Math.floor(now.getTime() / 1000);
-  const catchup = !seeding && now.getUTCHours() === SEARCH_CATCHUP_UTC_HOUR;
+  const catchup = !seeding && isCatchupRun(now);
   const since = seeding
     ? nowUnix - LUMINA_SEED_DAYS * 24 * 60 * 60
     : catchup
@@ -1625,7 +1629,7 @@ Deno.serve(async (req) => {
       await writeSyncLog({
         source: "edge-lumina-incremental",
         status: result.upserted === 0 ? "skipped" : "success",
-        message: `Lumina [${result.seeding ? "seed" : "search"}] upserted ${result.upserted} (new ${result.newCount}, schedule ${result.scheduleCount}, related ${result.relatedCount}, stop=${result.stoppedReason}) · Discord ${a.mode}: sent ${a.sent}, dry ${a.dryRun}, seeded ${a.seeded}, no room ${a.noRoom}, failed ${a.failed} · ~${result.creditsUsed} post reads`,
+        message: `Lumina [${result.seeding ? "seed" : "search"}] upserted ${result.upserted} (new ${result.newCount}, schedule ${result.scheduleCount}, related ${result.relatedCount}, stop=${result.stoppedReason}) · Discord ${a.mode}: sent ${a.sent}, dry ${a.dryRun}, seeded ${a.seeded}, no room ${a.noRoom}, failed ${a.failed}, held ${a.held} · ~${result.creditsUsed} post reads`,
         saved_count: result.upserted,
         meta: result,
       });

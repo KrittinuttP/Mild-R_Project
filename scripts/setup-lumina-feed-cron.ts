@@ -1,14 +1,14 @@
 /**
- * Schedule the Lumina X feed sync: every 2 hours at :30, 08:30–00:30 Bangkok (9 runs a day;
- * nothing 01:00–08:00). Mild-R x-feed stays hourly at :00. pg_cron uses UTC: 01:30–17:30 UTC.
- * 17:30 UTC (00:30 Bangkok) is also the daily 24 h catch-up run in x-feed-sync.
+ * Schedule the Lumina X feed sync: every 30 minutes at :15 and :45, all day (Mild-R x-feed runs at
+ * :00 / :30). The site updates at night too; Discord fan rooms stay quiet 01:00–08:00 Bangkok
+ * (see _shared/x-post-discord.ts). 17:15 UTC (00:15 Bangkok) is the daily 24 h catch-up run.
  *   npx tsx --env-file=.env scripts/setup-lumina-feed-cron.ts
  * Discord sending stays in trial mode until LUMINA_DISCORD_MODE=live is set as a Supabase secret.
  */
 import pg from "pg";
 
 const JOB_NAME = "run-lumina-x-incremental";
-const SCHEDULE = "30 1-17/2 * * *";
+const SCHEDULE = "15,45 * * * *";
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL?.trim();
