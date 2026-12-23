@@ -716,27 +716,36 @@ async function loadGuestChannelIds(): Promise<string[]> {
     PIXELA_OFFICIAL_CHANNEL_ID,
   ]);
 
-  const { data, error } = await supabase
-    .from("mild_r_live_streams")
-    .select("channel_id")
-    .eq("is_own_channel", false)
-    .not("channel_id", "is", null)
-    .limit(100);
+  // One row per live, not per channel, so read every page or some channels go missing.
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from("mild_r_live_streams")
+      .select("channel_id")
+      .eq("is_own_channel", false)
+      .not("channel_id", "is", null)
+      .order("video_id")
+      .range(offset, offset + pageSize - 1);
 
-  if (error) {
-    console.error("guest channel lookup:", error.message);
-  } else {
+    if (error) {
+      console.error("guest channel lookup:", error.message);
+      break;
+    }
     for (const row of data || []) {
       if (row.channel_id) ids.add(row.channel_id as string);
     }
+    if ((data?.length ?? 0) < pageSize) break;
   }
 
   ids.delete(MAIN_CHANNEL_ID);
   return [...ids];
 }
 
-/** Poll recent uploads on Lumina master list (+ learned guests). */
-async function checkGuestChannelPlaylists() {
+/**
+ * Poll recent uploads on Lumina master list (+ learned guests).
+ * `livesOnly` (action "guest-live") skips clips; they stay on the 6-hourly "search" round.
+ */
+async function checkGuestChannelPlaylists({ livesOnly = false } = {}) {
   console.log(
     `▶️ [Step 2b] กำลังเช็ค playlist จาก master Lumina (${LUMINA_RELATED_CHANNEL_IDS.length} ช่อง)...`
   );
@@ -749,18 +758,52 @@ async function checkGuestChannelPlaylists() {
   }
 
   const unique = [...new Set(videoIds)];
+  if (livesOnly && unique.length === 0) {
+    // Playlist errors are only logged per channel; all of them empty means quota or key trouble.
+    throw new Error(`guest-live: no videos from ${channelIds.length} channels`);
+  }
   const { lives, uploads } = await getVideoDetails(unique);
   const guestCollabs = lives.filter(
     (row) => !row.is_own_channel && liveIsMildRCollab(row)
   );
   await saveToDatabase(guestCollabs);
-  const videos = await saveUploads(uploads.filter(mentionsMildRVideo));
+  const videos = livesOnly
+    ? 0
+    : await saveUploads(uploads.filter(mentionsMildRVideo));
   return {
     channels: channelIds.length,
     master: LUMINA_RELATED_CHANNEL_IDS.length,
     scanned: unique.length,
     saved: guestCollabs.length,
     videos,
+  };
+}
+
+/**
+ * Action "search-live": keyword search for upcoming + live streams on any channel (2 search.list calls).
+ * Clips and ended lives stay on the 6-hourly "search" round.
+ */
+async function searchRelatedLives() {
+  console.log("▶️ [search-live] กำลังค้นหาไลฟ์คอลแลปจากทุกช่อง...");
+  const [upcoming, live] = await Promise.all([
+    searchByEventType("upcoming"),
+    searchByEventType("live"),
+  ]);
+  const videoIds = [
+    ...new Set(
+      [...(upcoming.items || []), ...(live.items || [])]
+        .map((item: { id?: { videoId?: string } }) => item.id?.videoId)
+        .filter(Boolean) as string[]
+    ),
+  ];
+  const { lives } = await getVideoDetails(videoIds);
+  const kept = lives.filter(isMildRLive);
+  await saveToDatabase(kept);
+  return {
+    saved: kept.length,
+    scanned: videoIds.length,
+    upcoming: upcoming.items?.length ?? 0,
+    live: live.items?.length ?? 0,
   };
 }
 
@@ -1174,6 +1217,9 @@ async function writeSyncLog(entry: {
   await notifyJobDiscord(entry);
 }
 
+const INVALID_ACTION_MESSAGE =
+  'Invalid action. Use "main", "search", "guest-live", "search-live", "refresh", or "monitor".';
+
 Deno.serve(async (req) => {
   try {
     if (!YOUTUBE_API_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
@@ -1217,6 +1263,27 @@ Deno.serve(async (req) => {
       );
     }
 
+    if (action === "guest-live" || action === "search-live") {
+      const result =
+        action === "guest-live"
+          ? await checkGuestChannelPlaylists({ livesOnly: true })
+          : await searchRelatedLives();
+      await writeSyncLog({
+        source: `edge-${action}`,
+        status: result.saved === 0 ? "skipped" : "success",
+        message:
+          result.saved === 0
+            ? "No collab lives on other channels"
+            : `Collab lives saved ${result.saved} streams`,
+        saved_count: result.saved,
+        meta: result,
+      });
+      return new Response(
+        JSON.stringify({ success: true, task: action, ...result }),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     if (action === "refresh") {
       const result = await refreshRecentStreams();
       await writeSyncLog({
@@ -1255,12 +1322,12 @@ Deno.serve(async (req) => {
     await writeSyncLog({
       source: "edge-unknown",
       status: "error",
-      message: 'Invalid action. Use "main", "search", "refresh", or "monitor".',
+      message: INVALID_ACTION_MESSAGE,
     });
 
     return new Response(
       JSON.stringify({
-        error: 'Invalid action. Use "main", "search", "refresh", or "monitor".',
+        error: INVALID_ACTION_MESSAGE,
       }),
       { status: 400, headers: { "Content-Type": "application/json" } }
     );

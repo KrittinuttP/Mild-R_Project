@@ -4,6 +4,11 @@
  */
 import pg from "pg";
 
+/** Collab lives on known channels (Lumina + past guests); no search quota. Off the :00/:30 jobs to avoid double Discord alerts. */
+const GUEST_LIVE_CRON = "10,40 * * * *";
+// Collab lives on any channel, every 3 hours (BKK 01:20, 04:20, ... 19:20, 22:20); 2 of the 100 daily search.list calls per run.
+const SEARCH_LIVE_CRON = "20 */3 * * *";
+
 async function main() {
   const databaseUrl = process.env.DATABASE_URL?.trim();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -33,6 +38,20 @@ end $$;
 do $$
 begin
   perform cron.unschedule('run-youtube-step2-search');
+exception when others then
+  null;
+end $$;
+
+do $$
+begin
+  perform cron.unschedule('run-youtube-guest-live');
+exception when others then
+  null;
+end $$;
+
+do $$
+begin
+  perform cron.unschedule('run-youtube-search-live');
 exception when others then
   null;
 end $$;
@@ -79,6 +98,36 @@ select cron.schedule(
       'Authorization', ${pgClientLiteral(authHeader)}
     ),
     body := '{"action":"search"}'::jsonb
+  ) as request_id;
+  $cron$
+);
+
+select cron.schedule(
+  'run-youtube-guest-live',
+  '${GUEST_LIVE_CRON}',
+  $cron$
+  select net.http_post(
+    url := ${pgClientLiteral(fnUrl)},
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', ${pgClientLiteral(authHeader)}
+    ),
+    body := '{"action":"guest-live"}'::jsonb
+  ) as request_id;
+  $cron$
+);
+
+select cron.schedule(
+  'run-youtube-search-live',
+  '${SEARCH_LIVE_CRON}',
+  $cron$
+  select net.http_post(
+    url := ${pgClientLiteral(fnUrl)},
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', ${pgClientLiteral(authHeader)}
+    ),
+    body := '{"action":"search-live"}'::jsonb
   ) as request_id;
   $cron$
 );

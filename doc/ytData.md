@@ -125,6 +125,8 @@ Playlist poll วนจาก master list ของช่อง Lumina (World En
 
 - Step 1 `main` → `*/30 * * * *`
 - Step 2 `search` → `0 5,11,17,23 * * *` (ทุก 6 ชม. เริ่มเที่ยงคืน BKK)
+- `guest-live` → `10,40 * * * *` (ไลฟ์ collab จากช่องที่รู้จัก · ไม่ใช้โควตาค้นหา)
+- `search-live` → `20 */3 * * *` (ทุก 3 ชม. · ไลฟ์ collab จากทุกช่อง · ค้นหา 2 ครั้ง/รอบ)
 - Step 3 `refresh` → `0 * * * *` (ทุก 1 ชม.)
 
 ---

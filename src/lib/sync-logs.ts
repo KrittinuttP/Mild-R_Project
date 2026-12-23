@@ -109,6 +109,9 @@ export function summarizeLiveAgentRun(options: {
   };
 }
 
+/** Rounds that look for collabs on other channels. */
+const SEARCH_SOURCES = ["edge-search", "edge-guest-live", "edge-search-live"];
+
 function applySourceFilter(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   query: any,
@@ -119,12 +122,12 @@ function applySourceFilter(
     return query.eq("source", "edge-main");
   }
   if (tab === "search") {
-    return query.eq("source", "edge-search");
+    return query.in("source", SEARCH_SOURCES);
   }
   if (tab === "refresh") {
     return query.eq("source", "edge-refresh");
   }
-  return query.not("source", "in", "(edge-main,edge-search,edge-refresh)");
+  return query.not("source", "in", `(edge-main,${SEARCH_SOURCES.join(",")},edge-refresh)`);
 }
 
 export async function loadSyncLogs(
@@ -171,7 +174,7 @@ export function syncLogSourceTab(
   source: string
 ): Exclude<SyncLogSourceTab, "all"> {
   if (source === "edge-main") return "main";
-  if (source === "edge-search") return "search";
+  if (SEARCH_SOURCES.includes(source)) return "search";
   if (source === "edge-refresh") return "refresh";
   return "other";
 }

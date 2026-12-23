@@ -1,12 +1,12 @@
 /**
- * Invoke youtube-tracker Edge Function (main | search | refresh).
+ * Invoke youtube-tracker Edge Function (main | search | guest-live | search-live | refresh).
  *   npx tsx --env-file=.env.local scripts/run-youtube-tracker.ts refresh
  */
 const action = (process.argv[2] ?? "refresh").trim();
 
 async function main() {
-  if (!["main", "search", "refresh"].includes(action)) {
-    console.error('Usage: run-youtube-tracker.ts <main|search|refresh>');
+  if (!["main", "search", "guest-live", "search-live", "refresh"].includes(action)) {
+    console.error('Usage: run-youtube-tracker.ts <main|search|guest-live|search-live|refresh>');
     process.exit(1);
   }
 

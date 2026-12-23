@@ -106,7 +106,7 @@ function sourceBadgeClass(source: string) {
   if (source === "edge-main") {
     return "border-r-pri/40 bg-r-pri/12 text-r-text-2";
   }
-  if (source === "edge-search") {
+  if (["edge-search", "edge-guest-live", "edge-search-live"].includes(source)) {
     return "border-[#7eb6d4]/45 bg-[#7eb6d4]/12 text-[#b8d9ec]";
   }
   if (source === "edge-refresh") {

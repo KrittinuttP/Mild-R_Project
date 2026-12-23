@@ -53,6 +53,53 @@ select cron.schedule(
 
 do $$
 begin
+  perform cron.unschedule('run-youtube-guest-live');
+exception when others then
+  null;
+end $$;
+
+do $$
+begin
+  perform cron.unschedule('run-youtube-search-live');
+exception when others then
+  null;
+end $$;
+
+-- Collab lives on known channels (Lumina + past guests), every 30 min at :10/:40, away from the :00/:30 jobs
+select cron.schedule(
+  'run-youtube-guest-live',
+  '10,40 * * * *',
+  $$
+  select net.http_post(
+    url := 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/youtube-tracker',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer YOUR_SERVICE_ROLE_KEY'
+    ),
+    body := '{"action":"guest-live"}'::jsonb
+  ) as request_id;
+  $$
+);
+
+-- Collab lives on any channel (2 of 100 daily search.list calls per run), every 3 hours
+-- BKK 01:20 / 04:20 / 07:20 / 10:20 / 13:20 / 16:20 / 19:20 / 22:20
+select cron.schedule(
+  'run-youtube-search-live',
+  '20 */3 * * *',
+  $$
+  select net.http_post(
+    url := 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/youtube-tracker',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer YOUR_SERVICE_ROLE_KEY'
+    ),
+    body := '{"action":"search-live"}'::jsonb
+  ) as request_id;
+  $$
+);
+
+do $$
+begin
   perform cron.unschedule('run-youtube-step3-refresh');
 exception when others then
   null;
