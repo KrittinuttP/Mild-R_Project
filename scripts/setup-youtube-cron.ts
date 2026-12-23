@@ -4,10 +4,10 @@
  */
 import pg from "pg";
 
-/** Collab lives on known channels (Lumina + past guests); no search quota. Off the :00/:30 jobs to avoid double Discord alerts. */
-const GUEST_LIVE_CRON = "10,40 * * * *";
-// Collab lives on any channel, every 3 hours (BKK 01:20, 04:20, ... 19:20, 22:20); 2 of the 100 daily search.list calls per run.
-const SEARCH_LIVE_CRON = "20 */3 * * *";
+/** Collab lives on known channels (Lumina + past guests); no search quota. Away from the :00/:30 jobs. */
+const GUEST_LIVE_CRON = "12,42 * * * *";
+// Collab lives on any channel, every 3 hours (BKK 01:22, 04:22, ... 19:22, 22:22); 2 of the 100 daily search.list calls per run.
+const SEARCH_LIVE_CRON = "22 */3 * * *";
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL?.trim();
@@ -148,10 +148,10 @@ select cron.schedule(
   $cron$
 );
 
--- Live Discord alerts every 5 minutes
+-- Live Discord alerts every minute, so the 30 minute reminder lands on time
 select cron.schedule(
   'run-youtube-live-monitor',
-  '*/5 * * * *',
+  '* * * * *',
   $cron$
   select net.http_post(
     url := ${pgClientLiteral(fnUrl)},

@@ -65,10 +65,10 @@ exception when others then
   null;
 end $$;
 
--- Collab lives on known channels (Lumina + past guests), every 30 min at :10/:40, away from the :00/:30 jobs
+-- Collab lives on known channels (Lumina + past guests), every 30 min at :12/:42, away from the :00/:30 jobs
 select cron.schedule(
   'run-youtube-guest-live',
-  '10,40 * * * *',
+  '12,42 * * * *',
   $$
   select net.http_post(
     url := 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/youtube-tracker',
@@ -82,10 +82,10 @@ select cron.schedule(
 );
 
 -- Collab lives on any channel (2 of 100 daily search.list calls per run), every 3 hours
--- BKK 01:20 / 04:20 / 07:20 / 10:20 / 13:20 / 16:20 / 19:20 / 22:20
+-- BKK 01:22 / 04:22 / 07:22 / 10:22 / 13:22 / 16:22 / 19:22 / 22:22
 select cron.schedule(
   'run-youtube-search-live',
-  '20 */3 * * *',
+  '22 */3 * * *',
   $$
   select net.http_post(
     url := 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/youtube-tracker',
@@ -128,10 +128,10 @@ exception when others then
   null;
 end $$;
 
--- Live Discord alerts every 5 minutes
+-- Live Discord alerts every minute, so the 30 minute reminder lands on time
 select cron.schedule(
   'run-youtube-live-monitor',
-  '*/5 * * * *',
+  '* * * * *',
   $$
   select net.http_post(
     url := 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/youtube-tracker',

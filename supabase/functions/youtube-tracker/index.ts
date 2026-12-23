@@ -78,6 +78,9 @@ function redactSecrets(text: string): string {
 
 const SEARCH_KEYWORD = "@MildRWorldEnd";
 const REFRESH_LOOKBACK_DAYS = 30;
+/** Reminder before a live. It may be a few minutes late (missed cron run); after that it is skipped, not sent at the wrong time. */
+const REMINDER_MINUTES = 30;
+const REMINDER_GRACE_MINUTES = 3;
 /** Ignore tiny YouTube schedule jitter / half-hour snap noise */
 const RESCHEDULE_MIN_DELTA_MS = 2 * 60 * 1000;
 const COLLAB_TITLE_RE =
@@ -124,9 +127,6 @@ type StreamRow = {
   is_own_channel: boolean;
   is_collab: boolean;
   metadata: Record<string, unknown>;
-  notified_scheduled?: boolean;
-  notified_30min?: boolean;
-  notified_live?: boolean;
 };
 
 type ExistingStream = {
@@ -136,8 +136,6 @@ type ExistingStream = {
   scheduled_start: string | null;
   scheduled_start_first: string | null;
   actual_start: string | null;
-  notified_scheduled: boolean;
-  notified_30min: boolean;
   notified_live: boolean;
   metadata: Record<string, unknown> | null;
 };
@@ -184,7 +182,7 @@ async function saveToDatabase(streams: StreamRow[]) {
     const { data, error: lookupError } = await supabase
       .from("mild_r_live_streams")
       .select(
-        "video_id, views_on_end, likes_on_end, latest_likes, scheduled_start, scheduled_start_first, actual_start, notified_scheduled, notified_30min, notified_live, metadata"
+        "video_id, views_on_end, likes_on_end, latest_likes, scheduled_start, scheduled_start_first, actual_start, notified_live, metadata"
       )
       .in("video_id", chunk);
 
@@ -202,8 +200,6 @@ async function saveToDatabase(streams: StreamRow[]) {
         scheduled_start_first:
           (row.scheduled_start_first as string | null) ?? null,
         actual_start: (row.actual_start as string | null) ?? null,
-        notified_scheduled: Boolean(row.notified_scheduled),
-        notified_30min: Boolean(row.notified_30min),
         notified_live: Boolean(row.notified_live),
         metadata:
           row.metadata && typeof row.metadata === "object"
@@ -224,10 +220,12 @@ async function saveToDatabase(streams: StreamRow[]) {
     videoId: string;
   };
   const pendingAlerts: PendingLiveAlert[] = [];
+  const rescheduledIds: string[] = [];
 
   // - views_on_end / likes_on_end / scheduled_start_first: first-seen lock
   // - scheduled_start: refresh while not started; freeze once actual_start exists
   // - metadata: preserve custom flags like member, preview, etc.
+  // - notified_*: owned by monitorLiveNotifications, which can run at the same time, so never upserted here
   const merged = streams.map((row) => {
     const existing = existingById.get(row.video_id);
     const started =
@@ -236,10 +234,6 @@ async function saveToDatabase(streams: StreamRow[]) {
     const nextScheduled = started
       ? (existing?.scheduled_start ?? row.scheduled_start)
       : row.scheduled_start;
-
-    let notified_scheduled = existing?.notified_scheduled ?? false;
-    let notified_30min = existing?.notified_30min ?? false;
-    const notified_live = existing?.notified_live ?? false;
 
     const isReal = !row.video_id.startsWith("manual-");
     const cancelled = isCancelledMeta({
@@ -265,7 +259,6 @@ async function saveToDatabase(streams: StreamRow[]) {
           thumbnailUrl: row.thumbnail_url,
           videoId: row.video_id,
         });
-        notified_scheduled = true;
       } else {
         const delta = scheduleDeltaMs(
           existing.scheduled_start,
@@ -276,7 +269,7 @@ async function saveToDatabase(streams: StreamRow[]) {
           delta >= RESCHEDULE_MIN_DELTA_MS &&
           existing.scheduled_start &&
           nextScheduled &&
-          !notified_live
+          !existing.notified_live
         ) {
           pendingAlerts.push({
             kind: "rescheduled",
@@ -288,9 +281,7 @@ async function saveToDatabase(streams: StreamRow[]) {
             thumbnailUrl: row.thumbnail_url,
             videoId: row.video_id,
           });
-          // Allow a fresh 30-minute reminder against the new time
-          notified_30min = false;
-          notified_scheduled = true;
+          rescheduledIds.push(row.video_id);
         }
       }
     }
@@ -308,9 +299,6 @@ async function saveToDatabase(streams: StreamRow[]) {
         row.scheduled_start ??
         row.scheduled_start_first,
       scheduled_start: nextScheduled,
-      notified_scheduled,
-      notified_30min,
-      notified_live,
       metadata: {
         ...(existing?.metadata ?? {}),
         ...(row.metadata ?? {}),
@@ -336,6 +324,16 @@ async function saveToDatabase(streams: StreamRow[]) {
     console.log(
       `📢 Live Discord: ${pendingAlerts.length} schedule alert(s)`
     );
+  }
+
+  if (rescheduledIds.length > 0) {
+    // New start time: let the 30 minute reminder fire again.
+    const { error: resetError } = await supabase
+      .from("mild_r_live_streams")
+      .update({ notified_30min: false })
+      .in("video_id", rescheduledIds)
+      .eq("notified_live", false);
+    if (resetError) console.error("reset reminder:", resetError.message);
   }
 
   await removeMatchingPreviews(merged);
@@ -1036,7 +1034,7 @@ async function fetchStreamingStatus(videoIds: string[]): Promise<
 
 /**
  * Fan live alerts — performance-first:
- * - 30min: DB clock only (0 YouTube quota)
+ * - 30 minutes before: DB clock only (0 YouTube quota); cron runs every minute so it lands on time
  * - LIVE: if actual_start already in DB → notify without API
  * - else videos.list only for due candidates in a tight window
  */
@@ -1071,34 +1069,31 @@ async function monitorLiveNotifications() {
 
   // —— 30 minutes before (DB only) ——
   for (const row of candidates) {
-    if (row.notified_30min) continue;
-    if (!row.scheduled_start) continue;
-    const startMs = new Date(row.scheduled_start).getTime();
-    if (!Number.isFinite(startMs)) continue;
-    const diffMins = (startMs - now) / 60000;
-    if (diffMins <= 30 && diffMins > 0) {
-      const videoUrl =
-        row.url || `https://www.youtube.com/watch?v=${row.video_id}`;
-      await notifyLiveDiscord({
-        kind: "soon_30min",
-        title: row.title || row.video_id,
-        videoUrl,
-        scheduledStart: row.scheduled_start,
-        channelName: row.channel_name,
-        thumbnailUrl: row.thumbnail_cached_url || row.thumbnail_url,
-        videoId: row.video_id,
-      });
-      const { error: updErr } = await supabase
-        .from("mild_r_live_streams")
-        .update({ notified_30min: true })
-        .eq("video_id", row.video_id);
-      if (updErr) {
-        console.error("notify_30min update", row.video_id, updErr.message);
-        continue;
-      }
-      row.notified_30min = true;
-      notified30 += 1;
+    if (row.notified_30min || !row.scheduled_start || row.actual_start) continue;
+    const minutesLeft = (new Date(row.scheduled_start).getTime() - now) / 60000;
+    const due =
+      minutesLeft <= REMINDER_MINUTES &&
+      minutesLeft > REMINDER_MINUTES - REMINDER_GRACE_MINUTES;
+    if (!due) continue;
+
+    await notifyLiveDiscord({
+      kind: "soon_30min",
+      title: row.title || row.video_id,
+      videoUrl: row.url || `https://www.youtube.com/watch?v=${row.video_id}`,
+      scheduledStart: row.scheduled_start,
+      channelName: row.channel_name,
+      thumbnailUrl: row.thumbnail_cached_url || row.thumbnail_url,
+      videoId: row.video_id,
+    });
+    const { error: updErr } = await supabase
+      .from("mild_r_live_streams")
+      .update({ notified_30min: true })
+      .eq("video_id", row.video_id);
+    if (updErr) {
+      console.error("notify_30min update", row.video_id, updErr.message);
+      continue;
     }
+    notified30 += 1;
   }
 
   // —— LIVE: already have actual_start in DB ——
@@ -1303,7 +1298,7 @@ Deno.serve(async (req) => {
 
     if (action === "monitor") {
       const result = await monitorLiveNotifications();
-      // Quiet when nothing to alert — avoid ops Discord spam every 5 min
+      // Quiet when nothing to alert — avoid ops Discord spam every minute
       if (!result.skipped) {
         await writeSyncLog({
           source: "edge-live-monitor",

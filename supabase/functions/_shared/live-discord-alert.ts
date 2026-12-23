@@ -2,8 +2,8 @@
  * Fan-facing Discord alerts for upcoming / live streams.
  * Channels:
  *   LIVE_DISCORD_WEBHOOK_URL (falls back to Live_DISCORD_WEBHOOK_URL) — the original live channel.
- *   LIVE_DISCORD_HONEY_WEBHOOK_URL — a second channel; each message there pings the role in
- *   LIVE_DISCORD_HONEY_ROLE_ID (@ฮันนี่).
+ *   LIVE_DISCORD_HONEY_WEBHOOK_URL — a second channel; LIVE NOW messages there ping the role in
+ *   LIVE_DISCORD_HONEY_ROLE_ID (@ฮันนี่), other kinds are posted without a ping (Mos, 23 Dec 2026).
  * Schedule alerts (new / moved) also link the fan site's live schedule (LIVE_SCHEDULE_PAGE_URL).
  * Separate from ops job alerts (DISCORD_WEBHOOK_URL). When the @ฮันนี่ channel fails, the ops
  * channel gets an error alert; failures never go to the live channels themselves.
@@ -66,6 +66,14 @@ const TITLES: Record<LiveDiscordAlertKind, string> = {
   live_now: "🔴 LIVE NOW · การถ่ายทอดสดเริ่มต้นแล้ว!",
 };
 
+/** "Starting soon" shows the real minutes left: a late run can have a little less than 30. */
+function titleFor(entry: LiveDiscordAlertInput): string {
+  if (entry.kind !== "soon_30min" || !entry.scheduledStart) return TITLES[entry.kind];
+  const minutes = Math.round((new Date(entry.scheduledStart).getTime() - Date.now()) / 60000);
+  if (!Number.isFinite(minutes)) return TITLES[entry.kind];
+  return `⏰ เตรียมรับชม · ไลฟ์จะเริ่มในอีก ~${Math.max(1, minutes)} นาที`;
+}
+
 /** Live schedule on the fan site, linked from schedule alerts (new / moved). */
 const DEFAULT_SCHEDULE_PAGE_URL = "https://www.mildhoneycomb.com/live#this-week";
 
@@ -77,7 +85,7 @@ type LiveWebhookTarget = {
   /** Shown in logs instead of the URL. */
   label: string;
   url: string;
-  /** Role pinged at the top of every message to this channel. */
+  /** Role pinged at the top of LIVE NOW messages to this channel. */
   roleId?: string;
 };
 
@@ -155,7 +163,7 @@ export function buildLiveDiscordPayload(
 
   const coverUrl = resolveLiveCoverUrl(entry);
   const embed: Record<string, unknown> = {
-    title: TITLES[entry.kind],
+    title: titleFor(entry),
     description: lines.join("\n"),
     color: COLORS[entry.kind],
     timestamp: new Date().toISOString(),
@@ -216,7 +224,14 @@ export async function notifyLiveDiscord(entry: LiveDiscordAlertInput): Promise<b
   }
 
   const results = await Promise.all(
-    targets.map((target) => postLiveWebhook(target, buildLiveDiscordPayload(entry, { mentionRoleId: target.roleId })))
+    targets.map((target) =>
+      postLiveWebhook(
+        target,
+        buildLiveDiscordPayload(entry, {
+          mentionRoleId: entry.kind === "live_now" ? target.roleId : undefined,
+        })
+      )
+    )
   );
 
   // @ฮันนี่ channel down → tell the ops channel (DISCORD_WEBHOOK_URL), never the live channels.
