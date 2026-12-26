@@ -372,7 +372,7 @@ export function normalizeManualItems(raw: unknown[]): LiveAgentManualItem[] {
   return out;
 }
 
-async function fetchImageAsBase64(imageUrl: string): Promise<{
+export async function fetchImageAsBase64(imageUrl: string): Promise<{
   mimeType: string;
   data: string;
 }> {
@@ -387,7 +387,7 @@ async function fetchImageAsBase64(imageUrl: string): Promise<{
 }
 
 /** Google AI Studio only (free-tier friendly). Never uses Vertex AI. */
-async function generateWithGeminiApiKey(options: {
+export async function generateWithGeminiApiKey(options: {
   prompt: string;
   mimeType: string;
   imageBase64: string;

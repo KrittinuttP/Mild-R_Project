@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { fillHostLiveTitles } from "@/lib/host-live-titles";
 import { hasLiveAgentSecret } from "@/lib/live-agent-auth";
 import {
   loadPendingLiveSchedules,
@@ -28,6 +29,20 @@ type RunBody = {
   /** Retry cron: no sync log when nothing is pending / due. */
   quietWhenIdle?: unknown;
 };
+
+/** "ไปช่อง X" → the live's real title from X's poster. A nice-to-have: it never fails the run. */
+async function fillGuestTitles(supabase: ReturnType<typeof createAdminClient>) {
+  if (!process.env.GEMINI_API_KEY?.trim()) return;
+  try {
+    for (const r of await fillHostLiveTitles(supabase)) {
+      console.log(
+        `[live-agent] host title: ${r.from} → ${r.to ?? `unchanged (${redactAgentSecrets(r.reason ?? "")})`}`
+      );
+    }
+  } catch (err) {
+    console.error("[live-agent] host titles:", err);
+  }
+}
 
 export async function POST(request: Request) {
   if (!hasLiveAgentSecret(request)) {
@@ -69,6 +84,8 @@ export async function POST(request: Request) {
     const rows = await loadPendingLiveSchedules(supabase, { limit, tweetId });
 
     if (rows.length === 0) {
+      // Only on runs with no poster to read, to stay inside maxDuration.
+      if (!dryRun && !tweetId) await fillGuestTitles(supabase);
       if (!quietWhenIdle) {
         await writeSyncLog(
           summarizeLiveAgentRun({

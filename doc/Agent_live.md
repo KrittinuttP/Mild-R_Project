@@ -86,6 +86,18 @@ Production env ที่ต้องมีบน Next host:
 - ต้องรัน `npm run db:migrate:x-live-source -- --yes` **ก่อน** deploy
 - ถ้า Lumina เปลี่ยนแบบรูป แก้ค่าคงที่ด้านบนของ `src/lib/world-end-schedule.ts`
 
+## ชื่อไลฟ์บนช่องคนอื่น ("ไปช่อง X")
+
+ตารางของ Mild-R บอกแค่ "ไปช่อง X" · ชื่อจริงอยู่ในตารางรวมของ gen เจ้าบ้าน (World End, Mutelu, First Myth, Muse) ซึ่งทุกคนอยู่แถวเดิมทุกสัปดาห์
+
+1. รอบ `:05` ที่ไม่มีตารางให้อ่าน → หา preview ที่ยังไม่ถึงเวลา ไม่ใช่ช่องตัวเอง และชื่อขึ้นต้นด้วย "ไปช่อง"
+2. ตัดรูปเหลือวันที่บนหัวตาราง + **ช่องของเจ้าบ้านในวันนั้นช่องเดียว** แล้วให้ Gemini อ่าน (ไม่เกิน 2 ช่องต่อรอบ)
+3. สัปดาห์ตรง และเวลาห่างไม่เกิน 30 นาที → เปลี่ยน `title` (ชื่อเดิมเก็บใน `metadata.poster_title`) · ไม่ตรงหรืออ่านไม่ได้ → คงชื่อเดิม ลองไม่เกิน 3 ครั้งต่อรูป
+4. ไลฟ์จริงบน YouTube มา → แทนที่ทั้งรายการเหมือนเดิม
+
+- ตรวจโดยไม่เขียนข้อมูล: `npm run check:host-titles` หรือ `-- --host=Eveshaiah` (อ่านทั้งสัปดาห์ของคนนั้น)
+- ถ้า Lumina เปลี่ยนแบบรูปหรือสลับแถว แก้ `POSTER_LAYOUTS` ใน `src/lib/host-live-titles.ts`
+
 ## แหล่งรูป
 
 1. X sync → `x_posts` + cache รูป  
@@ -107,6 +119,7 @@ Agent เลือก `status=pending` เรียง `posted_at` ใหม่�
 | `src/app/api/live/agent/run/route.ts` | HTTP entry สำหรับ cron |
 | `src/lib/x-live-schedules.ts` | ensure แถวตาราง |
 | `src/lib/world-end-schedule.ts` | ตาราง World End: ตัดแถว Mild-R + ข้อมูลชั่วคราว |
+| `src/lib/host-live-titles.ts` | ชื่อไลฟ์บนช่องคนอื่นจากตารางรวมของเจ้าบ้าน |
 | `scripts/run-live-schedule-agent.ts` | CLI |
 | `scripts/setup-live-agent-cron.ts` | ตั้ง pg_cron |
 | `supabase/migrations/20260919180000_x_live_schedules.sql` | Schema |
