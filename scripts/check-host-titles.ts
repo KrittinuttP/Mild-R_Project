@@ -1,8 +1,8 @@
 /**
- * Read-only check: titles for "ไปช่อง X" lives, read from the host's row on their gen's poster.
- * Never writes to the database. Uses 1 Gemini call per cell.
+ * Read-only check of what the other gens' posters add: titles for "ไปช่อง X" lives, and guests on
+ * Mild-R's own channel. Never writes to the database. Uses 1 Gemini call per live or cell.
  *
- *   npm run check:host-titles                      # what the agent would change right now (max 2)
+ *   npm run check:host-titles                      # what the agent would change right now
  *   npm run check:host-titles -- --host=Eveshaiah  # that talent's whole week, to compare by eye
  */
 import { createClient } from "@supabase/supabase-js";
@@ -11,6 +11,7 @@ import {
   fillHostLiveTitles,
   findHostSeat,
   loadHostPosters,
+  markOwnChannelCollabs,
   readHostCell,
 } from "../src/lib/host-live-titles";
 import { redactAgentSecrets } from "../src/lib/live-schedule-agent";
@@ -35,7 +36,21 @@ async function main() {
     for (const r of results) {
       console.log(`${r.from} → ${r.to ?? `(unchanged: ${redactAgentSecrets(r.reason ?? "")})`}`);
     }
-    console.log(results.length ? "\nPASS · nothing was saved" : "PASS · no upcoming live to fill");
+    if (results.length === 0) console.log("No upcoming live on another channel to fill");
+
+    const checks = await markOwnChannelCollabs(supabase, { dryRun: true });
+    for (const c of checks) {
+      const found = c.error
+        ? `FAIL · ${redactAgentSecrets(c.error)}`
+        : c.guests.length
+          ? `collab with ${c.guests.join(", ")}`
+          : "solo";
+      console.log(`${c.title} → ${found}`);
+    }
+    if (checks.length === 0) console.log("No upcoming solo live to check for guests");
+    const failed = checks.some((c) => c.error);
+    console.log(failed ? "\nFAIL · see above" : "\nPASS · nothing was saved");
+    if (failed) process.exitCode = 1;
     return;
   }
 

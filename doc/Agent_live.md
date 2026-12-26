@@ -95,6 +95,14 @@ Production env ที่ต้องมีบน Next host:
 3. สัปดาห์ตรง และเวลาห่างไม่เกิน 30 นาที → เปลี่ยน `title` (ชื่อเดิมเก็บใน `metadata.poster_title`) · ไม่ตรงหรืออ่านไม่ได้ → คงชื่อเดิม ลองไม่เกิน 3 ครั้งต่อรูป
 4. ไลฟ์จริงบน YouTube มา → แทนที่ทั้งรายการเหมือนเดิม
 
+### Collab บนช่อง Mild-R
+
+ตารางของ Mild-R วาดแค่หน้าแขกรับเชิญ ไม่มีชื่อ · แต่ตารางของแขกเขียนว่า "ไปช่อง MildR"
+
+1. รอบ `:05` เดียวกัน → หา preview บนช่องตัวเองที่ยังเป็น solo (ไม่รวม MEMBER) แล้วอ่านช่องวันนั้นของทุกคนในทุก gen (1 ภาพต่อไลฟ์)
+2. มีคนไป Mild-R และเวลาห่างไม่เกิน 30 นาที → `is_collab = true` และเก็บชื่อใน `metadata.guests`
+3. ตรวจซ้ำเมื่อมีตาราง gen อื่นโพสต์เพิ่ม หรือตารางเดี่ยวมาแทนแถวเดิม · แขกนอก 4 gen นี้ระบบยังไม่รู้
+
 - ตรวจโดยไม่เขียนข้อมูล: `npm run check:host-titles` หรือ `-- --host=Eveshaiah` (อ่านทั้งสัปดาห์ของคนนั้น)
 - ถ้า Lumina เปลี่ยนแบบรูปหรือสลับแถว แก้ `POSTER_LAYOUTS` ใน `src/lib/host-live-titles.ts`
 
@@ -119,7 +127,7 @@ Agent เลือก `status=pending` เรียง `posted_at` ใหม่�
 | `src/app/api/live/agent/run/route.ts` | HTTP entry สำหรับ cron |
 | `src/lib/x-live-schedules.ts` | ensure แถวตาราง |
 | `src/lib/world-end-schedule.ts` | ตาราง World End: ตัดแถว Mild-R + ข้อมูลชั่วคราว |
-| `src/lib/host-live-titles.ts` | ชื่อไลฟ์บนช่องคนอื่นจากตารางรวมของเจ้าบ้าน |
+| `src/lib/host-live-titles.ts` | ชื่อไลฟ์บนช่องคนอื่น + แขกบนช่อง Mild-R จากตารางรวมของ gen อื่น |
 | `scripts/run-live-schedule-agent.ts` | CLI |
 | `scripts/setup-live-agent-cron.ts` | ตั้ง pg_cron |
 | `supabase/migrations/20260919180000_x_live_schedules.sql` | Schema |

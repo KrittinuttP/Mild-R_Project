@@ -17,6 +17,7 @@ import {
   rowScheduleIso,
   type PreviewLikeRow,
 } from "@/lib/live-preview-match";
+import { classifyLiveOwnership, MILD_R_CHANNEL_ID } from "@/lib/live-stream-classify";
 import { scheduleWeekStartFromPostedAt } from "@/lib/x-live-schedules";
 
 export const WORLD_END_SOURCE = "world_end";
@@ -206,7 +207,8 @@ export function parseWorldEndRow(
         time,
         date: weekStart,
         own,
-        collab: !own,
+        // Guests drawn as faces only are found later, from their own posters (host-live-titles.ts).
+        collab: !own || classifyLiveOwnership(MILD_R_CHANNEL_ID, String(live.title)).is_collab,
       };
     });
 }

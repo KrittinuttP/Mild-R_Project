@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { fillHostLiveTitles } from "@/lib/host-live-titles";
+import { fillHostLiveTitles, markOwnChannelCollabs } from "@/lib/host-live-titles";
 import { hasLiveAgentSecret } from "@/lib/live-agent-auth";
 import {
   loadPendingLiveSchedules,
@@ -30,9 +30,22 @@ type RunBody = {
   quietWhenIdle?: unknown;
 };
 
-/** "ไปช่อง X" → the live's real title from X's poster. A nice-to-have: it never fails the run. */
-async function fillGuestTitles(supabase: ReturnType<typeof createAdminClient>) {
+/**
+ * What the other gens' posters add: the real title of "ไปช่อง X" lives, and which lives on Mild-R's
+ * channel are collabs. A nice-to-have: it never fails the run.
+ */
+async function readOtherGenPosters(supabase: ReturnType<typeof createAdminClient>) {
   if (!process.env.GEMINI_API_KEY?.trim()) return;
+  try {
+    for (const r of await markOwnChannelCollabs(supabase)) {
+      const found = r.error
+        ? `failed (${redactAgentSecrets(r.error)})`
+        : r.guests.join(", ") || "no guests";
+      console.log(`[live-agent] guests: ${r.title} → ${found}`);
+    }
+  } catch (err) {
+    console.error("[live-agent] guests:", err);
+  }
   try {
     for (const r of await fillHostLiveTitles(supabase)) {
       console.log(
@@ -85,7 +98,7 @@ export async function POST(request: Request) {
 
     if (rows.length === 0) {
       // Only on runs with no poster to read, to stay inside maxDuration.
-      if (!dryRun && !tweetId) await fillGuestTitles(supabase);
+      if (!dryRun && !tweetId) await readOtherGenPosters(supabase);
       if (!quietWhenIdle) {
         await writeSyncLog(
           summarizeLiveAgentRun({

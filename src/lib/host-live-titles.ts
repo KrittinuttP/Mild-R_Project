@@ -1,10 +1,12 @@
 /**
- * Titles for lives on another channel. Mild-R's posters only say "ไปช่อง X" for those, but the host's
- * own gen has a combined poster (Lumina's X) with the real title in the host's row. While YouTube has
- * no waiting room yet, the preview gets that title; the real live still replaces the whole row.
+ * What the other gens' combined posters (Lumina's X) add to Mild-R's previews, while YouTube has no
+ * waiting room yet. The real live still replaces the whole row.
+ *  - Lives on another channel: her posters only say "ไปช่อง X"; the title is in the host's cell.
+ *  - Lives on her own channel: her posters only draw the guests' faces, but each guest's cell says
+ *    "ไปช่อง MildR", so the live is a collab.
  *
- * Each gen's poster has a fixed layout and a fixed row per talent, so only one cell is cropped and
- * read. The title is used only when the week and the start time in the picture both match.
+ * Each gen's poster has a fixed layout and a fixed row per talent, so only the needed cells are
+ * cropped and read. An answer counts only when the start time in the cell matches the preview.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import sharp from "sharp";
@@ -29,6 +31,8 @@ const LOOKBACK_DAYS = 8;
 const MAX_READS_PER_RUN = 2;
 const MAX_ATTEMPTS = 3;
 const TIME_TOLERANCE_MS = 30 * 60 * 1000;
+/** Own-channel lives checked for guests per run, one read each, all at once (one week has 7 days) */
+const MAX_GUEST_CHECKS_PER_RUN = 7;
 
 /** What Mild-R's posters print when she is a guest. */
 const PLACEHOLDER = "ไปช่อง";
@@ -228,8 +232,21 @@ export async function loadHostPosters(
   });
 }
 
-type GuestPreview = PreviewLikeRow & { title: string };
+type PreviewRow = PreviewLikeRow & { title: string };
 type HostTitleNote = { tweet_id?: string; attempts?: number };
+type GuestCheckNote = { posters?: string; attempts?: number; done?: boolean };
+
+/** Weekday (0 = Sunday) and the Sunday of a YYYY-MM-DD date. */
+function weekOf(date: string): { weekday: number; weekStart: string } {
+  const ms = Date.parse(`${date}T00:00:00Z`);
+  const weekday = new Date(ms).getUTCDay();
+  return { weekday, weekStart: new Date(ms - weekday * DAY_MS).toISOString().slice(0, 10) };
+}
+
+function startsAt(row: PreviewLikeRow, date: string, time: string): boolean {
+  const startMs = Date.parse(`${date}T${time}:00+07:00`);
+  return Math.abs(startMs - parseScheduleMs(rowScheduleIso(row))) <= TIME_TOLERANCE_MS;
+}
 
 export type HostTitleResult = {
   video_id: string;
@@ -260,7 +277,7 @@ export async function fillHostLiveTitles(
     .order("scheduled_start");
   if (error) throw error;
 
-  const guests = ((data ?? []) as GuestPreview[]).filter(
+  const guests = ((data ?? []) as PreviewRow[]).filter(
     (row) => isUnlinkedPreview(row) && !isCancelledPreview(row)
   );
   if (guests.length === 0) return [];
@@ -272,10 +289,7 @@ export async function fillHostLiveTitles(
     const seat = findHostSeat(row.channel_id);
     const date = previewLocalDate(row);
     if (!seat || !date) continue;
-    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-    const weekStart = new Date(Date.parse(`${date}T00:00:00Z`) - weekday * DAY_MS)
-      .toISOString()
-      .slice(0, 10);
+    const { weekday, weekStart } = weekOf(date);
     const poster = posters.find((p) => p.group === seat.group && p.weekStart === weekStart);
     if (!poster) continue;
 
@@ -291,13 +305,10 @@ export async function fillHostLiveTitles(
         reason = "no live in the host's cell";
       } else if (cell.title.startsWith(PLACEHOLDER)) {
         reason = `the host goes to another channel (${cell.title})`;
+      } else if (!startsAt(row, date, cell.time)) {
+        reason = `the host's live is at ${cell.time}`;
       } else {
-        const startMs = Date.parse(`${date}T${cell.time}:00+07:00`);
-        if (Math.abs(startMs - parseScheduleMs(rowScheduleIso(row))) > TIME_TOLERANCE_MS) {
-          reason = `the host's live is at ${cell.time}`;
-        } else {
-          title = cell.title;
-        }
+        title = cell.title;
       }
     } catch (err) {
       reason = err instanceof Error ? err.message : String(err);
@@ -321,4 +332,206 @@ export async function fillHostLiveTitles(
     if (updateError) throw updateError;
   }
   return results;
+}
+
+/** Cell size in the picture of one day across all gens */
+const GRID_CELL = { width: 400, height: 280 };
+
+type DecodedPoster = { group: string; data: Buffer; width: number; height: number };
+
+async function decodePoster(poster: HostPoster): Promise<DecodedPoster> {
+  const image = await fetchImageAsBase64(poster.imageUrl);
+  const { data, info } = await sharp(Buffer.from(image.data, "base64"))
+    .removeAlpha()
+    .toColourspace("srgb")
+    .resize({ width: LAYOUT_WIDTH })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  if (Math.abs(info.width / info.height - POSTER_ASPECT) > 0.02) {
+    throw new Error(`${poster.group} poster layout changed: ${info.width}x${info.height}`);
+  }
+  return { group: poster.group, data, width: info.width, height: info.height };
+}
+
+/** Everyone but Mild-R, top row down. */
+function guestSeats(group: string): { host: string; row: number }[] {
+  return POSTER_LAYOUTS[group].hosts
+    .map((host, row) => ({ host, row }))
+    .filter(({ host }) => host !== "Mild-R");
+}
+
+/** One weekday as a grid: one line per poster, one cell per talent. */
+export async function cropGuestGrid(posters: DecodedPoster[], weekday: number): Promise<Buffer> {
+  const layers = await Promise.all(
+    posters.flatMap(({ group, data, width, height }, line) => {
+      const { cell, rowTops } = POSTER_LAYOUTS[group];
+      return guestSeats(group).map(async ({ row }, column) => ({
+        input: await sharp(data, { raw: { width, height, channels: 3 } })
+          .extract({
+            left: Math.round(cell.left + weekday * cell.step),
+            top: rowTops[row],
+            width: cell.width,
+            height: cell.height,
+          })
+          .resize({ ...GRID_CELL, fit: "contain", background: "#000" })
+          .png()
+          .toBuffer(),
+        left: column * GRID_CELL.width,
+        top: line * GRID_CELL.height,
+      }));
+    })
+  );
+  return sharp({
+    create: {
+      width: GRID_CELL.width * Math.max(...posters.map((p) => guestSeats(p.group).length)),
+      height: GRID_CELL.height * posters.length,
+      channels: 3,
+      background: "#000",
+    },
+  })
+    .composite(layers)
+    .png()
+    .toBuffer();
+}
+
+function buildGuestGridPrompt(posters: DecodedPoster[]): string {
+  const lines = posters
+    .map((p, i) => `line ${i + 1}: ${guestSeats(p.group).length} cells`)
+    .join(", ");
+  return `The image is a grid of cells cut from VTuber stream schedules. Each cell belongs to a different VTuber (${lines}).
+
+Read every cell, left to right, line by line:
+- "time": the start time printed in the cell, 24-hour "HH:mm" ("20.30" → "20:30"), or null when the cell says NO STREAM, No Stream or OFFLINE, or has no time.
+- "text": the text or game logo exactly as written, on one line, or null when there is none. Leave out the time, the MEMBER badge and the small pictures.
+
+Respond ONLY with JSON, no markdown: one array per line of the grid, with one object per cell, in order.
+{"lines": [[{"time": "21:00", "text": "…"}, {"time": null, "text": null}]]}`;
+}
+
+/** Model answer → talents whose cell says they go to Mild-R's channel, with the printed time. */
+export function parseGuestGrid(
+  text: string,
+  groups: string[]
+): { host: string; time: string }[] {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("Guest grid answer is not a JSON object");
+  const { lines } = JSON.parse(text.slice(start, end + 1)) as { lines?: unknown };
+  // A missing or extra cell would shift every name after it.
+  if (
+    !Array.isArray(lines) ||
+    lines.length !== groups.length ||
+    lines.some((line, i) => !Array.isArray(line) || line.length !== guestSeats(groups[i]).length)
+  ) {
+    throw new Error("Guest grid answer does not have one entry per cell");
+  }
+  return groups.flatMap((group, i) =>
+    guestSeats(group).flatMap(({ host }, column) => {
+      const cell = (lines[i][column] ?? {}) as { time?: unknown; text?: unknown };
+      const target = /^ไปช่อง\s*(.+)$/.exec(String(cell.text ?? "").trim())?.[1];
+      const time = String(cell.time ?? "").trim().replace(".", ":").padStart(5, "0");
+      if (!target || !resolveLuminaChannel(target)?.isMain) return [];
+      return /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? [{ host, time }] : [];
+    })
+  );
+}
+
+export type GuestCheckResult = {
+  video_id: string;
+  title: string;
+  /** Talents whose poster sends them to Mild-R's channel at that time */
+  guests: string[];
+  error?: string;
+};
+
+/**
+ * Mark upcoming lives on Mild-R's own channel as collabs when another talent's poster says
+ * "ไปช่อง MildR" that day. Each live is checked once per set of posters, so again when another
+ * gen posts, and again after Mild-R's own poster replaces the World End rows.
+ */
+export async function markOwnChannelCollabs(
+  supabase: SupabaseClient,
+  options: { dryRun?: boolean; now?: number } = {}
+): Promise<GuestCheckResult[]> {
+  const now = options.now ?? Date.now();
+  const { data, error } = await supabase
+    .from("mild_r_live_streams")
+    .select(
+      "video_id, title, channel_id, channel_name, source_title, is_own_channel, scheduled_start, scheduled_start_first, actual_start, actual_end, metadata"
+    )
+    .like("video_id", "manual-%")
+    .eq("is_own_channel", true)
+    .eq("is_collab", false)
+    .gte("scheduled_start", new Date(now).toISOString())
+    .order("scheduled_start");
+  if (error) throw error;
+
+  // MEMBER lives have no guests.
+  const lives = ((data ?? []) as PreviewRow[]).filter(
+    (row) => isUnlinkedPreview(row) && !isCancelledPreview(row) && row.metadata?.member !== true
+  );
+  if (lives.length === 0) return [];
+
+  const allPosters = await loadHostPosters(supabase, now);
+  const due = lives
+    .flatMap((row) => {
+      const date = previewLocalDate(row);
+      if (!date) return [];
+      const { weekday, weekStart } = weekOf(date);
+      const posters = Object.keys(POSTER_LAYOUTS).flatMap(
+        (group) => allPosters.find((p) => p.group === group && p.weekStart === weekStart) ?? []
+      );
+      const key = posters.map((p) => p.tweetId).join(",");
+      const note = (row.metadata?.guest_check ?? {}) as GuestCheckNote;
+      const attempts = note.posters === key ? (note.attempts ?? 0) : 0;
+      const done = note.posters === key && (note.done === true || attempts >= MAX_ATTEMPTS);
+      return posters.length === 0 || done ? [] : [{ row, date, weekday, posters, key, attempts }];
+    })
+    .slice(0, MAX_GUEST_CHECKS_PER_RUN);
+
+  // Each poster is downloaded once, however many days are read from it.
+  const decoded = new Map<string, Promise<DecodedPoster>>();
+  const decode = (poster: HostPoster) => {
+    const known = decoded.get(poster.tweetId);
+    if (known) return known;
+    const loading = decodePoster(poster);
+    decoded.set(poster.tweetId, loading);
+    return loading;
+  };
+
+  return Promise.all(
+    due.map(async ({ row, date, weekday, posters, key, attempts }) => {
+      const result: GuestCheckResult = { video_id: row.video_id, title: row.title, guests: [] };
+      try {
+        const pictures = await Promise.all(posters.map(decode));
+        const grid = await cropGuestGrid(pictures, weekday);
+        const answer = await generateWithGeminiApiKey({
+          prompt: buildGuestGridPrompt(pictures),
+          mimeType: "image/png",
+          imageBase64: grid.toString("base64"),
+        });
+        result.guests = parseGuestGrid(answer, pictures.map((p) => p.group))
+          .filter(({ time }) => startsAt(row, date, time))
+          .map(({ host }) => host);
+      } catch (err) {
+        result.error = err instanceof Error ? err.message : String(err);
+      }
+      if (options.dryRun) return result;
+
+      const collab = result.guests.length > 0;
+      const { error: updateError } = await supabase
+        .from("mild_r_live_streams")
+        .update({
+          ...(collab ? { is_collab: true } : {}),
+          metadata: {
+            ...row.metadata,
+            ...(collab ? { guests: result.guests } : {}),
+            guest_check: { posters: key, attempts: attempts + 1, done: !result.error },
+          },
+        })
+        .eq("video_id", row.video_id);
+      if (updateError) throw updateError;
+      return result;
+    })
+  );
 }
