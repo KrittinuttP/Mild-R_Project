@@ -6,12 +6,25 @@ import {
   LIVE_AGENT_SECRET_HEADER,
   liveAgentSecret,
 } from "@/lib/live-agent-auth";
-import { buildLiveAgentPrompt } from "@/lib/live-agent-prompt";
+import {
+  buildLiveAgentPrompt,
+  formatAllowedChannelsBlock,
+} from "@/lib/live-agent-prompt";
 import {
   bangkokDateFromIso,
   previewLocalDate,
   type PreviewLikeRow,
 } from "@/lib/live-preview-match";
+import {
+  buildWorldEndPrompt,
+  cropMildRRow,
+  hasOwnScheduleForWeek,
+  isProvisionalRow,
+  loadProvisionalIds,
+  parseWorldEndRow,
+  removeProvisionalRows,
+  WORLD_END_SOURCE,
+} from "@/lib/world-end-schedule";
 import {
   scheduleWeekStartFromPostedAt,
   type XLiveScheduleStatus,
@@ -27,6 +40,8 @@ export type XLiveScheduleRow = {
   schedule_week_start?: string | null;
   status: XLiveScheduleStatus;
   attempt_count?: number | null;
+  /** "mildr" = her own poster · "world_end" = Lumina's combined poster (provisional) */
+  source?: string | null;
 };
 
 /** A date the model returned outside the poster week: moved (`to`) or dropped (`to: null`). */
@@ -45,6 +60,8 @@ export type LiveAgentManualItem = {
    * the real calendar; removed before posting to /api/live/manual.
    */
   weekday?: Weekday;
+  /** Set on lives read from the World End poster (see world-end-schedule.ts). */
+  provisional?: typeof WORLD_END_SOURCE;
 };
 
 const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
@@ -185,6 +202,7 @@ function formatWeekFixes(fixes: PosterWeekFix[]): string {
 /**
  * Dates (Asia/Bangkok) that already have any live_streams row.
  * Used so Agent skips days that are already on the calendar.
+ * Provisional World End rows do not count: every other source replaces them.
  */
 export async function loadExistingLiveDates(
   supabase: SupabaseClient,
@@ -230,6 +248,7 @@ export async function loadExistingLiveDates(
     ...(byFirst.data ?? []),
     ...(byActual.data ?? []),
   ] as PreviewLikeRow[]) {
+    if (isProvisionalRow(row)) continue;
     byId.set(row.video_id, row);
   }
 
@@ -460,6 +479,28 @@ export async function extractScheduleItemsFromImage(options: {
   return { rawText, items: fitted.items, weekFixes: fitted.fixes };
 }
 
+/** Mild-R's row of the World End combined poster. Throws when the layout or week does not match. */
+export async function extractWorldEndItemsFromImage(options: {
+  imageUrl: string;
+  weekStart: string;
+}): Promise<{ items: LiveAgentManualItem[]; weekFixes: PosterWeekFix[] }> {
+  const image = await fetchImageAsBase64(options.imageUrl);
+  const { image: row, timedDays } = await cropMildRRow(Buffer.from(image.data, "base64"));
+  const rawText = await generateWithGeminiApiKey({
+    prompt: buildWorldEndPrompt(formatAllowedChannelsBlock(), options.weekStart.slice(0, 4)),
+    mimeType: "image/png",
+    imageBase64: row.toString("base64"),
+  });
+  const fitted = fitItemsToPosterWeek(
+    normalizeManualItems(parseWorldEndRow(rawText, options.weekStart, timedDays)),
+    options.weekStart
+  );
+  return {
+    items: fitted.items.map((item) => ({ ...item, provisional: WORLD_END_SOURCE })),
+    weekFixes: fitted.fixes,
+  };
+}
+
 export async function postManualLiveItems(
   items: LiveAgentManualItem[],
   options?: { apiBase?: string }
@@ -623,11 +664,38 @@ async function attemptLiveScheduleRow(
   try {
     const weekStart =
       row.schedule_week_start ?? scheduleWeekStartFromPostedAt(row.posted_at);
-    const { items, weekFixes } = await extractScheduleItemsFromImage({
-      imageUrl: row.image_url,
-      postedAt: row.posted_at,
-      weekStart,
-    });
+    const isWorldEnd = row.source === WORLD_END_SOURCE;
+    if (isWorldEnd && !weekStart) return fail("World End poster has no week");
+
+    if (isWorldEnd && weekStart && (await hasOwnScheduleForWeek(supabase, weekStart))) {
+      const note = "Mild-R's own schedule is already in for this week";
+      if (!dryRun) {
+        await markSchedule(supabase, row.tweet_id, {
+          status: "skipped",
+          error_message: note,
+          attempt,
+        });
+      }
+      return { tweet_id: row.tweet_id, status: "skipped", items: [], toInsert: [], dryRun, error: note };
+    }
+
+    const extracted = isWorldEnd && weekStart
+      ? await extractWorldEndItemsFromImage({ imageUrl: row.image_url, weekStart })
+      : await extractScheduleItemsFromImage({
+          imageUrl: row.image_url,
+          postedAt: row.posted_at,
+          weekStart,
+        });
+    const { weekFixes } = extracted;
+    // A provisional live that should have started already has nothing left to announce.
+    const items = isWorldEnd
+      ? extracted.items.filter(
+          (item) => new Date(`${item.date}T${item.time}:00+07:00`).getTime() > Date.now()
+        )
+      : extracted.items;
+    // This poster replaces what World End filled in for the week, days it leaves empty included.
+    const staleIds =
+      weekStart && items.length > 0 ? await loadProvisionalIds(supabase, weekStart) : [];
     const fixNote = formatWeekFixes(weekFixes);
     const withFixNote = (message: string | null) =>
       [message, fixNote].filter(Boolean).join(" · ") || null;
@@ -659,6 +727,7 @@ async function attemptLiveScheduleRow(
 
     if (toInsert.length === 0) {
       if (!dryRun) {
+        await removeProvisionalRows(supabase, staleIds);
         await markSchedule(supabase, row.tweet_id, {
           status: "skipped",
           parsed_json: weekFixes.length ? { extracted: items, week_fixes: weekFixes } : items,
@@ -693,6 +762,7 @@ async function attemptLiveScheduleRow(
     }
 
     const { inserted } = await postManualLiveItems(toInsert, { apiBase });
+    await removeProvisionalRows(supabase, staleIds);
     await markSchedule(supabase, row.tweet_id, {
       status: "imported",
       parsed_json: {
@@ -723,11 +793,11 @@ async function attemptLiveScheduleRow(
 }
 
 const SCHEDULE_ROW_COLUMNS =
-  "id, tweet_id, image_url, image_source_url, posted_at, schedule_week_start, status, attempt_count";
+  "id, tweet_id, image_url, image_source_url, posted_at, schedule_week_start, status, attempt_count, source";
 
 /**
- * Rows to process: pending first (newest poster first), then failed rows
- * whose next_retry_at has passed. A tweetId bypasses status filters.
+ * Rows to process: pending first (Mild-R's own poster before World End, then newest
+ * first), then failed rows whose next_retry_at has passed. A tweetId bypasses status filters.
  */
 export async function loadPendingLiveSchedules(
   supabase: SupabaseClient,
@@ -749,6 +819,7 @@ export async function loadPendingLiveSchedules(
     .from("mild_r_x_live_schedules")
     .select(SCHEDULE_ROW_COLUMNS)
     .eq("status", "pending")
+    .order("source", { ascending: true }) // "mildr" sorts before "world_end"
     .order("posted_at", { ascending: false, nullsFirst: false })
     .limit(limit);
   if (pendingErr) throw pendingErr;

@@ -18,6 +18,7 @@ import {
 import { isSiteAdminUnlocked } from "@/lib/site-admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { snapScheduledToHalfHour } from "@/lib/snap-scheduled";
+import { isProvisionalRow, WORLD_END_SOURCE } from "@/lib/world-end-schedule";
 import { getYoutubeVideoId } from "@/lib/youtube";
 
 export const runtime = "nodejs";
@@ -44,6 +45,8 @@ type ManualLiveInput = {
   url?: unknown;
   youtubeUrl?: unknown;
   link?: unknown;
+  /** "world_end" = stand-in read from the World End poster (live schedule agent only) */
+  provisional?: unknown;
 };
 
 type BuiltRow = Record<string, unknown> & {
@@ -547,6 +550,7 @@ export async function POST(request: Request) {
         channel_key: channelKey || "mild-r",
         collab_override: collabFlag,
         own_override: ownFlag,
+        ...(raw.provisional === WORLD_END_SOURCE ? { provisional: WORLD_END_SOURCE } : {}),
       },
     });
   }
@@ -577,9 +581,12 @@ export async function POST(request: Request) {
     }
 
     const existingPreviews = (existingPreviewRows ?? []) as PreviewLikeRow[];
+    // Provisional lives may replace each other, never a preview from a better source.
+    const onlyProvisional = rows.every((row) => isProvisionalRow(row));
     const replaceByDateIds = existingPreviews
       .filter((row) => {
         if (!isUnlinkedPreview(row)) return false;
+        if (onlyProvisional && !isProvisionalRow(row)) return false;
         const d = previewLocalDate(row);
         return Boolean(d && touchedDates.has(d));
       })

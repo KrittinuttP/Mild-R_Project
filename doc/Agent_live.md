@@ -71,6 +71,21 @@ Production env ที่ต้องมีบน Next host:
 | `LIVE_AGENT_API_BASE` / `NEXT_PUBLIC_SITE_URL` | URL สาธารณะของเว็บ |
 | `SUPABASE_SERVICE_ROLE_KEY` | อ่าน/เขียนตาราง |
 
+## ตาราง World End (ข้อมูลชั่วคราว)
+
+ใช้เติม `/live` ระหว่างที่ตารางเดี่ยวของ Mild-R ยังไม่โพสต์ · ลำดับความน่าเชื่อถือ: **World End < ตารางเดี่ยว < ไลฟ์จริงบน YouTube**
+
+1. ทุกรอบของ agent (`:05`) ดูโพสต์ตาราง World End ใน `mild_r.lumina_x_posts` ที่สัปดาห์ยังไม่จบ → เพิ่มแถว `x_live_schedules` ที่ `source = 'world_end'`
+2. ตัดรูปเหลือหัวตาราง + **แถวที่ 4 (แถวของ Mild-R)** ก่อนส่ง Gemini จึงอ่านไลฟ์ของคนอื่นไม่ได้ · ถ้าสัดส่วนรูปหรือสีชมพูของแถวเปลี่ยน หรือวันแรกบนรูปไม่ตรงสัปดาห์ → `failed` + แจ้งช่องงาน ไม่ลงเว็บ
+3. บันทึกเป็น preview ที่มี `metadata.provisional = "world_end"` · ข้ามวันที่มีไลฟ์อยู่แล้ว
+4. ตารางเดี่ยวอ่านสำเร็จ → แทนที่ทั้งสัปดาห์ รวมวันที่ตารางเดี่ยวไม่มีไลฟ์ · ตารางเดี่ยวมาก่อน → แถว World End เป็น `skipped`
+5. ไลฟ์จริงวันเดียวกัน → ลบรายการชั่วคราว (ช่อง Mild-R ทุกเวลา · ช่องอื่นห่างไม่เกิน 3 ชม.)
+
+- รูป World End ไม่ขึ้นการ์ด "ภาพตารางไลฟ์" และไม่ส่ง Discord เพิ่ม
+- ตรวจการอ่านโดยไม่เขียนข้อมูล: `npm run check:world-end`
+- ต้องรัน `npm run db:migrate:x-live-source -- --yes` **ก่อน** deploy
+- ถ้า Lumina เปลี่ยนแบบรูป แก้ค่าคงที่ด้านบนของ `src/lib/world-end-schedule.ts`
+
 ## แหล่งรูป
 
 1. X sync → `x_posts` + cache รูป  
@@ -91,6 +106,7 @@ Agent เลือก `status=pending` เรียง `posted_at` ใหม่�
 | `src/lib/live-schedule-agent.ts` | Gemini + day-dedupe + manual + mark status |
 | `src/app/api/live/agent/run/route.ts` | HTTP entry สำหรับ cron |
 | `src/lib/x-live-schedules.ts` | ensure แถวตาราง |
+| `src/lib/world-end-schedule.ts` | ตาราง World End: ตัดแถว Mild-R + ข้อมูลชั่วคราว |
 | `scripts/run-live-schedule-agent.ts` | CLI |
 | `scripts/setup-live-agent-cron.ts` | ตั้ง pg_cron |
 | `supabase/migrations/20260919180000_x_live_schedules.sql` | Schema |

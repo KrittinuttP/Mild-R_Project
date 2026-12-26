@@ -12,6 +12,10 @@ import {
   summarizeLiveAgentRun,
   writeSyncLog,
 } from "@/lib/sync-logs";
+import {
+  ensureWorldEndScheduleRows,
+  removeProvisionalCoveredByReal,
+} from "@/lib/world-end-schedule";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,6 +54,16 @@ export async function POST(request: Request) {
 
   const apiBase = new URL(request.url).origin;
   const supabase = createAdminClient();
+
+  // World End stand-in: a problem here must not stop Mild-R's own poster from being read.
+  if (!dryRun && !tweetId) {
+    try {
+      await ensureWorldEndScheduleRows(supabase);
+      await removeProvisionalCoveredByReal(supabase);
+    } catch (err) {
+      console.error("[live-agent] world end:", err);
+    }
+  }
 
   try {
     const rows = await loadPendingLiveSchedules(supabase, { limit, tweetId });

@@ -52,6 +52,8 @@
     "db:migrate:moment-photos": "npx tsx --env-file=.env scripts/migrate-moment-photos.ts",
     "db:setup:cafe-feeds": "npx tsx --env-file=.env scripts/setup-cafe-feeds.ts",
     "agent:live-schedule": "npx tsx --env-file=.env.local scripts/run-live-schedule-agent.ts",
+    "check:world-end": "npx tsx --env-file=.env.local scripts/check-world-end-schedule.ts",
+    "db:migrate:x-live-source": "npx tsx --env-file=.env scripts/migrate-x-live-source.ts",
     "reprocess:x-live-schedule": "npx tsx --env-file=.env scripts/reprocess-x-live-schedule.ts",
     "cron:x": "npx tsx --env-file=.env scripts/setup-x-feed-cron.ts",
     "cron:live-agent": "npx tsx --env-file=.env scripts/setup-live-agent-cron.ts",

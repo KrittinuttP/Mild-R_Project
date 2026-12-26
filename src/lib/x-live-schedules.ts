@@ -108,6 +108,8 @@ export async function loadXLiveSchedulesInRange(
       .select(
         "tweet_id, image_url, image_source_url, posted_at, schedule_week_start, status, agent_processed_at, error_message, parsed_json"
       )
+      // World End posters are only read by the agent; the page shows Mild-R's own poster.
+      .eq("source", "mildr")
       .not("image_url", "is", null)
       .gte("schedule_week_start", fromYmd)
       .lte("schedule_week_start", toYmd)
